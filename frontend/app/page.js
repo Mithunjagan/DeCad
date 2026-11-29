@@ -97,6 +97,12 @@ export default function Page() {
   const kicadControl = async (action) => {
     if (!pid) return;
     try {
+    if(editorMode==='net-labels'){
+      if(action==='zoom_in')setPreviewZoom(z=>Math.min(8,z*1.5));
+      else if(action==='zoom_out')setPreviewZoom(z=>Math.max(1,z/1.5));
+      else if(action==='zoom_fit')setPreviewZoom(1);
+      return;
+    }
     if(window.__DECAD_DESKTOP__&&editorMode==='native'){
       await window.__DECAD_DESKTOP__.request('control',{command:action});setStatus(`KiCad: ${action}`);return;
     }
@@ -152,10 +158,19 @@ export default function Page() {
   const generateOrcad = async (circuit,options={}) => {
     try {
       setActivity('export');setBusy(true); setStatus('Generating the OrCAD design and verifying it in Capture…');
-      const r=await f(`/projects/${pid}/export/orcad-dsn`,{method:'POST',body:JSON.stringify({circuit,preserve_connections:!!options.preserveConnections})});
-      triggerDownload(await r.blob(),`${pid}-orcad-dsn.zip`,'application/zip');
-      setStatus(`OrCAD .DSN verified (${r.headers.get('x-verification')||'connectivity checked'}) and saved in the project's orcad folder.`);
-      setProposal(null); setOrcadResult(true);
+      const labels=options.wiringMode==='labels';
+      if(labels)await releaseNative();
+      const route=labels?'orcad-labels/export':'export/orcad-dsn';
+      const r=await f(`/projects/${pid}/${route}`,{method:'POST',body:JSON.stringify({circuit,preserve_connections:!!options.preserveConnections})});
+      triggerDownload(await r.blob(),`${pid}-orcad-${options.wiringMode==='labels'?'net-labels':'dsn'}.zip`,'application/zip');
+      setStatus(`OrCAD ${labels?'net-label schematic':'.DSN'} verified (${r.headers.get('x-verification')||'connectivity checked'}).`);
+      setProposal(null);
+      if(labels){
+        setPreviewZoom(1);
+        setEditorMode('net-labels');
+        setTab('schematic');
+        setMobileView('canvas');
+      }else setOrcadResult(true);
       await refresh();
     } catch (e) { setStatus(e.message); throw e; } finally { setBusy(false); }
   };
@@ -201,6 +216,20 @@ export default function Page() {
   const [desktopAvailable,setDesktopAvailable]=useState(false);
   useEffect(()=>{if(window.__DECAD_DESKTOP__){setDesktopAvailable(true);setEditorMode('native');}},[]);
   const [previewZoom,setPreviewZoom]=useState(1);
+  const [labelPreview,setLabelPreview]=useState(null);
+  const [labelError,setLabelError]=useState('');
+  const hasLabelPreview=files.some(name=>name.replaceAll('\\','/')==='orcad-labels/preview.svg');
+  useEffect(()=>{
+    if(editorMode!=='net-labels'||!pid||!hasLabelPreview)return;
+    let active=true,url;
+    const name=encodeURIComponent('orcad-labels/preview.svg');
+    f(`/projects/${pid}/file?name=${name}&v=${rev}`).then(r=>r.text()).then(svg=>{
+      if(!active)return;
+      url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+      setLabelPreview({pid,rev,url});
+    }).catch(error=>{if(active)setLabelError(error.message);});
+    return ()=>{active=false;if(url)URL.revokeObjectURL(url);};
+  },[pid,rev,editorMode,hasLabelPreview]);
   const pendingMessage=useRef(null);
   const chatEnd = useRef(null);
   const assistantInputRef = useRef(null);
@@ -295,6 +324,7 @@ export default function Page() {
   const refresh = useCallback(async () => {
     if (!pid) return;
     setProjectError('');
+    setLabelError('');
     setRev(x => x + 1);
     try {
       const [nextFiles, nextGit, nextDetails] = await Promise.all([
@@ -458,7 +488,21 @@ export default function Page() {
   };
   const changeEditorMode = async next => {
     if(next===editorMode)return;
-    try{await releaseNative();setEditorMode(next);}catch(error){setStatus(error.message);}
+    try{
+      await releaseNative();
+      if(next==='net-labels'||editorMode==='net-labels'){
+        setPreviewZoom(1);
+        setLabelError('');
+        setLabelPreview(null);
+      }
+      setEditorMode(next);
+    }catch(error){setStatus(error.message);}
+  };
+  const openLabelDesign=async()=>{
+    try{
+      await f(`/projects/${pid}/orcad-labels/open`,{method:'POST'});
+      setStatus('Opened the net-label design in OrCAD Capture');
+    }catch(error){setStatus(error.message);}
   };
   const openNewProjectDialog = () => {if(busy||uploading)setStatus('Wait for the current request to finish before creating a project.');else if(sourceDirty)setStatus('Save or discard source edits before creating a project.');else setDlg({open:true,name:'',error:'',busy:false});};
   const submitProject = async (e) => {
@@ -498,7 +542,7 @@ export default function Page() {
   const componentsList = projectData?.components || [];
   const netsList = projectData?.nets || [];
   const checksList = projectData?.checks || [];
-  const activeViewLabel=tab!=='schematic'?({nets:'Electrical netlist',bom:'Bill of materials',checks:'Electrical rule checks',source:'Schematic source',history:'Project history',library:'Component libraries',scope:'Waveform scope',integrations:'Applications & models'}[tab]||'Design workspace'):editorMode==='native'||editorMode==='embedded'?'Native KiCad editor':editorMode==='kicad'?'KiCad view':'Generated schematic preview';
+  const activeViewLabel=tab!=='schematic'?({nets:'Electrical netlist',bom:'Bill of materials',checks:'Electrical rule checks',source:'Schematic source',history:'Project history',library:'Component libraries',scope:'Waveform scope',integrations:'Applications & models'}[tab]||'Design workspace'):editorMode==='native'||editorMode==='embedded'?'Native KiCad editor':editorMode==='kicad'?'KiCad view':editorMode==='net-labels'?'OrCAD net-label schematic':'Generated schematic preview';
   const revisionsList = projectData?.revisions || [];
   const diskFiles = projectData?.files || files.map(n => ({ name: n, size: null }));
 
@@ -1146,7 +1190,7 @@ export default function Page() {
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
               </button>
               <div className="toolbar-separator" />
-              <button
+              {editorMode==='net-labels' ? <button className="tool-btn" disabled={!hasLabelPreview} style={{width:'auto',padding:'0 8px'}} onClick={openLabelDesign}>Open in OrCAD Capture</button> : <button
                 className="tool-btn"
                 title="Open KiCad editor"
                 style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0 8px', width: 'auto', background: 'var(--panel2)', border: '1px solid var(--accent-border)', color: 'var(--accent)', fontWeight: 600, fontSize: 11 }}
@@ -1154,13 +1198,14 @@ export default function Page() {
               >
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                 <span>Edit in KiCad</span>
-              </button>
+              </button>}
             </div>
 
             <div className="toolbar-button-group">
               {desktopAvailable&&<button className={`tool-btn ${editorMode==='native'?'active':''}`} aria-pressed={editorMode==='native'} style={{width:'auto',padding:'0 8px'}} onClick={()=>changeEditorMode('native')}>KiCad editor</button>}
               <button className={`tool-btn ${editorMode==='kicad'?'active':''}`} aria-pressed={editorMode==='kicad'} style={{width:'auto',padding:'0 8px'}} onClick={()=>changeEditorMode('kicad')}>KiCad view</button>
               <button className={`tool-btn ${editorMode==='preview'?'active':''}`} aria-pressed={editorMode==='preview'} style={{width:'auto',padding:'0 8px'}} onClick={()=>changeEditorMode('preview')}>Preview</button>
+              {pid&&<button className={`tool-btn ${editorMode==='net-labels'?'active':''}`} aria-pressed={editorMode==='net-labels'} style={{width:'auto',padding:'0 8px'}} onClick={()=>changeEditorMode('net-labels')}>Net Labels</button>}
               <span className="canvas-zoom-label">{Math.round(previewZoom*100)}% <span>·</span> Local workspace</span>
             </div>
           </div>
@@ -1170,7 +1215,15 @@ export default function Page() {
           {tab==='integrations'&&<IntegrationsPanel project={pid} request={f} download={downloadServer} onStatus={setStatus} onSimulate={engine=>{setTab('scope');loadSimulation(engine);}}/>}
           {tab === 'schematic' && (
             <div className="kicad-embed-wrapper">
-              {pid && desktopAvailable && editorMode==='native' ? <NativeKiCadPane pid={pid} api={API} onError={setStatus}/> : pid && !projectData ? <div className="project-loading" role="status"><Icon name="circuit" size={30}/><span className="loading-line"/><p>{projectError || 'Opening your circuit…'}</p>{projectError && <button className="studio-secondary" onClick={refresh}>Retry loading</button>}</div> : (!pid || (projectData && componentsList.length===0 && editorMode!=='embedded')) ? <EmptyCanvas hasProject={!!pid} onCreate={openNewProjectDialog} onImport={()=>fileInputRef.current?.click()} onPrompt={focusAssistant}/> : pid ? (editorMode==='embedded'&&health?.embedded ? <iframe title="Native KiCad editor" src={KICAD_URL} style={{width:'100%',height:'100%',border:0}}/> : editorMode==='kicad' ? <KicadView pid={pid} name={files.find(n=>n.endsWith('.kicad_sch'))} api={API} rev={rev} onError={setStatus}/> : <div className="schematic-preview-scroll">{(previewLoading||previewError)&&<div className={`project-loading preview-loading ${previewError ? 'has-error' : ''}`} role="status"><Icon name="circuit" size={30}/><span className="loading-line"/><p>{previewError ? 'The schematic preview could not load.' : 'Rendering your schematic…'}</p>{previewError&&<button className="studio-secondary" onClick={()=>{setPreviewLoading(true);setPreviewError(false);setRev(v=>v+1);}}>Retry preview</button>}</div>}<img onLoad={()=>{setPreviewLoading(false);setPreviewError(false);}} alt={`${pid} generated schematic`} src={`${API}/projects/${pid}/preview.svg?v=${rev}`} style={{width:`${previewZoom*100}%`}} onError={()=>{setPreviewLoading(false);setPreviewError(true);setStatus('Schematic preview could not load. Check the project and retry.')}} /></div>) : <div style={{padding:40}}>Create or select a project to open its schematic.</div>}
+              {pid&&editorMode==='net-labels' ? (
+                hasLabelPreview && labelPreview?.pid===pid && labelPreview?.rev===rev && !labelError ?
+                  <div className="schematic-preview-scroll"><img alt={`${pid} OrCAD schematic with net labels`} src={labelPreview.url} style={{width:`${previewZoom*100}%`}} onError={()=>setLabelError('The net-label schematic could not be displayed.')}/></div> :
+                  <div className="project-loading" role="status"><Icon name="circuit" size={30}/>
+                    <p>{labelError||projectError||(hasLabelPreview||!projectData?'Loading the net-label schematic…':'Generate an OrCAD net-label schematic from your saved review.')}</p>
+                    {labelError||projectError?<button className="studio-secondary" onClick={refresh}>Retry preview</button>:
+                      projectData&&!hasLabelPreview&&<button className="studio-secondary" disabled={busy} onClick={reopenReview}>Open saved review</button>}
+                  </div>
+              ) : pid && desktopAvailable && editorMode==='native' ? <NativeKiCadPane pid={pid} api={API} onError={setStatus}/> : pid && !projectData ? <div className="project-loading" role="status"><Icon name="circuit" size={30}/><span className="loading-line"/><p>{projectError || 'Opening your circuit…'}</p>{projectError && <button className="studio-secondary" onClick={refresh}>Retry loading</button>}</div> : (!pid || (projectData && componentsList.length===0 && editorMode!=='embedded')) ? <EmptyCanvas hasProject={!!pid} onCreate={openNewProjectDialog} onImport={()=>fileInputRef.current?.click()} onPrompt={focusAssistant}/> : pid ? (editorMode==='embedded'&&health?.embedded ? <iframe title="Native KiCad editor" src={KICAD_URL} style={{width:'100%',height:'100%',border:0}}/> : editorMode==='kicad' ? <KicadView pid={pid} name={files.find(n=>n.endsWith('.kicad_sch'))} api={API} rev={rev} onError={setStatus}/> : <div className="schematic-preview-scroll">{(previewLoading||previewError)&&<div className={`project-loading preview-loading ${previewError ? 'has-error' : ''}`} role="status"><Icon name="circuit" size={30}/><span className="loading-line"/><p>{previewError ? 'The schematic preview could not load.' : 'Rendering your schematic…'}</p>{previewError&&<button className="studio-secondary" onClick={()=>{setPreviewLoading(true);setPreviewError(false);setRev(v=>v+1);}}>Retry preview</button>}</div>}<img onLoad={()=>{setPreviewLoading(false);setPreviewError(false);}} alt={`${pid} generated schematic`} src={`${API}/projects/${pid}/preview.svg?v=${rev}`} style={{width:`${previewZoom*100}%`}} onError={()=>{setPreviewLoading(false);setPreviewError(true);setStatus('Schematic preview could not load. Check the project and retry.')}} /></div>) : <div style={{padding:40}}>Create or select a project to open its schematic.</div>}
             </div>
           )}
 
