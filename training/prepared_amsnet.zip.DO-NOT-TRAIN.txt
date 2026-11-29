@@ -1,0 +1,3 @@
+STALE REVIEW FLAGS: original AMSnet conversion automatically asserted image review.
+No independent review is established. Do not train from this archive.
+Review/correct the source pairs and rebuild a fresh bundle first.

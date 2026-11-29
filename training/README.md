@@ -1,5 +1,30 @@
 # How to train and connect a circuit vision model
 
+**Current project policy: real data only.** New training must use real scans,
+photos, original documents or verified native exports of human hardware designs,
+with original human annotations or reviewed native pin/net ground truth. No
+generated circuits/images, synthetic augmentation, model pseudo-labels or guessed
+defaults. Existing baseline weights retain their earlier training history;
+this policy applies to new training data, not a claim about foundation pretraining.
+
+The latest 21 October real-only OCR run completed 3,000 CUDA steps on Kaggle using
+4,483 real crops (3,567 train / 382 validation / 534 test). This is a separate CRNN
+candidate, not a Qwen circuit adapter. A first 1,000-step candidate is retained for comparison.
+See [the real-data runs](REAL_DATA_RUN_20261021.md)
+for evidence, limits and activation status. The legacy `schematic_ocr.py train`
+command generates synthetic examples and must not be used for this project.
+Use `train_real_ocr.py` for new OCR runs.
+
+The next-stage circuit-model work is documented in
+[the real VLM benchmark](VLM_BENCHMARK_20261021.md), with an executable
+`Benchmark_Real_VLM_Kaggle_v3.ipynb`. This tests pinned base models on reviewed
+physical-pin reading tasks before spending quota on circuit-model fine-tuning.
+It is separate from the completed OCR training and does not activate weights.
+
+For Kaggle, use [the step-by-step guide](KAGGLE.md) and
+`Train_Schematic2SDN_Kaggle.ipynb`. The workflow preserves production weights,
+audits dataset coverage and compares each validation sample before any local integration.
+
 Training is a one-time development task on a separate CUDA GPU. End users run inference; they do not train a model for each button. Save, undo, ERC, export and simulation remain deterministic operations.
 
 ## 1. Prepare real paired data
@@ -84,4 +109,4 @@ Then run the launcher again. Chat remains on its small local Ollama model. Verif
 - Three controlled pretrained-language-model planning cases pass native ERC and simulation.
 - The custom trainer rejects the supplied data before downloading weights.
 - Adapter API configuration/rejection/routing is tested with test doubles.
-- No custom training or actual adapter GPU inference is claimed.
+- No new custom vision-language adapter training or actual adapter GPU inference is claimed.

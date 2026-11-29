@@ -53,7 +53,7 @@ def audit(root):
     if not verified:raise ValueError('JSON and SPICE disagree on values or pin connectivity.')
    seen.add(digest)
    topology=topology_group(circuit)
-   samples.append({'sample_id':data.get('sample_id',path.stem),'source':data.get('source_dataset','user-provided'),'image':str(candidate),'image_sha256':digest,'group':data.get('group',topology),'circuit':circuit.model_dump(),'netlist_equivalence_verified':verified,'image_source_review':'verified' if data.get('image_source_review')=='verified' else 'required'})
+   samples.append({'sample_id':data.get('sample_id',path.stem),'source':data.get('source_dataset','user-provided'),'image':str(candidate),'image_sha256':digest,'group':data.get('group',topology),'circuit':circuit.model_dump(),'netlist_equivalence_verified':verified,'image_source_review':'verified' if data.get('image_source_review')=='verified' else 'required','image_origin':data.get('image_origin','unknown'),'annotation_source':data.get('annotation_source','unknown'),'synthetic':data.get('synthetic',False),'ai_generated':data.get('ai_generated',False)})
   except Exception as e:rejected.append({'file':str(path.relative_to(root)),'reason':str(e)})
  groups=sorted({s['group'] for s in samples})
  return {'samples':samples,'accepted':len(samples),'rejected':rejected,'groups':len(groups),'custom_training_ready':len(samples)>=100 and len(groups)>=3 and all(s['netlist_equivalence_verified'] and s['image_source_review']=='verified' for s in samples),'note':'Counts are read from files. JSON/SPICE agreement does not prove source-image fidelity. Review image annotations before training.'}

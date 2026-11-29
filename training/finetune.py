@@ -7,6 +7,8 @@ from pathlib import Path
 def read_records(path,root):
  records=[json.loads(line) for line in path.read_text().splitlines() if line.strip()]
  for record in records:
+  if record.get('image_origin') not in ('real_scan','real_photo','real_document','native_export_of_real_design'):raise ValueError('Only real schematic data is allowed; unknown or synthetic image origins are rejected.')
+  if record.get('synthetic') or record.get('ai_generated') or record.get('annotation_source') in ('ai_generated','pseudo_label'):raise ValueError('AI-generated examples and pseudo-label training targets are prohibited.')
   image=(root/record['image']).resolve()
   if not image.is_relative_to(root.resolve()) or not image.is_file():raise ValueError('Missing or unsafe image path.')
   if hashlib.sha256(image.read_bytes()).hexdigest()!=record['image_sha256']:raise ValueError('Dataset image checksum mismatch.')
@@ -31,7 +33,7 @@ def main(args):
  except ImportError:raise SystemExit('Install training/requirements-gpu.txt in a separate CUDA environment. No weights downloaded.')
  if not torch.cuda.is_available():raise SystemExit('Fine-tuning requires a separate CUDA GPU. This launcher does not train on a low-memory user machine.')
  # T4-class GPUs lack BF16; they train in FP16 with FP32 LoRA weights and loss scaling.
- bf16=torch.cuda.is_bf16_supported()
+ bf16=torch.cuda.get_device_capability(0)[0]>=8 and torch.cuda.is_bf16_supported()
  if not bf16 and not profile.get('fp16_allowed'):raise SystemExit('This BF16 training profile requires a compatible CUDA GPU (use the 7b-t4 profile on a T4). No weights downloaded.')
  compute_dtype=torch.bfloat16 if bf16 else torch.float16
  if args.init_adapter:

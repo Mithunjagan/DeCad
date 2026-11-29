@@ -50,7 +50,7 @@ def infer(body):
  import torch
  device = 'cuda:0' if torch.cuda.is_available() else ('mps' if hasattr(torch.backends,'mps') and torch.backends.mps.is_available() else 'cpu')
  if device.startswith('cuda') and not CACHE:
-  if not torch.cuda.is_bf16_supported() and not profile.get('fp16_allowed'):raise ValueError('This profile requires BF16 support.')
+  if not (torch.cuda.get_device_capability(0)[0]>=8 and torch.cuda.is_bf16_supported()) and not profile.get('fp16_allowed'):raise ValueError('This profile requires native BF16 support.')
   if torch.cuda.mem_get_info()[0]<profile['minimum_free_gib']*1024**3:raise ValueError(f"This profile requires {profile['minimum_free_gib']} GiB free GPU memory before loading.")
  torch.set_num_threads(2)
  processor=None;model=None;inputs=None;output=None
@@ -91,7 +91,7 @@ def load(profile,device,torch):
  processor=AutoProcessor.from_pretrained(ADAPTER,trust_remote_code=False,min_pixels=128*28*28,max_pixels=profile['image_tokens']*28*28)
  load_kwargs={'trust_remote_code':False,'use_safetensors':True}
  if device.startswith('cuda'):
-  load_kwargs['quantization_config']=BitsAndBytesConfig(load_in_4bit=True,bnb_4bit_compute_dtype=torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16)
+  load_kwargs['quantization_config']=BitsAndBytesConfig(load_in_4bit=True,bnb_4bit_compute_dtype=torch.bfloat16 if torch.cuda.get_device_capability(0)[0]>=8 and torch.cuda.is_bf16_supported() else torch.float16)
   load_kwargs['device_map']={'':device}
  else:
   load_kwargs['torch_dtype']=torch.float16 if device=='mps' else torch.float32
