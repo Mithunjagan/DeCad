@@ -1,0 +1,5 @@
+Pipeline: hybrid_max_accuracy 4447d9d3aa35a2c9a295a174d47b8ebbd2b980c6735213b1ed463db2e832efb6
+S1: {'parts_gt': 28, 'parts_found': 24, 'parts_spurious': 0, 'values_ok': 24, 'pins_gt': 56, 'pins_exact': 48, 'pins_present': 54, 'seconds': 10, 'dsn_passed': True, 'dsn_components': 24, 'dsn_pins': 287, 'dsn_nets': 192, 'export_retry': True}
+| Sample | Parts found | Precision | Values | Labelled pins exact | DSN | Time |
+|---|---|---|---|---|---|---|
+| 1 | 24/28 (86%) | 100% | 100% | 48/56 (86%) | verified, 24 parts, 287 pins | 10 s |

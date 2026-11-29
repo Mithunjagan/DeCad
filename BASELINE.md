@@ -143,7 +143,10 @@ Source: [`evidence/kaggle-20261022/cghd-ocr-desktop-app-scoped.json`](evidence/k
 
 - **Status:** the candidate is inactive (`release_approved: false`) and has no measured sheet-level effect.
 
-## Raw outputs (relative paths; small receipts are committed, large token files are local only)
+## Raw outputs (relative paths)
+
+Committed: `baseline.json`, `baseline-table.md`, every `report.json` and every `*.log`. They are under 1 MB in total.
+Local only: `recognized.json` (3–8 MB each, 41 MB in total), `ocr-tokens.json`, `pin-debug.json`. They are too large to commit under the plan's rules.
 
 - [`evidence/baseline-20261129/baseline.json`](evidence/baseline-20261129/baseline.json): everything above, plus freshness proof per sample
 - [`evidence/baseline-20261129/baseline-table.md`](evidence/baseline-20261129/baseline-table.md)

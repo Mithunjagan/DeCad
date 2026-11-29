@@ -1,0 +1,7215 @@
+{
+ "date": "2026-11-29",
+ "commit": "9ff681a842937a78268c9de82717176ed9a0ed2b",
+ "branch": "repair/main-plan",
+ "python": "D:\\DeCad-main\\Jrk_DeCad\\Schematic2SDN\\backend\\.state\\claude-20261018\\gpu-venv\\Scripts\\python.exe",
+ "command": "tools/eval/baseline_run.py --out evidence/baseline-20261129",
+ "profile_sha256": "4447d9d3aa35a2c9a295a174d47b8ebbd2b980c6735213b1ed463db2e832efb6",
+ "ocr_model_sha256": "c5ad0e9ebe43373f1986ed5d6c39be0b73a29cb4dcb257e45ca7f91f41ce07cf",
+ "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU, 592.82",
+ "started": "2026-11-29T23:37:52",
+ "finished": "2026-11-30T00:12:19",
+ "samples": {
+  "S1": {
+   "partial_ground_truth": false,
+   "catalog_pin_estimate": {
+    "min": 286,
+    "max": 414,
+    "ambiguous_parts": [
+     "U59",
+     "U61",
+     "U62",
+     "U64",
+     "U65",
+     "U73",
+     "U74",
+     "U90"
+    ],
+    "unresolved_parts": [
+     "J1=CONNECTOR",
+     "P1=CONNECTOR",
+     "P2=CONNECTOR"
+    ]
+   },
+   "fresh_ocr": true,
+   "seconds": 191.12,
+   "cuda_all_readers": true,
+   "freshness": {
+    "attempts": [
+     {
+      "attempt": 1,
+      "exit_code": 0,
+      "log": "evidence/baseline-20261129/S1.attempt-1.log",
+      "started": 1795975672.5931711,
+      "finished": 1795975864.9116335
+     }
+    ],
+    "tokens_mtime": 1795975714.3647044,
+    "tokens_written_during_worker": true,
+    "log_shows_ocr_and_wiring": true,
+    "tokens_sha256": "d8f13fcddf99eb11414835583df1f7b88b6ca2e56dd510fb69cf275fa645ed41",
+    "oct24_tokens_sha256": "d8f13fcddf99eb11414835583df1f7b88b6ca2e56dd510fb69cf275fa645ed41"
+   },
+   "recognition": {
+    "now": {
+     "pins_exact": 48,
+     "pins_scored": 56,
+     "pins_present": 54,
+     "recognized_connections": 287,
+     "parts_found": 24,
+     "parts_real": 28,
+     "parts_extra": 0,
+     "values_exact": 24,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U1",
+      "R1",
+      "R3",
+      "S1"
+     ],
+     "spurious_parts": [],
+     "wrong_values": [],
+     "wrong_pins": [
+      [
+       "U73.4",
+       "DD15",
+       "DD14"
+      ],
+      [
+       "U64.7",
+       "N00378",
+       "DD8"
+      ],
+      [
+       "U64.4",
+       "WZPLJ6",
+       "DD6"
+      ],
+      [
+       "U64.13",
+       null,
+       "CC7"
+      ],
+      [
+       "U62.13",
+       null,
+       "CC3"
+      ],
+      [
+       "U9.7",
+       "N00563_472",
+       "BB7"
+      ],
+      [
+       "U10.16",
+       "N00563_511",
+       "BB11"
+      ],
+      [
+       "U10.3",
+       "N00563_511",
+       "BB13"
+      ]
+     ],
+     "value_counts": null
+    },
+    "oct24": {
+     "pins_exact": 54,
+     "pins_scored": 56,
+     "pins_present": 55,
+     "recognized_connections": 300,
+     "parts_found": 24,
+     "parts_real": 28,
+     "parts_extra": 0,
+     "values_exact": 24,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U1",
+      "R1",
+      "R3",
+      "S1"
+     ],
+     "spurious_parts": [],
+     "wrong_values": [],
+     "wrong_pins": [
+      [
+       "U64.4",
+       "WZPLJ6",
+       "DD6"
+      ],
+      [
+       "U64.13",
+       null,
+       "CC7"
+      ]
+     ],
+     "value_counts": null
+    },
+    "changes": {
+     "missed_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "spurious_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_values": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_pins": {
+      "newly_failing": [
+       "U10.16",
+       "U10.3",
+       "U62.13",
+       "U64.7",
+       "U73.4",
+       "U9.7"
+      ],
+      "newly_passing": []
+     }
+    }
+   },
+   "library": {
+    "now": {
+     "pins_exact": 48,
+     "pins_scored": 56,
+     "pins_present": 54,
+     "recognized_connections": 284,
+     "parts_found": 24,
+     "parts_real": 28,
+     "parts_extra": 0,
+     "values_exact": 24,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U1",
+      "R1",
+      "R3",
+      "S1"
+     ],
+     "spurious_parts": [],
+     "wrong_values": [],
+     "wrong_pins": [
+      [
+       "U73.4",
+       "DD15",
+       "DD14"
+      ],
+      [
+       "U64.7",
+       "N00378",
+       "DD8"
+      ],
+      [
+       "U64.4",
+       "WZPLJ6",
+       "DD6"
+      ],
+      [
+       "U64.13",
+       null,
+       "CC7"
+      ],
+      [
+       "U62.13",
+       null,
+       "CC3"
+      ],
+      [
+       "U9.7",
+       "N00563_472",
+       "BB7"
+      ],
+      [
+       "U10.16",
+       "N00563_511",
+       "BB11"
+      ],
+      [
+       "U10.3",
+       "N00563_511",
+       "BB13"
+      ]
+     ],
+     "value_counts": null
+    },
+    "oct24": {
+     "pins_exact": 54,
+     "pins_scored": 56,
+     "pins_present": 55,
+     "recognized_connections": 287,
+     "parts_found": 24,
+     "parts_real": 28,
+     "parts_extra": 0,
+     "values_exact": 24,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U1",
+      "R1",
+      "R3",
+      "S1"
+     ],
+     "spurious_parts": [],
+     "wrong_values": [],
+     "wrong_pins": [
+      [
+       "U64.4",
+       "WZPLJ6",
+       "DD6"
+      ],
+      [
+       "U64.13",
+       null,
+       "CC7"
+      ]
+     ],
+     "value_counts": null
+    },
+    "changes": {
+     "missed_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "spurious_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_values": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_pins": {
+      "newly_failing": [
+       "U10.16",
+       "U10.3",
+       "U62.13",
+       "U64.7",
+       "U73.4",
+       "U9.7"
+      ],
+      "newly_passing": []
+     }
+    }
+   },
+   "dsn": {
+    "now": {
+     "pins_exact": 48,
+     "pins_scored": 56,
+     "pins_present": 54,
+     "recognized_connections": 287,
+     "parts_found": 24,
+     "parts_real": 28,
+     "parts_extra": 0,
+     "values_exact": 24,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U1",
+      "R1",
+      "R3",
+      "S1"
+     ],
+     "spurious_parts": [],
+     "wrong_values": [],
+     "wrong_pins": [
+      [
+       "U73.4",
+       "DD15",
+       "DD14"
+      ],
+      [
+       "U64.7",
+       "N02431",
+       "DD8"
+      ],
+      [
+       "U64.4",
+       "WZPLJ6",
+       "DD6"
+      ],
+      [
+       "U64.13",
+       null,
+       "CC7"
+      ],
+      [
+       "U62.13",
+       null,
+       "CC3"
+      ],
+      [
+       "U9.7",
+       "N02301",
+       "BB7"
+      ],
+      [
+       "U10.16",
+       "N01431",
+       "BB11"
+      ],
+      [
+       "U10.3",
+       "N01431",
+       "BB13"
+      ]
+     ],
+     "value_counts": null
+    },
+    "oct24": null,
+    "changes": null,
+    "dsn_passed": true
+   }
+  },
+  "S2": {
+   "partial_ground_truth": true,
+   "catalog_pin_estimate": {
+    "min": 0,
+    "max": 0,
+    "ambiguous_parts": [],
+    "unresolved_parts": []
+   },
+   "fresh_ocr": true,
+   "seconds": 195.41,
+   "cuda_all_readers": true,
+   "freshness": {
+    "attempts": [
+     {
+      "attempt": 1,
+      "exit_code": 0,
+      "log": "evidence/baseline-20261129/S2.attempt-1.log",
+      "started": 1795975864.9509091,
+      "finished": 1795976061.5534654
+     }
+    ],
+    "tokens_mtime": 1795975895.963116,
+    "tokens_written_during_worker": true,
+    "log_shows_ocr_and_wiring": true,
+    "tokens_sha256": "1ea0b55ce8af58bffa8441c162b4dda52695c2016da7d4d6db2b1d3d1a9edcbc",
+    "oct24_tokens_sha256": "1ea0b55ce8af58bffa8441c162b4dda52695c2016da7d4d6db2b1d3d1a9edcbc"
+   },
+   "recognition": {
+    "now": {
+     "pins_exact": 0,
+     "pins_scored": 0,
+     "pins_present": 0,
+     "recognized_connections": 145,
+     "parts_found": 0,
+     "parts_real": 0,
+     "parts_extra": 14,
+     "values_exact": 0,
+     "fully_exact_graph": "n/a (no ground-truth parts)",
+     "missed_parts": [],
+     "spurious_parts": [
+      "P1",
+      "P2",
+      "U_1",
+      "U_10",
+      "U_11",
+      "U_12",
+      "U_2",
+      "U_3",
+      "U_4",
+      "U_5",
+      "U_6",
+      "U_7",
+      "U_8",
+      "U_9"
+     ],
+     "wrong_values": [],
+     "wrong_pins": [],
+     "value_counts": {
+      "TC514100": [
+       9,
+       16
+      ],
+      "74F374": [
+       5,
+       8
+      ],
+      "74F244": [
+       2,
+       4
+      ]
+     }
+    },
+    "oct24": {
+     "pins_exact": 0,
+     "pins_scored": 0,
+     "pins_present": 0,
+     "recognized_connections": 167,
+     "parts_found": 0,
+     "parts_real": 0,
+     "parts_extra": 14,
+     "values_exact": 0,
+     "fully_exact_graph": "n/a (no ground-truth parts)",
+     "missed_parts": [],
+     "spurious_parts": [
+      "P1",
+      "P2",
+      "U_1",
+      "U_10",
+      "U_11",
+      "U_12",
+      "U_2",
+      "U_3",
+      "U_4",
+      "U_5",
+      "U_6",
+      "U_7",
+      "U_8",
+      "U_9"
+     ],
+     "wrong_values": [],
+     "wrong_pins": [],
+     "value_counts": {
+      "TC514100": [
+       9,
+       16
+      ],
+      "74F374": [
+       5,
+       8
+      ],
+      "74F244": [
+       2,
+       4
+      ]
+     }
+    },
+    "changes": {
+     "missed_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "spurious_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_values": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_pins": {
+      "newly_failing": [],
+      "newly_passing": []
+     }
+    }
+   },
+   "library": {
+    "now": {
+     "pins_exact": 0,
+     "pins_scored": 0,
+     "pins_present": 0,
+     "recognized_connections": 128,
+     "parts_found": 0,
+     "parts_real": 0,
+     "parts_extra": 14,
+     "values_exact": 0,
+     "fully_exact_graph": "n/a (no ground-truth parts)",
+     "missed_parts": [],
+     "spurious_parts": [
+      "P1",
+      "P2",
+      "U_1",
+      "U_10",
+      "U_11",
+      "U_12",
+      "U_2",
+      "U_3",
+      "U_4",
+      "U_5",
+      "U_6",
+      "U_7",
+      "U_8",
+      "U_9"
+     ],
+     "wrong_values": [],
+     "wrong_pins": [],
+     "value_counts": {
+      "TC514100": [
+       9,
+       16
+      ],
+      "74F374": [
+       5,
+       8
+      ],
+      "74F244": [
+       2,
+       4
+      ]
+     }
+    },
+    "oct24": {
+     "pins_exact": 0,
+     "pins_scored": 0,
+     "pins_present": 0,
+     "recognized_connections": 128,
+     "parts_found": 0,
+     "parts_real": 0,
+     "parts_extra": 14,
+     "values_exact": 0,
+     "fully_exact_graph": "n/a (no ground-truth parts)",
+     "missed_parts": [],
+     "spurious_parts": [
+      "P1",
+      "P2",
+      "U_1",
+      "U_10",
+      "U_11",
+      "U_12",
+      "U_2",
+      "U_3",
+      "U_4",
+      "U_5",
+      "U_6",
+      "U_7",
+      "U_8",
+      "U_9"
+     ],
+     "wrong_values": [],
+     "wrong_pins": [],
+     "value_counts": {
+      "TC514100": [
+       9,
+       16
+      ],
+      "74F374": [
+       5,
+       8
+      ],
+      "74F244": [
+       2,
+       4
+      ]
+     }
+    },
+    "changes": {
+     "missed_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "spurious_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_values": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_pins": {
+      "newly_failing": [],
+      "newly_passing": []
+     }
+    }
+   },
+   "dsn": {
+    "now": {
+     "pins_exact": 0,
+     "pins_scored": 0,
+     "pins_present": 0,
+     "recognized_connections": 145,
+     "parts_found": 0,
+     "parts_real": 0,
+     "parts_extra": 14,
+     "values_exact": 0,
+     "fully_exact_graph": "n/a (no ground-truth parts)",
+     "missed_parts": [],
+     "spurious_parts": [
+      "P2",
+      "U_9",
+      "U_2",
+      "U_6",
+      "U_11",
+      "P1",
+      "U_8",
+      "U_10",
+      "U_4",
+      "U_5",
+      "U_3",
+      "U_12",
+      "U_1",
+      "U_7"
+     ],
+     "wrong_values": [],
+     "wrong_pins": [],
+     "value_counts": {
+      "TC514100": [
+       9,
+       16
+      ],
+      "74F374": [
+       5,
+       8
+      ],
+      "74F244": [
+       2,
+       4
+      ]
+     }
+    },
+    "oct24": null,
+    "changes": null,
+    "dsn_passed": true
+   }
+  },
+  "S3": {
+   "partial_ground_truth": true,
+   "catalog_pin_estimate": {
+    "min": 206,
+    "max": 206,
+    "ambiguous_parts": [],
+    "unresolved_parts": [
+     "U6=74F161",
+     "U7=74F161",
+     "U8=74F161",
+     "U4=74F161",
+     "U84=74F161",
+     "U27=PROM",
+     "U28=PROM",
+     "U29=PROM",
+     "U20=PROM",
+     "U21=PROM",
+     "U54=PROM",
+     "U66=PROM",
+     "U36=74F163",
+     "U83=74BCT2244",
+     "P1=CONNECTOR",
+     "P2=CONNECTOR"
+    ]
+   },
+   "fresh_ocr": true,
+   "seconds": 200.99,
+   "cuda_all_readers": true,
+   "freshness": {
+    "attempts": [
+     {
+      "attempt": 1,
+      "exit_code": 0,
+      "log": "evidence/baseline-20261129/S3.attempt-1.log",
+      "started": 1795976061.5936184,
+      "finished": 1795976263.6541696
+     }
+    ],
+    "tokens_mtime": 1795976112.6594896,
+    "tokens_written_during_worker": true,
+    "log_shows_ocr_and_wiring": true,
+    "tokens_sha256": "923a5e58669d633f7ae427683b1d4e40e3e263ed484b5c11b514494201f260de",
+    "oct24_tokens_sha256": "923a5e58669d633f7ae427683b1d4e40e3e263ed484b5c11b514494201f260de"
+   },
+   "recognition": {
+    "now": {
+     "pins_exact": 59,
+     "pins_scored": 69,
+     "pins_present": 66,
+     "recognized_connections": 520,
+     "parts_found": 30,
+     "parts_real": 34,
+     "parts_extra": 1,
+     "values_exact": 29,
+     "fully_exact_graph": "not determinable (partial ground truth)",
+     "missed_parts": [
+      "U66",
+      "R8",
+      "R11",
+      "S2"
+     ],
+     "spurious_parts": [
+      "R1"
+     ],
+     "wrong_values": [
+      [
+       "U83",
+       "74BCI2244",
+       "74BCT2244"
+      ]
+     ],
+     "wrong_pins": [
+      [
+       "U6.14",
+       "N00720_64",
+       "AAA1"
+      ],
+      [
+       "U7.12",
+       "AAA",
+       "AAA7"
+      ],
+      [
+       "U8.14",
+       "AAA6",
+       "AAA9"
+      ],
+      [
+       "U8.11",
+       null,
+       "AAA12"
+      ],
+      [
+       "U4.14",
+       "N_UNCLAIMED_1",
+       "AAA13"
+      ],
+      [
+       "U24.6",
+       "AR1",
+       "AR11"
+      ],
+      [
+       "U26.3",
+       "AAAJ",
+       "AAA3"
+      ],
+      [
+       "U27.17",
+       null,
+       "AR12"
+      ],
+      [
+       "U27.7",
+       "RG9",
+       "AR3"
+      ],
+      [
+       "U28.19",
+       null,
+       "AR10"
+      ]
+     ],
+     "value_counts": null
+    },
+    "oct24": {
+     "pins_exact": 63,
+     "pins_scored": 69,
+     "pins_present": 66,
+     "recognized_connections": 524,
+     "parts_found": 30,
+     "parts_real": 34,
+     "parts_extra": 1,
+     "values_exact": 29,
+     "fully_exact_graph": "not determinable (partial ground truth)",
+     "missed_parts": [
+      "U66",
+      "R8",
+      "R11",
+      "S2"
+     ],
+     "spurious_parts": [
+      "R1"
+     ],
+     "wrong_values": [
+      [
+       "U83",
+       "74BCI2244",
+       "74BCT2244"
+      ]
+     ],
+     "wrong_pins": [
+      [
+       "U6.14",
+       "KAAI",
+       "AAA1"
+      ],
+      [
+       "U8.14",
+       "AAA6",
+       "AAA9"
+      ],
+      [
+       "U8.11",
+       null,
+       "AAA12"
+      ],
+      [
+       "U27.17",
+       null,
+       "AR12"
+      ],
+      [
+       "U27.7",
+       "RG9",
+       "AR3"
+      ],
+      [
+       "U28.19",
+       null,
+       "AR10"
+      ]
+     ],
+     "value_counts": null
+    },
+    "changes": {
+     "missed_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "spurious_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_values": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_pins": {
+      "newly_failing": [
+       "U24.6",
+       "U26.3",
+       "U4.14",
+       "U7.12"
+      ],
+      "newly_passing": []
+     }
+    }
+   },
+   "library": {
+    "now": {
+     "pins_exact": 55,
+     "pins_scored": 69,
+     "pins_present": 62,
+     "recognized_connections": 511,
+     "parts_found": 30,
+     "parts_real": 34,
+     "parts_extra": 1,
+     "values_exact": 28,
+     "fully_exact_graph": "not determinable (partial ground truth)",
+     "missed_parts": [
+      "U66",
+      "R8",
+      "R11",
+      "S2"
+     ],
+     "spurious_parts": [
+      "R1"
+     ],
+     "wrong_values": [
+      [
+       "U36",
+       "74S163",
+       "74F163"
+      ],
+      [
+       "U83",
+       "74BCI2244",
+       "74BCT2244"
+      ]
+     ],
+     "wrong_pins": [
+      [
+       "U6.14",
+       "N00720_64",
+       "AAA1"
+      ],
+      [
+       "U7.12",
+       "AAA",
+       "AAA7"
+      ],
+      [
+       "U8.14",
+       "AAA6",
+       "AAA9"
+      ],
+      [
+       "U8.11",
+       null,
+       "AAA12"
+      ],
+      [
+       "U4.14",
+       "N_UNCLAIMED_1",
+       "AAA13"
+      ],
+      [
+       "U24.6",
+       "AR1",
+       "AR11"
+      ],
+      [
+       "U26.3",
+       "AAAJ",
+       "AAA3"
+      ],
+      [
+       "U27.17",
+       null,
+       "AR12"
+      ],
+      [
+       "U27.7",
+       "RG9",
+       "AR3"
+      ],
+      [
+       "U28.17",
+       null,
+       "AR12"
+      ],
+      [
+       "U28.18",
+       null,
+       "AR11"
+      ],
+      [
+       "U28.19",
+       null,
+       "AR10"
+      ],
+      [
+       "U28.1",
+       null,
+       "AR9"
+      ],
+      [
+       "U28.2",
+       null,
+       "AR8"
+      ]
+     ],
+     "value_counts": null
+    },
+    "oct24": {
+     "pins_exact": 63,
+     "pins_scored": 69,
+     "pins_present": 66,
+     "recognized_connections": 511,
+     "parts_found": 30,
+     "parts_real": 34,
+     "parts_extra": 1,
+     "values_exact": 28,
+     "fully_exact_graph": "not determinable (partial ground truth)",
+     "missed_parts": [
+      "U66",
+      "R8",
+      "R11",
+      "S2"
+     ],
+     "spurious_parts": [
+      "R1"
+     ],
+     "wrong_values": [
+      [
+       "U36",
+       "74S163",
+       "74F163"
+      ],
+      [
+       "U83",
+       "74BCI2244",
+       "74BCT2244"
+      ]
+     ],
+     "wrong_pins": [
+      [
+       "U6.14",
+       "KAAI",
+       "AAA1"
+      ],
+      [
+       "U8.14",
+       "AAA6",
+       "AAA9"
+      ],
+      [
+       "U8.11",
+       null,
+       "AAA12"
+      ],
+      [
+       "U27.17",
+       null,
+       "AR12"
+      ],
+      [
+       "U27.7",
+       "RG9",
+       "AR3"
+      ],
+      [
+       "U28.19",
+       null,
+       "AR10"
+      ]
+     ],
+     "value_counts": null
+    },
+    "changes": {
+     "missed_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "spurious_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_values": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_pins": {
+      "newly_failing": [
+       "U24.6",
+       "U26.3",
+       "U28.1",
+       "U28.17",
+       "U28.18",
+       "U28.2",
+       "U4.14",
+       "U7.12"
+      ],
+      "newly_passing": []
+     }
+    }
+   },
+   "dsn": {
+    "now": {
+     "pins_exact": 59,
+     "pins_scored": 69,
+     "pins_present": 66,
+     "recognized_connections": 520,
+     "parts_found": 30,
+     "parts_real": 34,
+     "parts_extra": 1,
+     "values_exact": 29,
+     "fully_exact_graph": "not determinable (partial ground truth)",
+     "missed_parts": [
+      "U66",
+      "R8",
+      "R11",
+      "S2"
+     ],
+     "spurious_parts": [
+      "R1"
+     ],
+     "wrong_values": [
+      [
+       "U83",
+       "74BCI2244",
+       "74BCT2244"
+      ]
+     ],
+     "wrong_pins": [
+      [
+       "U6.14",
+       "N03319",
+       "AAA1"
+      ],
+      [
+       "U7.12",
+       "AAA",
+       "AAA7"
+      ],
+      [
+       "U8.14",
+       "AAA6",
+       "AAA9"
+      ],
+      [
+       "U8.11",
+       null,
+       "AAA12"
+      ],
+      [
+       "U4.14",
+       "N04345",
+       "AAA13"
+      ],
+      [
+       "U24.6",
+       "AR1",
+       "AR11"
+      ],
+      [
+       "U26.3",
+       "AAAJ",
+       "AAA3"
+      ],
+      [
+       "U27.17",
+       null,
+       "AR12"
+      ],
+      [
+       "U27.7",
+       "RG9",
+       "AR3"
+      ],
+      [
+       "U28.19",
+       null,
+       "AR10"
+      ]
+     ],
+     "value_counts": null
+    },
+    "oct24": null,
+    "changes": null,
+    "dsn_passed": true
+   }
+  },
+  "S4": {
+   "partial_ground_truth": false,
+   "catalog_pin_estimate": {
+    "min": 214,
+    "max": 214,
+    "ambiguous_parts": [],
+    "unresolved_parts": [
+     "U31=AM2910",
+     "U1=PROM",
+     "U13=PROM",
+     "U3=PROM",
+     "U2=PROM",
+     "U14=PROM",
+     "U15=PROM",
+     "J1=CONNECTOR",
+     "P1=CONNECTOR",
+     "P2=CONNECTOR"
+    ]
+   },
+   "fresh_ocr": true,
+   "seconds": 195.1,
+   "cuda_all_readers": true,
+   "freshness": {
+    "attempts": [
+     {
+      "attempt": 1,
+      "exit_code": 0,
+      "log": "evidence/baseline-20261129/S4.attempt-1.log",
+      "started": 1795976263.6970084,
+      "finished": 1795976459.8276806
+     }
+    ],
+    "tokens_mtime": 1795976301.0121999,
+    "tokens_written_during_worker": true,
+    "log_shows_ocr_and_wiring": true,
+    "tokens_sha256": "6bf465d63d39c60e26d8f49a6fa735821af9acdd5b0d0c74ad9385e95067ff70",
+    "oct24_tokens_sha256": "6bf465d63d39c60e26d8f49a6fa735821af9acdd5b0d0c74ad9385e95067ff70"
+   },
+   "recognition": {
+    "now": {
+     "pins_exact": 57,
+     "pins_scored": 72,
+     "pins_present": 69,
+     "recognized_connections": 293,
+     "parts_found": 25,
+     "parts_real": 30,
+     "parts_extra": 0,
+     "values_exact": 23,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U14",
+      "R14",
+      "R15",
+      "R17",
+      "S3"
+     ],
+     "spurious_parts": [],
+     "wrong_values": [
+      [
+       "U31",
+       "AM291C",
+       "AM2910"
+      ],
+      [
+       "U40",
+       "74F103",
+       "74F10"
+      ]
+     ],
+     "wrong_pins": [
+      [
+       "U31.27",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U31.35",
+       "PRADI",
+       "PRAD1"
+      ],
+      [
+       "U31.37",
+       "PRAD237",
+       "PRAD2"
+      ],
+      [
+       "U31.39",
+       "PRAD339",
+       "PRAD3"
+      ],
+      [
+       "U31.1",
+       "N00603_483",
+       "PRAD4"
+      ],
+      [
+       "U31.18",
+       "PRAD720",
+       "PRAD6"
+      ],
+      [
+       "U33.7",
+       "ADDA1",
+       "ADDA14"
+      ],
+      [
+       "U33.5",
+       "ADDA1",
+       "ADDA13"
+      ],
+      [
+       "U33.16",
+       "ADDA9",
+       "ADDA10"
+      ],
+      [
+       "U33.14",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U34.9",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U34.17",
+       "N00613_464",
+       "INADD4"
+      ],
+      [
+       "U1.4",
+       "PRA4",
+       "PRAD4"
+      ],
+      [
+       "U13.22",
+       "PRAD8",
+       "PRAD9"
+      ],
+      [
+       "U13.5",
+       "PRAD2",
+       "PRAD3"
+      ]
+     ],
+     "value_counts": null
+    },
+    "oct24": {
+     "pins_exact": 69,
+     "pins_scored": 72,
+     "pins_present": 69,
+     "recognized_connections": 298,
+     "parts_found": 25,
+     "parts_real": 30,
+     "parts_extra": 0,
+     "values_exact": 23,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U14",
+      "R14",
+      "R15",
+      "R17",
+      "S3"
+     ],
+     "spurious_parts": [],
+     "wrong_values": [
+      [
+       "U31",
+       "AM291C",
+       "AM2910"
+      ],
+      [
+       "U40",
+       "74F103",
+       "74F10"
+      ]
+     ],
+     "wrong_pins": [
+      [
+       "U31.27",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U33.14",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U34.9",
+       null,
+       "ADDA7"
+      ]
+     ],
+     "value_counts": null
+    },
+    "changes": {
+     "missed_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "spurious_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_values": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_pins": {
+      "newly_failing": [
+       "U1.4",
+       "U13.22",
+       "U13.5",
+       "U31.1",
+       "U31.18",
+       "U31.35",
+       "U31.37",
+       "U31.39",
+       "U33.16",
+       "U33.5",
+       "U33.7",
+       "U34.17"
+      ],
+      "newly_passing": []
+     }
+    }
+   },
+   "library": {
+    "now": {
+     "pins_exact": 57,
+     "pins_scored": 72,
+     "pins_present": 69,
+     "recognized_connections": 293,
+     "parts_found": 25,
+     "parts_real": 30,
+     "parts_extra": 0,
+     "values_exact": 25,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U14",
+      "R14",
+      "R15",
+      "R17",
+      "S3"
+     ],
+     "spurious_parts": [],
+     "wrong_values": [],
+     "wrong_pins": [
+      [
+       "U31.27",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U31.35",
+       "PRADI",
+       "PRAD1"
+      ],
+      [
+       "U31.37",
+       "PRAD237",
+       "PRAD2"
+      ],
+      [
+       "U31.39",
+       "PRAD339",
+       "PRAD3"
+      ],
+      [
+       "U31.1",
+       "N00603_483",
+       "PRAD4"
+      ],
+      [
+       "U31.18",
+       "PRAD720",
+       "PRAD6"
+      ],
+      [
+       "U33.7",
+       "ADDA1",
+       "ADDA14"
+      ],
+      [
+       "U33.5",
+       "ADDA1",
+       "ADDA13"
+      ],
+      [
+       "U33.16",
+       "ADDA9",
+       "ADDA10"
+      ],
+      [
+       "U33.14",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U34.9",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U34.17",
+       "N00613_464",
+       "INADD4"
+      ],
+      [
+       "U1.4",
+       "PRA4",
+       "PRAD4"
+      ],
+      [
+       "U13.22",
+       "PRAD8",
+       "PRAD9"
+      ],
+      [
+       "U13.5",
+       "PRAD2",
+       "PRAD3"
+      ]
+     ],
+     "value_counts": null
+    },
+    "oct24": {
+     "pins_exact": 69,
+     "pins_scored": 72,
+     "pins_present": 69,
+     "recognized_connections": 290,
+     "parts_found": 25,
+     "parts_real": 30,
+     "parts_extra": 0,
+     "values_exact": 25,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U14",
+      "R14",
+      "R15",
+      "R17",
+      "S3"
+     ],
+     "spurious_parts": [],
+     "wrong_values": [],
+     "wrong_pins": [
+      [
+       "U31.27",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U33.14",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U34.9",
+       null,
+       "ADDA7"
+      ]
+     ],
+     "value_counts": null
+    },
+    "changes": {
+     "missed_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "spurious_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_values": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_pins": {
+      "newly_failing": [
+       "U1.4",
+       "U13.22",
+       "U13.5",
+       "U31.1",
+       "U31.18",
+       "U31.35",
+       "U31.37",
+       "U31.39",
+       "U33.16",
+       "U33.5",
+       "U33.7",
+       "U34.17"
+      ],
+      "newly_passing": []
+     }
+    }
+   },
+   "dsn": {
+    "now": {
+     "pins_exact": 57,
+     "pins_scored": 72,
+     "pins_present": 69,
+     "recognized_connections": 293,
+     "parts_found": 25,
+     "parts_real": 30,
+     "parts_extra": 0,
+     "values_exact": 23,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U14",
+      "R14",
+      "R15",
+      "R17",
+      "S3"
+     ],
+     "spurious_parts": [],
+     "wrong_values": [
+      [
+       "U31",
+       "AM291C",
+       "AM2910"
+      ],
+      [
+       "U40",
+       "74F103",
+       "74F10"
+      ]
+     ],
+     "wrong_pins": [
+      [
+       "U31.27",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U31.35",
+       "PRADI",
+       "PRAD1"
+      ],
+      [
+       "U31.37",
+       "PRAD237",
+       "PRAD2"
+      ],
+      [
+       "U31.39",
+       "PRAD339",
+       "PRAD3"
+      ],
+      [
+       "U31.1",
+       "N02661",
+       "PRAD4"
+      ],
+      [
+       "U31.18",
+       "PRAD720",
+       "PRAD6"
+      ],
+      [
+       "U33.7",
+       "ADDA1",
+       "ADDA14"
+      ],
+      [
+       "U33.5",
+       "ADDA1",
+       "ADDA13"
+      ],
+      [
+       "U33.16",
+       "ADDA9",
+       "ADDA10"
+      ],
+      [
+       "U33.14",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U34.9",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U34.17",
+       "N02615",
+       "INADD4"
+      ],
+      [
+       "U1.4",
+       "PRA4",
+       "PRAD4"
+      ],
+      [
+       "U13.22",
+       "N02917",
+       "PRAD9"
+      ],
+      [
+       "U13.5",
+       "PRAD2",
+       "PRAD3"
+      ]
+     ],
+     "value_counts": null
+    },
+    "oct24": null,
+    "changes": null,
+    "dsn_passed": true
+   }
+  },
+  "S5": {
+   "partial_ground_truth": true,
+   "catalog_pin_estimate": {
+    "min": 284,
+    "max": 284,
+    "ambiguous_parts": [],
+    "unresolved_parts": [
+     "U22=2148",
+     "U21=2148",
+     "U18=2148",
+     "J1=CONNECTOR",
+     "P1=CONNECTOR",
+     "P2=CONNECTOR"
+    ]
+   },
+   "fresh_ocr": true,
+   "seconds": 361.92,
+   "cuda_all_readers": true,
+   "freshness": {
+    "attempts": [
+     {
+      "attempt": 1,
+      "exit_code": 0,
+      "log": "evidence/baseline-20261129/S5.attempt-1.log",
+      "started": 1795976459.8663423,
+      "finished": 1795976822.9822323
+     }
+    ],
+    "tokens_mtime": 1795976495.6349936,
+    "tokens_written_during_worker": true,
+    "log_shows_ocr_and_wiring": true,
+    "tokens_sha256": "eada8e217138584fb3275ef1f6019eb2b6ab196cd6cd14a79be468197ad39189",
+    "oct24_tokens_sha256": "eada8e217138584fb3275ef1f6019eb2b6ab196cd6cd14a79be468197ad39189"
+   },
+   "recognition": {
+    "now": {
+     "pins_exact": 40,
+     "pins_scored": 48,
+     "pins_present": 45,
+     "recognized_connections": 264,
+     "parts_found": 22,
+     "parts_real": 25,
+     "parts_extra": 0,
+     "values_exact": 21,
+     "fully_exact_graph": "not determinable (partial ground truth)",
+     "missed_parts": [
+      "U7",
+      "U18",
+      "R9"
+     ],
+     "spurious_parts": [],
+     "wrong_values": [
+      [
+       "R19",
+       "1K05",
+       "1K00"
+      ]
+     ],
+     "wrong_pins": [
+      [
+       "U36.21",
+       null,
+       "INDA14"
+      ],
+      [
+       "U36.2",
+       "N00549",
+       "INDA12"
+      ],
+      [
+       "U49.23",
+       "INDA6",
+       "INDA9"
+      ],
+      [
+       "U49.2",
+       "~TT2",
+       "INDA8"
+      ],
+      [
+       "U49.9",
+       "N00619",
+       "INBU8"
+      ],
+      [
+       "U37.9",
+       null,
+       "INBU4"
+      ],
+      [
+       "U50.23",
+       "NNA1",
+       "INDA1"
+      ],
+      [
+       "U50.9",
+       null,
+       "INBU0"
+      ]
+     ],
+     "value_counts": null
+    },
+    "oct24": {
+     "pins_exact": 42,
+     "pins_scored": 48,
+     "pins_present": 45,
+     "recognized_connections": 271,
+     "parts_found": 22,
+     "parts_real": 25,
+     "parts_extra": 0,
+     "values_exact": 21,
+     "fully_exact_graph": "not determinable (partial ground truth)",
+     "missed_parts": [
+      "U7",
+      "U18",
+      "R9"
+     ],
+     "spurious_parts": [],
+     "wrong_values": [
+      [
+       "R19",
+       "1K05",
+       "1K00"
+      ]
+     ],
+     "wrong_pins": [
+      [
+       "U36.21",
+       null,
+       "INDA14"
+      ],
+      [
+       "U36.2",
+       "N00549",
+       "INDA12"
+      ],
+      [
+       "U49.2",
+       "~TT2",
+       "INDA8"
+      ],
+      [
+       "U49.9",
+       "N00619",
+       "INBU8"
+      ],
+      [
+       "U37.9",
+       null,
+       "INBU4"
+      ],
+      [
+       "U50.9",
+       null,
+       "INBU0"
+      ]
+     ],
+     "value_counts": null
+    },
+    "changes": {
+     "missed_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "spurious_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_values": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_pins": {
+      "newly_failing": [
+       "U49.23",
+       "U50.23"
+      ],
+      "newly_passing": []
+     }
+    }
+   },
+   "library": {
+    "now": {
+     "pins_exact": 40,
+     "pins_scored": 48,
+     "pins_present": 45,
+     "recognized_connections": 264,
+     "parts_found": 22,
+     "parts_real": 25,
+     "parts_extra": 0,
+     "values_exact": 21,
+     "fully_exact_graph": "not determinable (partial ground truth)",
+     "missed_parts": [
+      "U7",
+      "U18",
+      "R9"
+     ],
+     "spurious_parts": [],
+     "wrong_values": [
+      [
+       "R19",
+       "1K05",
+       "1K00"
+      ]
+     ],
+     "wrong_pins": [
+      [
+       "U36.21",
+       null,
+       "INDA14"
+      ],
+      [
+       "U36.2",
+       "N00549",
+       "INDA12"
+      ],
+      [
+       "U49.23",
+       "INDA6",
+       "INDA9"
+      ],
+      [
+       "U49.2",
+       "~TT2",
+       "INDA8"
+      ],
+      [
+       "U49.9",
+       "N00619",
+       "INBU8"
+      ],
+      [
+       "U37.9",
+       null,
+       "INBU4"
+      ],
+      [
+       "U50.23",
+       "NNA1",
+       "INDA1"
+      ],
+      [
+       "U50.9",
+       null,
+       "INBU0"
+      ]
+     ],
+     "value_counts": null
+    },
+    "oct24": {
+     "pins_exact": 42,
+     "pins_scored": 48,
+     "pins_present": 45,
+     "recognized_connections": 268,
+     "parts_found": 22,
+     "parts_real": 25,
+     "parts_extra": 0,
+     "values_exact": 21,
+     "fully_exact_graph": "not determinable (partial ground truth)",
+     "missed_parts": [
+      "U7",
+      "U18",
+      "R9"
+     ],
+     "spurious_parts": [],
+     "wrong_values": [
+      [
+       "R19",
+       "1K05",
+       "1K00"
+      ]
+     ],
+     "wrong_pins": [
+      [
+       "U36.21",
+       null,
+       "INDA14"
+      ],
+      [
+       "U36.2",
+       "N00549",
+       "INDA12"
+      ],
+      [
+       "U49.2",
+       "~TT2",
+       "INDA8"
+      ],
+      [
+       "U49.9",
+       "N00619",
+       "INBU8"
+      ],
+      [
+       "U37.9",
+       null,
+       "INBU4"
+      ],
+      [
+       "U50.9",
+       null,
+       "INBU0"
+      ]
+     ],
+     "value_counts": null
+    },
+    "changes": {
+     "missed_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "spurious_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_values": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_pins": {
+      "newly_failing": [
+       "U49.23",
+       "U50.23"
+      ],
+      "newly_passing": []
+     }
+    }
+   },
+   "dsn": {
+    "now": {
+     "pins_exact": 40,
+     "pins_scored": 48,
+     "pins_present": 45,
+     "recognized_connections": 264,
+     "parts_found": 22,
+     "parts_real": 25,
+     "parts_extra": 0,
+     "values_exact": 21,
+     "fully_exact_graph": "not determinable (partial ground truth)",
+     "missed_parts": [
+      "U7",
+      "U18",
+      "R9"
+     ],
+     "spurious_parts": [],
+     "wrong_values": [
+      [
+       "R19",
+       "1K05",
+       "1K00"
+      ]
+     ],
+     "wrong_pins": [
+      [
+       "U36.21",
+       null,
+       "INDA14"
+      ],
+      [
+       "U36.2",
+       "N02397",
+       "INDA12"
+      ],
+      [
+       "U49.23",
+       "INDA6",
+       "INDA9"
+      ],
+      [
+       "U49.2",
+       "_TT2",
+       "INDA8"
+      ],
+      [
+       "U49.9",
+       "N02385",
+       "INBU8"
+      ],
+      [
+       "U37.9",
+       null,
+       "INBU4"
+      ],
+      [
+       "U50.23",
+       "NNA1",
+       "INDA1"
+      ],
+      [
+       "U50.9",
+       null,
+       "INBU0"
+      ]
+     ],
+     "value_counts": null
+    },
+    "oct24": null,
+    "changes": null,
+    "dsn_passed": true
+   }
+  },
+  "S4-scan300": {
+   "partial_ground_truth": false,
+   "catalog_pin_estimate": {
+    "min": 214,
+    "max": 214,
+    "ambiguous_parts": [],
+    "unresolved_parts": [
+     "U31=AM2910",
+     "U1=PROM",
+     "U13=PROM",
+     "U3=PROM",
+     "U2=PROM",
+     "U14=PROM",
+     "U15=PROM",
+     "J1=CONNECTOR",
+     "P1=CONNECTOR",
+     "P2=CONNECTOR"
+    ]
+   },
+   "fresh_ocr": true,
+   "seconds": 286.44,
+   "cuda_all_readers": true,
+   "freshness": {
+    "attempts": [
+     {
+      "attempt": 1,
+      "exit_code": 0,
+      "log": "evidence/baseline-20261129/S4-scan300.attempt-1.log",
+      "started": 1795976823.0324638,
+      "finished": 1795977110.7112882
+     }
+    ],
+    "tokens_mtime": 1795976862.0191047,
+    "tokens_written_during_worker": true,
+    "log_shows_ocr_and_wiring": true,
+    "tokens_sha256": "9416fdc13912a0b9c80f7843d6e060a4c5ae845a091e50b17c427abf63eb479d",
+    "oct24_tokens_sha256": "9416fdc13912a0b9c80f7843d6e060a4c5ae845a091e50b17c427abf63eb479d"
+   },
+   "recognition": {
+    "now": {
+     "pins_exact": 42,
+     "pins_scored": 72,
+     "pins_present": 58,
+     "recognized_connections": 282,
+     "parts_found": 25,
+     "parts_real": 30,
+     "parts_extra": 4,
+     "values_exact": 23,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U16",
+      "U17",
+      "R13",
+      "R17",
+      "S3"
+     ],
+     "spurious_parts": [
+      "P3",
+      "R1",
+      "U_1",
+      "U_2"
+     ],
+     "wrong_values": [
+      [
+       "U31",
+       "AM291C",
+       "AM2910"
+      ],
+      [
+       "U40",
+       "74F103",
+       "74F10"
+      ]
+     ],
+     "wrong_pins": [
+      [
+       "U31.38",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U31.2",
+       "PS3",
+       "ADDA4"
+      ],
+      [
+       "U31.4",
+       "ADDA4",
+       "ADDA5"
+      ],
+      [
+       "U31.19",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U31.35",
+       "PRAD",
+       "PRAD1"
+      ],
+      [
+       "U31.37",
+       "PRA2",
+       "PRAD2"
+      ],
+      [
+       "U31.1",
+       "N00500",
+       "PRAD4"
+      ],
+      [
+       "U31.3",
+       "PRA5",
+       "PRAD5"
+      ],
+      [
+       "U31.18",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U31.24",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U33.7",
+       "N00484_429",
+       "ADDA14"
+      ],
+      [
+       "U33.3",
+       null,
+       "ADDA12"
+      ],
+      [
+       "U33.14",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U33.12",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U33.2",
+       "ADDA8",
+       "INADD11"
+      ],
+      [
+       "U33.6",
+       "INADD5",
+       "INADD9"
+      ],
+      [
+       "U34.9",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U34.18",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U34.12",
+       "ADAO",
+       "ADDA0"
+      ],
+      [
+       "U34.13",
+       null,
+       "INADD6"
+      ],
+      [
+       "U34.15",
+       "N3",
+       "INADD5"
+      ],
+      [
+       "U1.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U1.23",
+       "PRADE",
+       "PRAD8"
+      ],
+      [
+       "U1.4",
+       "S20",
+       "PRAD4"
+      ],
+      [
+       "U1.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U13.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U13.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U13.23",
+       "PRANR",
+       "PRAD8"
+      ],
+      [
+       "U13.1",
+       "INST12",
+       "PRAD7"
+      ],
+      [
+       "U13.4",
+       "N00668_632",
+       "PRAD4"
+      ]
+     ],
+     "value_counts": null
+    },
+    "oct24": {
+     "pins_exact": 44,
+     "pins_scored": 72,
+     "pins_present": 58,
+     "recognized_connections": 290,
+     "parts_found": 25,
+     "parts_real": 30,
+     "parts_extra": 4,
+     "values_exact": 23,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U16",
+      "U17",
+      "R13",
+      "R17",
+      "S3"
+     ],
+     "spurious_parts": [
+      "P3",
+      "R1",
+      "U_1",
+      "U_2"
+     ],
+     "wrong_values": [
+      [
+       "U31",
+       "AM291C",
+       "AM2910"
+      ],
+      [
+       "U40",
+       "74F103",
+       "74F10"
+      ]
+     ],
+     "wrong_pins": [
+      [
+       "U31.38",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U31.2",
+       "PS3",
+       "ADDA4"
+      ],
+      [
+       "U31.4",
+       "ADDA4",
+       "ADDA5"
+      ],
+      [
+       "U31.19",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U31.35",
+       "PRA",
+       "PRAD1"
+      ],
+      [
+       "U31.1",
+       "N00500",
+       "PRAD4"
+      ],
+      [
+       "U31.3",
+       "PRA5",
+       "PRAD5"
+      ],
+      [
+       "U31.18",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U31.24",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U33.3",
+       null,
+       "ADDA12"
+      ],
+      [
+       "U33.14",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U33.12",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U33.2",
+       "ADDA8",
+       "INADD11"
+      ],
+      [
+       "U33.6",
+       "INADD5",
+       "INADD9"
+      ],
+      [
+       "U34.9",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U34.18",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U34.12",
+       "ADAO",
+       "ADDA0"
+      ],
+      [
+       "U34.13",
+       null,
+       "INADD6"
+      ],
+      [
+       "U34.15",
+       "N3",
+       "INADD5"
+      ],
+      [
+       "U1.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U1.22",
+       "PRAD6",
+       "PRAD9"
+      ],
+      [
+       "U1.23",
+       "PRADE",
+       "PRAD8"
+      ],
+      [
+       "U1.4",
+       "S20",
+       "PRAD4"
+      ],
+      [
+       "U1.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U13.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U13.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U13.23",
+       "PRANR",
+       "PRAD8"
+      ],
+      [
+       "U13.1",
+       "INST12",
+       "PRAD7"
+      ]
+     ],
+     "value_counts": null
+    },
+    "changes": {
+     "missed_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "spurious_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_values": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_pins": {
+      "newly_failing": [
+       "U13.4",
+       "U31.37",
+       "U33.7"
+      ],
+      "newly_passing": [
+       "U1.22"
+      ]
+     }
+    }
+   },
+   "library": {
+    "now": {
+     "pins_exact": 42,
+     "pins_scored": 72,
+     "pins_present": 58,
+     "recognized_connections": 276,
+     "parts_found": 25,
+     "parts_real": 30,
+     "parts_extra": 4,
+     "values_exact": 25,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U16",
+      "U17",
+      "R13",
+      "R17",
+      "S3"
+     ],
+     "spurious_parts": [
+      "P3",
+      "R1",
+      "U_1",
+      "U_2"
+     ],
+     "wrong_values": [],
+     "wrong_pins": [
+      [
+       "U31.38",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U31.2",
+       "PS3",
+       "ADDA4"
+      ],
+      [
+       "U31.4",
+       "ADDA4",
+       "ADDA5"
+      ],
+      [
+       "U31.19",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U31.35",
+       "PRAD",
+       "PRAD1"
+      ],
+      [
+       "U31.37",
+       "PRA2",
+       "PRAD2"
+      ],
+      [
+       "U31.1",
+       "N00500",
+       "PRAD4"
+      ],
+      [
+       "U31.3",
+       "PRA5",
+       "PRAD5"
+      ],
+      [
+       "U31.18",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U31.24",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U33.7",
+       "N00484_429",
+       "ADDA14"
+      ],
+      [
+       "U33.3",
+       null,
+       "ADDA12"
+      ],
+      [
+       "U33.14",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U33.12",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U33.2",
+       "ADDA8",
+       "INADD11"
+      ],
+      [
+       "U33.6",
+       "INADD5",
+       "INADD9"
+      ],
+      [
+       "U34.9",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U34.18",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U34.12",
+       "ADAO",
+       "ADDA0"
+      ],
+      [
+       "U34.13",
+       null,
+       "INADD6"
+      ],
+      [
+       "U34.15",
+       "N3",
+       "INADD5"
+      ],
+      [
+       "U1.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U1.23",
+       "PRADE",
+       "PRAD8"
+      ],
+      [
+       "U1.4",
+       "S20",
+       "PRAD4"
+      ],
+      [
+       "U1.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U13.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U13.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U13.23",
+       "PRANR",
+       "PRAD8"
+      ],
+      [
+       "U13.1",
+       "INST12",
+       "PRAD7"
+      ],
+      [
+       "U13.4",
+       "N00668_632",
+       "PRAD4"
+      ]
+     ],
+     "value_counts": null
+    },
+    "oct24": {
+     "pins_exact": 44,
+     "pins_scored": 72,
+     "pins_present": 58,
+     "recognized_connections": 275,
+     "parts_found": 25,
+     "parts_real": 30,
+     "parts_extra": 4,
+     "values_exact": 25,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U16",
+      "U17",
+      "R13",
+      "R17",
+      "S3"
+     ],
+     "spurious_parts": [
+      "P3",
+      "R1",
+      "U_1",
+      "U_2"
+     ],
+     "wrong_values": [],
+     "wrong_pins": [
+      [
+       "U31.38",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U31.2",
+       "PS3",
+       "ADDA4"
+      ],
+      [
+       "U31.4",
+       "ADDA4",
+       "ADDA5"
+      ],
+      [
+       "U31.19",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U31.35",
+       "PRA",
+       "PRAD1"
+      ],
+      [
+       "U31.1",
+       "N00500",
+       "PRAD4"
+      ],
+      [
+       "U31.3",
+       "PRA5",
+       "PRAD5"
+      ],
+      [
+       "U31.18",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U31.24",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U33.3",
+       null,
+       "ADDA12"
+      ],
+      [
+       "U33.14",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U33.12",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U33.2",
+       "ADDA8",
+       "INADD11"
+      ],
+      [
+       "U33.6",
+       "INADD5",
+       "INADD9"
+      ],
+      [
+       "U34.9",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U34.18",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U34.12",
+       "ADAO",
+       "ADDA0"
+      ],
+      [
+       "U34.13",
+       null,
+       "INADD6"
+      ],
+      [
+       "U34.15",
+       "N3",
+       "INADD5"
+      ],
+      [
+       "U1.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U1.22",
+       "PRAD6",
+       "PRAD9"
+      ],
+      [
+       "U1.23",
+       "PRADE",
+       "PRAD8"
+      ],
+      [
+       "U1.4",
+       "S20",
+       "PRAD4"
+      ],
+      [
+       "U1.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U13.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U13.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U13.23",
+       "PRANR",
+       "PRAD8"
+      ],
+      [
+       "U13.1",
+       "INST12",
+       "PRAD7"
+      ]
+     ],
+     "value_counts": null
+    },
+    "changes": {
+     "missed_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "spurious_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_values": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_pins": {
+      "newly_failing": [
+       "U13.4",
+       "U31.37",
+       "U33.7"
+      ],
+      "newly_passing": [
+       "U1.22"
+      ]
+     }
+    }
+   },
+   "dsn": {
+    "now": {
+     "pins_exact": 42,
+     "pins_scored": 72,
+     "pins_present": 58,
+     "recognized_connections": 282,
+     "parts_found": 25,
+     "parts_real": 30,
+     "parts_extra": 4,
+     "values_exact": 23,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U16",
+      "U17",
+      "R13",
+      "R17",
+      "S3"
+     ],
+     "spurious_parts": [
+      "P3",
+      "U_2",
+      "R1",
+      "U_1"
+     ],
+     "wrong_values": [
+      [
+       "U31",
+       "AM291C",
+       "AM2910"
+      ],
+      [
+       "U40",
+       "74F103",
+       "74F10"
+      ]
+     ],
+     "wrong_pins": [
+      [
+       "U31.38",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U31.2",
+       "PS3",
+       "ADDA4"
+      ],
+      [
+       "U31.4",
+       "ADDA4",
+       "ADDA5"
+      ],
+      [
+       "U31.19",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U31.35",
+       "PRAD",
+       "PRAD1"
+      ],
+      [
+       "U31.37",
+       "PRA2",
+       "PRAD2"
+      ],
+      [
+       "U31.1",
+       "N02507",
+       "PRAD4"
+      ],
+      [
+       "U31.3",
+       "PRA5",
+       "PRAD5"
+      ],
+      [
+       "U31.18",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U31.24",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U33.7",
+       "N02617",
+       "ADDA14"
+      ],
+      [
+       "U33.3",
+       null,
+       "ADDA12"
+      ],
+      [
+       "U33.14",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U33.12",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U33.2",
+       "ADDA8",
+       "INADD11"
+      ],
+      [
+       "U33.6",
+       "INADD5",
+       "INADD9"
+      ],
+      [
+       "U34.9",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U34.18",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U34.12",
+       "ADAO",
+       "ADDA0"
+      ],
+      [
+       "U34.13",
+       null,
+       "INADD6"
+      ],
+      [
+       "U34.15",
+       "N3",
+       "INADD5"
+      ],
+      [
+       "U1.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U1.23",
+       "PRADE",
+       "PRAD8"
+      ],
+      [
+       "U1.4",
+       "S20",
+       "PRAD4"
+      ],
+      [
+       "U1.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U13.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U13.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U13.23",
+       "PRANR",
+       "PRAD8"
+      ],
+      [
+       "U13.1",
+       "INST12",
+       "PRAD7"
+      ],
+      [
+       "U13.4",
+       "N02599",
+       "PRAD4"
+      ]
+     ],
+     "value_counts": null
+    },
+    "oct24": null,
+    "changes": null,
+    "dsn_passed": true
+   }
+  },
+  "S4-scan200": {
+   "partial_ground_truth": false,
+   "catalog_pin_estimate": {
+    "min": 214,
+    "max": 214,
+    "ambiguous_parts": [],
+    "unresolved_parts": [
+     "U31=AM2910",
+     "U1=PROM",
+     "U13=PROM",
+     "U3=PROM",
+     "U2=PROM",
+     "U14=PROM",
+     "U15=PROM",
+     "J1=CONNECTOR",
+     "P1=CONNECTOR",
+     "P2=CONNECTOR"
+    ]
+   },
+   "fresh_ocr": true,
+   "seconds": 240.77,
+   "cuda_all_readers": true,
+   "freshness": {
+    "attempts": [
+     {
+      "attempt": 1,
+      "exit_code": 0,
+      "log": "evidence/baseline-20261129/S4-scan200.attempt-1.log",
+      "started": 1795977110.757573,
+      "finished": 1795977352.70671
+     }
+    ],
+    "tokens_mtime": 1795977141.2313201,
+    "tokens_written_during_worker": true,
+    "log_shows_ocr_and_wiring": true,
+    "tokens_sha256": "84b9c63784c079c9b96c1284dfd25e846557d840be78a9618a1739e0b748a31e",
+    "oct24_tokens_sha256": "84b9c63784c079c9b96c1284dfd25e846557d840be78a9618a1739e0b748a31e"
+   },
+   "recognition": {
+    "now": {
+     "pins_exact": 0,
+     "pins_scored": 72,
+     "pins_present": 11,
+     "recognized_connections": 72,
+     "parts_found": 18,
+     "parts_real": 30,
+     "parts_extra": 2,
+     "values_exact": 17,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U1",
+      "U13",
+      "U3",
+      "U2",
+      "U14",
+      "U15",
+      "U17",
+      "R13",
+      "R15",
+      "R17",
+      "R18",
+      "S3"
+     ],
+     "spurious_parts": [
+      "U_1",
+      "U_2"
+     ],
+     "wrong_values": [
+      [
+       "U31",
+       "AM291C",
+       "AM2910"
+      ]
+     ],
+     "wrong_pins": [
+      [
+       "U31.34",
+       "NO",
+       "ADDA0"
+      ],
+      [
+       "U31.36",
+       null,
+       "ADDA1"
+      ],
+      [
+       "U31.38",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U31.40",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U31.2",
+       "N00861",
+       "ADDA4"
+      ],
+      [
+       "U31.4",
+       "WDWS",
+       "ADDA5"
+      ],
+      [
+       "U31.17",
+       null,
+       "ADDA6"
+      ],
+      [
+       "U31.19",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U31.21",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U31.23",
+       "WO",
+       "ADDA9"
+      ],
+      [
+       "U31.25",
+       null,
+       "ADDA10"
+      ],
+      [
+       "U31.27",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U31.33",
+       null,
+       "PRAD0"
+      ],
+      [
+       "U31.35",
+       "AEIA1",
+       "PRAD1"
+      ],
+      [
+       "U31.37",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U31.39",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U31.1",
+       "N00462",
+       "PRAD4"
+      ],
+      [
+       "U31.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U31.18",
+       "N00330",
+       "PRAD6"
+      ],
+      [
+       "U31.20",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U31.22",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U31.24",
+       "N00336",
+       "PRAD9"
+      ],
+      [
+       "U33.9",
+       null,
+       "ADDA15"
+      ],
+      [
+       "U33.7",
+       null,
+       "ADDA14"
+      ],
+      [
+       "U33.5",
+       null,
+       "ADDA13"
+      ],
+      [
+       "U33.3",
+       null,
+       "ADDA12"
+      ],
+      [
+       "U33.18",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U33.16",
+       null,
+       "ADDA10"
+      ],
+      [
+       "U33.14",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U33.12",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U33.2",
+       null,
+       "INADD11"
+      ],
+      [
+       "U33.4",
+       null,
+       "INADD10"
+      ],
+      [
+       "U33.6",
+       null,
+       "INADD9"
+      ],
+      [
+       "U33.8",
+       null,
+       "INADD8"
+      ],
+      [
+       "U34.9",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U34.7",
+       null,
+       "ADDA6"
+      ],
+      [
+       "U34.5",
+       null,
+       "ADDA5"
+      ],
+      [
+       "U34.3",
+       null,
+       "ADDA4"
+      ],
+      [
+       "U34.18",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U34.16",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U34.14",
+       null,
+       "ADDA1"
+      ],
+      [
+       "U34.12",
+       null,
+       "ADDA0"
+      ],
+      [
+       "U34.11",
+       "N00082",
+       "INADD7"
+      ],
+      [
+       "U34.13",
+       null,
+       "INADD6"
+      ],
+      [
+       "U34.15",
+       null,
+       "INADD5"
+      ],
+      [
+       "U34.17",
+       null,
+       "INADD4"
+      ],
+      [
+       "U34.2",
+       "N00888",
+       "INADD3"
+      ],
+      [
+       "U34.4",
+       "TMA1",
+       "INADD2"
+      ],
+      [
+       "U34.6",
+       null,
+       "INADD1"
+      ],
+      [
+       "U34.8",
+       null,
+       "INADD0"
+      ],
+      [
+       "U1.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U1.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U1.23",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U1.1",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U1.2",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U1.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U1.4",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U1.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U1.6",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U1.7",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U1.8",
+       null,
+       "PRAD0"
+      ],
+      [
+       "U13.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U13.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U13.23",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U13.1",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U13.2",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U13.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U13.4",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U13.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U13.6",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U13.7",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U13.8",
+       null,
+       "PRAD0"
+      ]
+     ],
+     "value_counts": null
+    },
+    "oct24": {
+     "pins_exact": 0,
+     "pins_scored": 72,
+     "pins_present": 11,
+     "recognized_connections": 85,
+     "parts_found": 18,
+     "parts_real": 30,
+     "parts_extra": 2,
+     "values_exact": 17,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U1",
+      "U13",
+      "U3",
+      "U2",
+      "U14",
+      "U15",
+      "U17",
+      "R13",
+      "R15",
+      "R17",
+      "R18",
+      "S3"
+     ],
+     "spurious_parts": [
+      "U_1",
+      "U_2"
+     ],
+     "wrong_values": [
+      [
+       "U31",
+       "AM291C",
+       "AM2910"
+      ]
+     ],
+     "wrong_pins": [
+      [
+       "U31.34",
+       "NO",
+       "ADDA0"
+      ],
+      [
+       "U31.36",
+       null,
+       "ADDA1"
+      ],
+      [
+       "U31.38",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U31.40",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U31.2",
+       "N00861",
+       "ADDA4"
+      ],
+      [
+       "U31.4",
+       "WDWS",
+       "ADDA5"
+      ],
+      [
+       "U31.17",
+       null,
+       "ADDA6"
+      ],
+      [
+       "U31.19",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U31.21",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U31.23",
+       "WO",
+       "ADDA9"
+      ],
+      [
+       "U31.25",
+       null,
+       "ADDA10"
+      ],
+      [
+       "U31.27",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U31.33",
+       null,
+       "PRAD0"
+      ],
+      [
+       "U31.35",
+       "AEIA1",
+       "PRAD1"
+      ],
+      [
+       "U31.37",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U31.39",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U31.1",
+       "N00462",
+       "PRAD4"
+      ],
+      [
+       "U31.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U31.18",
+       "N00330",
+       "PRAD6"
+      ],
+      [
+       "U31.20",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U31.22",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U31.24",
+       "N00336",
+       "PRAD9"
+      ],
+      [
+       "U33.9",
+       null,
+       "ADDA15"
+      ],
+      [
+       "U33.7",
+       null,
+       "ADDA14"
+      ],
+      [
+       "U33.5",
+       null,
+       "ADDA13"
+      ],
+      [
+       "U33.3",
+       null,
+       "ADDA12"
+      ],
+      [
+       "U33.18",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U33.16",
+       null,
+       "ADDA10"
+      ],
+      [
+       "U33.14",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U33.12",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U33.2",
+       null,
+       "INADD11"
+      ],
+      [
+       "U33.4",
+       null,
+       "INADD10"
+      ],
+      [
+       "U33.6",
+       null,
+       "INADD9"
+      ],
+      [
+       "U33.8",
+       null,
+       "INADD8"
+      ],
+      [
+       "U34.9",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U34.7",
+       null,
+       "ADDA6"
+      ],
+      [
+       "U34.5",
+       null,
+       "ADDA5"
+      ],
+      [
+       "U34.3",
+       null,
+       "ADDA4"
+      ],
+      [
+       "U34.18",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U34.16",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U34.14",
+       null,
+       "ADDA1"
+      ],
+      [
+       "U34.12",
+       null,
+       "ADDA0"
+      ],
+      [
+       "U34.11",
+       "N00082",
+       "INADD7"
+      ],
+      [
+       "U34.13",
+       null,
+       "INADD6"
+      ],
+      [
+       "U34.15",
+       null,
+       "INADD5"
+      ],
+      [
+       "U34.17",
+       null,
+       "INADD4"
+      ],
+      [
+       "U34.2",
+       "N00888",
+       "INADD3"
+      ],
+      [
+       "U34.4",
+       "TMA1",
+       "INADD2"
+      ],
+      [
+       "U34.6",
+       null,
+       "INADD1"
+      ],
+      [
+       "U34.8",
+       null,
+       "INADD0"
+      ],
+      [
+       "U1.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U1.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U1.23",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U1.1",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U1.2",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U1.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U1.4",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U1.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U1.6",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U1.7",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U1.8",
+       null,
+       "PRAD0"
+      ],
+      [
+       "U13.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U13.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U13.23",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U13.1",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U13.2",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U13.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U13.4",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U13.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U13.6",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U13.7",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U13.8",
+       null,
+       "PRAD0"
+      ]
+     ],
+     "value_counts": null
+    },
+    "changes": {
+     "missed_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "spurious_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_values": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_pins": {
+      "newly_failing": [],
+      "newly_passing": []
+     }
+    }
+   },
+   "library": {
+    "now": {
+     "pins_exact": 0,
+     "pins_scored": 72,
+     "pins_present": 11,
+     "recognized_connections": 67,
+     "parts_found": 18,
+     "parts_real": 30,
+     "parts_extra": 2,
+     "values_exact": 18,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U1",
+      "U13",
+      "U3",
+      "U2",
+      "U14",
+      "U15",
+      "U17",
+      "R13",
+      "R15",
+      "R17",
+      "R18",
+      "S3"
+     ],
+     "spurious_parts": [
+      "U_1",
+      "U_2"
+     ],
+     "wrong_values": [],
+     "wrong_pins": [
+      [
+       "U31.34",
+       "NO",
+       "ADDA0"
+      ],
+      [
+       "U31.36",
+       null,
+       "ADDA1"
+      ],
+      [
+       "U31.38",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U31.40",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U31.2",
+       "N00861",
+       "ADDA4"
+      ],
+      [
+       "U31.4",
+       "WDWS",
+       "ADDA5"
+      ],
+      [
+       "U31.17",
+       null,
+       "ADDA6"
+      ],
+      [
+       "U31.19",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U31.21",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U31.23",
+       "WO",
+       "ADDA9"
+      ],
+      [
+       "U31.25",
+       null,
+       "ADDA10"
+      ],
+      [
+       "U31.27",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U31.33",
+       null,
+       "PRAD0"
+      ],
+      [
+       "U31.35",
+       "AEIA1",
+       "PRAD1"
+      ],
+      [
+       "U31.37",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U31.39",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U31.1",
+       "N00462",
+       "PRAD4"
+      ],
+      [
+       "U31.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U31.18",
+       "N00330",
+       "PRAD6"
+      ],
+      [
+       "U31.20",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U31.22",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U31.24",
+       "N00336",
+       "PRAD9"
+      ],
+      [
+       "U33.9",
+       null,
+       "ADDA15"
+      ],
+      [
+       "U33.7",
+       null,
+       "ADDA14"
+      ],
+      [
+       "U33.5",
+       null,
+       "ADDA13"
+      ],
+      [
+       "U33.3",
+       null,
+       "ADDA12"
+      ],
+      [
+       "U33.18",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U33.16",
+       null,
+       "ADDA10"
+      ],
+      [
+       "U33.14",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U33.12",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U33.2",
+       null,
+       "INADD11"
+      ],
+      [
+       "U33.4",
+       null,
+       "INADD10"
+      ],
+      [
+       "U33.6",
+       null,
+       "INADD9"
+      ],
+      [
+       "U33.8",
+       null,
+       "INADD8"
+      ],
+      [
+       "U34.9",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U34.7",
+       null,
+       "ADDA6"
+      ],
+      [
+       "U34.5",
+       null,
+       "ADDA5"
+      ],
+      [
+       "U34.3",
+       null,
+       "ADDA4"
+      ],
+      [
+       "U34.18",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U34.16",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U34.14",
+       null,
+       "ADDA1"
+      ],
+      [
+       "U34.12",
+       null,
+       "ADDA0"
+      ],
+      [
+       "U34.11",
+       "N00082",
+       "INADD7"
+      ],
+      [
+       "U34.13",
+       null,
+       "INADD6"
+      ],
+      [
+       "U34.15",
+       null,
+       "INADD5"
+      ],
+      [
+       "U34.17",
+       null,
+       "INADD4"
+      ],
+      [
+       "U34.2",
+       "N00888",
+       "INADD3"
+      ],
+      [
+       "U34.4",
+       "TMA1",
+       "INADD2"
+      ],
+      [
+       "U34.6",
+       null,
+       "INADD1"
+      ],
+      [
+       "U34.8",
+       null,
+       "INADD0"
+      ],
+      [
+       "U1.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U1.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U1.23",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U1.1",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U1.2",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U1.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U1.4",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U1.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U1.6",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U1.7",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U1.8",
+       null,
+       "PRAD0"
+      ],
+      [
+       "U13.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U13.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U13.23",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U13.1",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U13.2",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U13.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U13.4",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U13.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U13.6",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U13.7",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U13.8",
+       null,
+       "PRAD0"
+      ]
+     ],
+     "value_counts": null
+    },
+    "oct24": {
+     "pins_exact": 0,
+     "pins_scored": 72,
+     "pins_present": 11,
+     "recognized_connections": 65,
+     "parts_found": 18,
+     "parts_real": 30,
+     "parts_extra": 2,
+     "values_exact": 18,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U1",
+      "U13",
+      "U3",
+      "U2",
+      "U14",
+      "U15",
+      "U17",
+      "R13",
+      "R15",
+      "R17",
+      "R18",
+      "S3"
+     ],
+     "spurious_parts": [
+      "U_1",
+      "U_2"
+     ],
+     "wrong_values": [],
+     "wrong_pins": [
+      [
+       "U31.34",
+       "NO",
+       "ADDA0"
+      ],
+      [
+       "U31.36",
+       null,
+       "ADDA1"
+      ],
+      [
+       "U31.38",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U31.40",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U31.2",
+       "N00861",
+       "ADDA4"
+      ],
+      [
+       "U31.4",
+       "WDWS",
+       "ADDA5"
+      ],
+      [
+       "U31.17",
+       null,
+       "ADDA6"
+      ],
+      [
+       "U31.19",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U31.21",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U31.23",
+       "WO",
+       "ADDA9"
+      ],
+      [
+       "U31.25",
+       null,
+       "ADDA10"
+      ],
+      [
+       "U31.27",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U31.33",
+       null,
+       "PRAD0"
+      ],
+      [
+       "U31.35",
+       "AEIA1",
+       "PRAD1"
+      ],
+      [
+       "U31.37",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U31.39",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U31.1",
+       "N00462",
+       "PRAD4"
+      ],
+      [
+       "U31.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U31.18",
+       "N00330",
+       "PRAD6"
+      ],
+      [
+       "U31.20",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U31.22",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U31.24",
+       "N00336",
+       "PRAD9"
+      ],
+      [
+       "U33.9",
+       null,
+       "ADDA15"
+      ],
+      [
+       "U33.7",
+       null,
+       "ADDA14"
+      ],
+      [
+       "U33.5",
+       null,
+       "ADDA13"
+      ],
+      [
+       "U33.3",
+       null,
+       "ADDA12"
+      ],
+      [
+       "U33.18",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U33.16",
+       null,
+       "ADDA10"
+      ],
+      [
+       "U33.14",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U33.12",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U33.2",
+       null,
+       "INADD11"
+      ],
+      [
+       "U33.4",
+       null,
+       "INADD10"
+      ],
+      [
+       "U33.6",
+       null,
+       "INADD9"
+      ],
+      [
+       "U33.8",
+       null,
+       "INADD8"
+      ],
+      [
+       "U34.9",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U34.7",
+       null,
+       "ADDA6"
+      ],
+      [
+       "U34.5",
+       null,
+       "ADDA5"
+      ],
+      [
+       "U34.3",
+       null,
+       "ADDA4"
+      ],
+      [
+       "U34.18",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U34.16",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U34.14",
+       null,
+       "ADDA1"
+      ],
+      [
+       "U34.12",
+       null,
+       "ADDA0"
+      ],
+      [
+       "U34.11",
+       "N00082",
+       "INADD7"
+      ],
+      [
+       "U34.13",
+       null,
+       "INADD6"
+      ],
+      [
+       "U34.15",
+       null,
+       "INADD5"
+      ],
+      [
+       "U34.17",
+       null,
+       "INADD4"
+      ],
+      [
+       "U34.2",
+       "N00888",
+       "INADD3"
+      ],
+      [
+       "U34.4",
+       "TMA1",
+       "INADD2"
+      ],
+      [
+       "U34.6",
+       null,
+       "INADD1"
+      ],
+      [
+       "U34.8",
+       null,
+       "INADD0"
+      ],
+      [
+       "U1.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U1.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U1.23",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U1.1",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U1.2",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U1.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U1.4",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U1.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U1.6",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U1.7",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U1.8",
+       null,
+       "PRAD0"
+      ],
+      [
+       "U13.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U13.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U13.23",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U13.1",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U13.2",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U13.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U13.4",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U13.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U13.6",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U13.7",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U13.8",
+       null,
+       "PRAD0"
+      ]
+     ],
+     "value_counts": null
+    },
+    "changes": {
+     "missed_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "spurious_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_values": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_pins": {
+      "newly_failing": [],
+      "newly_passing": []
+     }
+    }
+   },
+   "dsn": {
+    "now": {
+     "pins_exact": 0,
+     "pins_scored": 72,
+     "pins_present": 11,
+     "recognized_connections": 72,
+     "parts_found": 18,
+     "parts_real": 30,
+     "parts_extra": 2,
+     "values_exact": 17,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U1",
+      "U13",
+      "U3",
+      "U2",
+      "U14",
+      "U15",
+      "U17",
+      "R13",
+      "R15",
+      "R17",
+      "R18",
+      "S3"
+     ],
+     "spurious_parts": [
+      "U_1",
+      "U_2"
+     ],
+     "wrong_values": [
+      [
+       "U31",
+       "AM291C",
+       "AM2910"
+      ]
+     ],
+     "wrong_pins": [
+      [
+       "U31.34",
+       "NO",
+       "ADDA0"
+      ],
+      [
+       "U31.36",
+       null,
+       "ADDA1"
+      ],
+      [
+       "U31.38",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U31.40",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U31.2",
+       "N00573",
+       "ADDA4"
+      ],
+      [
+       "U31.4",
+       "WDWS",
+       "ADDA5"
+      ],
+      [
+       "U31.17",
+       null,
+       "ADDA6"
+      ],
+      [
+       "U31.19",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U31.21",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U31.23",
+       "WO",
+       "ADDA9"
+      ],
+      [
+       "U31.25",
+       null,
+       "ADDA10"
+      ],
+      [
+       "U31.27",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U31.33",
+       null,
+       "PRAD0"
+      ],
+      [
+       "U31.35",
+       "AEIA1",
+       "PRAD1"
+      ],
+      [
+       "U31.37",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U31.39",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U31.1",
+       "N00489",
+       "PRAD4"
+      ],
+      [
+       "U31.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U31.18",
+       "N00571",
+       "PRAD6"
+      ],
+      [
+       "U31.20",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U31.22",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U31.24",
+       "N00579",
+       "PRAD9"
+      ],
+      [
+       "U33.9",
+       null,
+       "ADDA15"
+      ],
+      [
+       "U33.7",
+       null,
+       "ADDA14"
+      ],
+      [
+       "U33.5",
+       null,
+       "ADDA13"
+      ],
+      [
+       "U33.3",
+       null,
+       "ADDA12"
+      ],
+      [
+       "U33.18",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U33.16",
+       null,
+       "ADDA10"
+      ],
+      [
+       "U33.14",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U33.12",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U33.2",
+       null,
+       "INADD11"
+      ],
+      [
+       "U33.4",
+       null,
+       "INADD10"
+      ],
+      [
+       "U33.6",
+       null,
+       "INADD9"
+      ],
+      [
+       "U33.8",
+       null,
+       "INADD8"
+      ],
+      [
+       "U34.9",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U34.7",
+       null,
+       "ADDA6"
+      ],
+      [
+       "U34.5",
+       null,
+       "ADDA5"
+      ],
+      [
+       "U34.3",
+       null,
+       "ADDA4"
+      ],
+      [
+       "U34.18",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U34.16",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U34.14",
+       null,
+       "ADDA1"
+      ],
+      [
+       "U34.12",
+       null,
+       "ADDA0"
+      ],
+      [
+       "U34.11",
+       "N00653",
+       "INADD7"
+      ],
+      [
+       "U34.13",
+       null,
+       "INADD6"
+      ],
+      [
+       "U34.15",
+       null,
+       "INADD5"
+      ],
+      [
+       "U34.17",
+       null,
+       "INADD4"
+      ],
+      [
+       "U34.2",
+       "N00655",
+       "INADD3"
+      ],
+      [
+       "U34.4",
+       "TMA1",
+       "INADD2"
+      ],
+      [
+       "U34.6",
+       null,
+       "INADD1"
+      ],
+      [
+       "U34.8",
+       null,
+       "INADD0"
+      ],
+      [
+       "U1.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U1.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U1.23",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U1.1",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U1.2",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U1.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U1.4",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U1.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U1.6",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U1.7",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U1.8",
+       null,
+       "PRAD0"
+      ],
+      [
+       "U13.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U13.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U13.23",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U13.1",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U13.2",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U13.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U13.4",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U13.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U13.6",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U13.7",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U13.8",
+       null,
+       "PRAD0"
+      ]
+     ],
+     "value_counts": null
+    },
+    "oct24": null,
+    "changes": null,
+    "dsn_passed": true
+   }
+  },
+  "S4-blur300": {
+   "partial_ground_truth": false,
+   "catalog_pin_estimate": {
+    "min": 214,
+    "max": 214,
+    "ambiguous_parts": [],
+    "unresolved_parts": [
+     "U31=AM2910",
+     "U1=PROM",
+     "U13=PROM",
+     "U3=PROM",
+     "U2=PROM",
+     "U14=PROM",
+     "U15=PROM",
+     "J1=CONNECTOR",
+     "P1=CONNECTOR",
+     "P2=CONNECTOR"
+    ]
+   },
+   "fresh_ocr": true,
+   "seconds": 252.72,
+   "cuda_all_readers": true,
+   "freshness": {
+    "attempts": [
+     {
+      "attempt": 1,
+      "exit_code": 0,
+      "log": "evidence/baseline-20261129/S4-blur300.attempt-1.log",
+      "started": 1795977352.753138,
+      "finished": 1795977606.6379163
+     }
+    ],
+    "tokens_mtime": 1795977383.1891887,
+    "tokens_written_during_worker": true,
+    "log_shows_ocr_and_wiring": true,
+    "tokens_sha256": "5757fed061a06d8212e4504b1fc32d893af8fb9c58d2d7aa9b0ea8806b637005",
+    "oct24_tokens_sha256": "5757fed061a06d8212e4504b1fc32d893af8fb9c58d2d7aa9b0ea8806b637005"
+   },
+   "recognition": {
+    "now": {
+     "pins_exact": 0,
+     "pins_scored": 72,
+     "pins_present": 5,
+     "recognized_connections": 49,
+     "parts_found": 12,
+     "parts_real": 30,
+     "parts_extra": 3,
+     "values_exact": 12,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U31",
+      "U1",
+      "U13",
+      "U3",
+      "U2",
+      "U14",
+      "U15",
+      "U16",
+      "U38",
+      "U17",
+      "R11",
+      "R13",
+      "R14",
+      "R15",
+      "R17",
+      "R18",
+      "S3",
+      "J1"
+     ],
+     "spurious_parts": [
+      "U_1",
+      "U_2",
+      "U_3"
+     ],
+     "wrong_values": [],
+     "wrong_pins": [
+      [
+       "U31.34",
+       null,
+       "ADDA0"
+      ],
+      [
+       "U31.36",
+       null,
+       "ADDA1"
+      ],
+      [
+       "U31.38",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U31.40",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U31.2",
+       null,
+       "ADDA4"
+      ],
+      [
+       "U31.4",
+       null,
+       "ADDA5"
+      ],
+      [
+       "U31.17",
+       null,
+       "ADDA6"
+      ],
+      [
+       "U31.19",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U31.21",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U31.23",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U31.25",
+       null,
+       "ADDA10"
+      ],
+      [
+       "U31.27",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U31.33",
+       null,
+       "PRAD0"
+      ],
+      [
+       "U31.35",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U31.37",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U31.39",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U31.1",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U31.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U31.18",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U31.20",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U31.22",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U31.24",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U33.9",
+       null,
+       "ADDA15"
+      ],
+      [
+       "U33.7",
+       "N01064",
+       "ADDA14"
+      ],
+      [
+       "U33.5",
+       null,
+       "ADDA13"
+      ],
+      [
+       "U33.3",
+       null,
+       "ADDA12"
+      ],
+      [
+       "U33.18",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U33.16",
+       null,
+       "ADDA10"
+      ],
+      [
+       "U33.14",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U33.12",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U33.2",
+       null,
+       "INADD11"
+      ],
+      [
+       "U33.4",
+       null,
+       "INADD10"
+      ],
+      [
+       "U33.6",
+       null,
+       "INADD9"
+      ],
+      [
+       "U33.8",
+       null,
+       "INADD8"
+      ],
+      [
+       "U34.9",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U34.7",
+       "YIBAD2",
+       "ADDA6"
+      ],
+      [
+       "U34.5",
+       "N00656",
+       "ADDA5"
+      ],
+      [
+       "U34.3",
+       null,
+       "ADDA4"
+      ],
+      [
+       "U34.18",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U34.16",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U34.14",
+       null,
+       "ADDA1"
+      ],
+      [
+       "U34.12",
+       null,
+       "ADDA0"
+      ],
+      [
+       "U34.11",
+       "N00929",
+       "INADD7"
+      ],
+      [
+       "U34.13",
+       null,
+       "INADD6"
+      ],
+      [
+       "U34.15",
+       null,
+       "INADD5"
+      ],
+      [
+       "U34.17",
+       null,
+       "INADD4"
+      ],
+      [
+       "U34.2",
+       null,
+       "INADD3"
+      ],
+      [
+       "U34.4",
+       null,
+       "INADD2"
+      ],
+      [
+       "U34.6",
+       "N00929",
+       "INADD1"
+      ],
+      [
+       "U34.8",
+       null,
+       "INADD0"
+      ],
+      [
+       "U1.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U1.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U1.23",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U1.1",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U1.2",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U1.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U1.4",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U1.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U1.6",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U1.7",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U1.8",
+       null,
+       "PRAD0"
+      ],
+      [
+       "U13.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U13.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U13.23",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U13.1",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U13.2",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U13.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U13.4",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U13.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U13.6",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U13.7",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U13.8",
+       null,
+       "PRAD0"
+      ]
+     ],
+     "value_counts": null
+    },
+    "oct24": {
+     "pins_exact": 0,
+     "pins_scored": 72,
+     "pins_present": 5,
+     "recognized_connections": 59,
+     "parts_found": 12,
+     "parts_real": 30,
+     "parts_extra": 3,
+     "values_exact": 12,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U31",
+      "U1",
+      "U13",
+      "U3",
+      "U2",
+      "U14",
+      "U15",
+      "U16",
+      "U38",
+      "U17",
+      "R11",
+      "R13",
+      "R14",
+      "R15",
+      "R17",
+      "R18",
+      "S3",
+      "J1"
+     ],
+     "spurious_parts": [
+      "U_1",
+      "U_2",
+      "U_3"
+     ],
+     "wrong_values": [],
+     "wrong_pins": [
+      [
+       "U31.34",
+       null,
+       "ADDA0"
+      ],
+      [
+       "U31.36",
+       null,
+       "ADDA1"
+      ],
+      [
+       "U31.38",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U31.40",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U31.2",
+       null,
+       "ADDA4"
+      ],
+      [
+       "U31.4",
+       null,
+       "ADDA5"
+      ],
+      [
+       "U31.17",
+       null,
+       "ADDA6"
+      ],
+      [
+       "U31.19",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U31.21",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U31.23",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U31.25",
+       null,
+       "ADDA10"
+      ],
+      [
+       "U31.27",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U31.33",
+       null,
+       "PRAD0"
+      ],
+      [
+       "U31.35",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U31.37",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U31.39",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U31.1",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U31.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U31.18",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U31.20",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U31.22",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U31.24",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U33.9",
+       null,
+       "ADDA15"
+      ],
+      [
+       "U33.7",
+       "N01064",
+       "ADDA14"
+      ],
+      [
+       "U33.5",
+       null,
+       "ADDA13"
+      ],
+      [
+       "U33.3",
+       null,
+       "ADDA12"
+      ],
+      [
+       "U33.18",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U33.16",
+       null,
+       "ADDA10"
+      ],
+      [
+       "U33.14",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U33.12",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U33.2",
+       null,
+       "INADD11"
+      ],
+      [
+       "U33.4",
+       null,
+       "INADD10"
+      ],
+      [
+       "U33.6",
+       null,
+       "INADD9"
+      ],
+      [
+       "U33.8",
+       null,
+       "INADD8"
+      ],
+      [
+       "U34.9",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U34.7",
+       "N01049",
+       "ADDA6"
+      ],
+      [
+       "U34.5",
+       "N00656",
+       "ADDA5"
+      ],
+      [
+       "U34.3",
+       null,
+       "ADDA4"
+      ],
+      [
+       "U34.18",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U34.16",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U34.14",
+       null,
+       "ADDA1"
+      ],
+      [
+       "U34.12",
+       null,
+       "ADDA0"
+      ],
+      [
+       "U34.11",
+       "N00697",
+       "INADD7"
+      ],
+      [
+       "U34.13",
+       null,
+       "INADD6"
+      ],
+      [
+       "U34.15",
+       null,
+       "INADD5"
+      ],
+      [
+       "U34.17",
+       null,
+       "INADD4"
+      ],
+      [
+       "U34.2",
+       null,
+       "INADD3"
+      ],
+      [
+       "U34.4",
+       null,
+       "INADD2"
+      ],
+      [
+       "U34.6",
+       "N00929",
+       "INADD1"
+      ],
+      [
+       "U34.8",
+       null,
+       "INADD0"
+      ],
+      [
+       "U1.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U1.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U1.23",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U1.1",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U1.2",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U1.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U1.4",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U1.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U1.6",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U1.7",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U1.8",
+       null,
+       "PRAD0"
+      ],
+      [
+       "U13.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U13.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U13.23",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U13.1",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U13.2",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U13.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U13.4",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U13.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U13.6",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U13.7",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U13.8",
+       null,
+       "PRAD0"
+      ]
+     ],
+     "value_counts": null
+    },
+    "changes": {
+     "missed_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "spurious_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_values": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_pins": {
+      "newly_failing": [],
+      "newly_passing": []
+     }
+    }
+   },
+   "library": {
+    "now": {
+     "pins_exact": 0,
+     "pins_scored": 72,
+     "pins_present": 5,
+     "recognized_connections": 46,
+     "parts_found": 12,
+     "parts_real": 30,
+     "parts_extra": 3,
+     "values_exact": 12,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U31",
+      "U1",
+      "U13",
+      "U3",
+      "U2",
+      "U14",
+      "U15",
+      "U16",
+      "U38",
+      "U17",
+      "R11",
+      "R13",
+      "R14",
+      "R15",
+      "R17",
+      "R18",
+      "S3",
+      "J1"
+     ],
+     "spurious_parts": [
+      "U_1",
+      "U_2",
+      "U_3"
+     ],
+     "wrong_values": [],
+     "wrong_pins": [
+      [
+       "U31.34",
+       null,
+       "ADDA0"
+      ],
+      [
+       "U31.36",
+       null,
+       "ADDA1"
+      ],
+      [
+       "U31.38",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U31.40",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U31.2",
+       null,
+       "ADDA4"
+      ],
+      [
+       "U31.4",
+       null,
+       "ADDA5"
+      ],
+      [
+       "U31.17",
+       null,
+       "ADDA6"
+      ],
+      [
+       "U31.19",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U31.21",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U31.23",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U31.25",
+       null,
+       "ADDA10"
+      ],
+      [
+       "U31.27",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U31.33",
+       null,
+       "PRAD0"
+      ],
+      [
+       "U31.35",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U31.37",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U31.39",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U31.1",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U31.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U31.18",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U31.20",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U31.22",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U31.24",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U33.9",
+       null,
+       "ADDA15"
+      ],
+      [
+       "U33.7",
+       "N01064",
+       "ADDA14"
+      ],
+      [
+       "U33.5",
+       null,
+       "ADDA13"
+      ],
+      [
+       "U33.3",
+       null,
+       "ADDA12"
+      ],
+      [
+       "U33.18",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U33.16",
+       null,
+       "ADDA10"
+      ],
+      [
+       "U33.14",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U33.12",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U33.2",
+       null,
+       "INADD11"
+      ],
+      [
+       "U33.4",
+       null,
+       "INADD10"
+      ],
+      [
+       "U33.6",
+       null,
+       "INADD9"
+      ],
+      [
+       "U33.8",
+       null,
+       "INADD8"
+      ],
+      [
+       "U34.9",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U34.7",
+       "YIBAD2",
+       "ADDA6"
+      ],
+      [
+       "U34.5",
+       "N00656",
+       "ADDA5"
+      ],
+      [
+       "U34.3",
+       null,
+       "ADDA4"
+      ],
+      [
+       "U34.18",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U34.16",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U34.14",
+       null,
+       "ADDA1"
+      ],
+      [
+       "U34.12",
+       null,
+       "ADDA0"
+      ],
+      [
+       "U34.11",
+       "N00929",
+       "INADD7"
+      ],
+      [
+       "U34.13",
+       null,
+       "INADD6"
+      ],
+      [
+       "U34.15",
+       null,
+       "INADD5"
+      ],
+      [
+       "U34.17",
+       null,
+       "INADD4"
+      ],
+      [
+       "U34.2",
+       null,
+       "INADD3"
+      ],
+      [
+       "U34.4",
+       null,
+       "INADD2"
+      ],
+      [
+       "U34.6",
+       "N00929",
+       "INADD1"
+      ],
+      [
+       "U34.8",
+       null,
+       "INADD0"
+      ],
+      [
+       "U1.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U1.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U1.23",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U1.1",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U1.2",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U1.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U1.4",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U1.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U1.6",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U1.7",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U1.8",
+       null,
+       "PRAD0"
+      ],
+      [
+       "U13.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U13.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U13.23",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U13.1",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U13.2",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U13.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U13.4",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U13.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U13.6",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U13.7",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U13.8",
+       null,
+       "PRAD0"
+      ]
+     ],
+     "value_counts": null
+    },
+    "oct24": {
+     "pins_exact": 0,
+     "pins_scored": 72,
+     "pins_present": 5,
+     "recognized_connections": 46,
+     "parts_found": 12,
+     "parts_real": 30,
+     "parts_extra": 3,
+     "values_exact": 12,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U31",
+      "U1",
+      "U13",
+      "U3",
+      "U2",
+      "U14",
+      "U15",
+      "U16",
+      "U38",
+      "U17",
+      "R11",
+      "R13",
+      "R14",
+      "R15",
+      "R17",
+      "R18",
+      "S3",
+      "J1"
+     ],
+     "spurious_parts": [
+      "U_1",
+      "U_2",
+      "U_3"
+     ],
+     "wrong_values": [],
+     "wrong_pins": [
+      [
+       "U31.34",
+       null,
+       "ADDA0"
+      ],
+      [
+       "U31.36",
+       null,
+       "ADDA1"
+      ],
+      [
+       "U31.38",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U31.40",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U31.2",
+       null,
+       "ADDA4"
+      ],
+      [
+       "U31.4",
+       null,
+       "ADDA5"
+      ],
+      [
+       "U31.17",
+       null,
+       "ADDA6"
+      ],
+      [
+       "U31.19",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U31.21",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U31.23",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U31.25",
+       null,
+       "ADDA10"
+      ],
+      [
+       "U31.27",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U31.33",
+       null,
+       "PRAD0"
+      ],
+      [
+       "U31.35",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U31.37",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U31.39",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U31.1",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U31.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U31.18",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U31.20",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U31.22",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U31.24",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U33.9",
+       null,
+       "ADDA15"
+      ],
+      [
+       "U33.7",
+       "N01064",
+       "ADDA14"
+      ],
+      [
+       "U33.5",
+       null,
+       "ADDA13"
+      ],
+      [
+       "U33.3",
+       null,
+       "ADDA12"
+      ],
+      [
+       "U33.18",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U33.16",
+       null,
+       "ADDA10"
+      ],
+      [
+       "U33.14",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U33.12",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U33.2",
+       null,
+       "INADD11"
+      ],
+      [
+       "U33.4",
+       null,
+       "INADD10"
+      ],
+      [
+       "U33.6",
+       null,
+       "INADD9"
+      ],
+      [
+       "U33.8",
+       null,
+       "INADD8"
+      ],
+      [
+       "U34.9",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U34.7",
+       "N01049",
+       "ADDA6"
+      ],
+      [
+       "U34.5",
+       "N00656",
+       "ADDA5"
+      ],
+      [
+       "U34.3",
+       null,
+       "ADDA4"
+      ],
+      [
+       "U34.18",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U34.16",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U34.14",
+       null,
+       "ADDA1"
+      ],
+      [
+       "U34.12",
+       null,
+       "ADDA0"
+      ],
+      [
+       "U34.11",
+       "N00697",
+       "INADD7"
+      ],
+      [
+       "U34.13",
+       null,
+       "INADD6"
+      ],
+      [
+       "U34.15",
+       null,
+       "INADD5"
+      ],
+      [
+       "U34.17",
+       null,
+       "INADD4"
+      ],
+      [
+       "U34.2",
+       null,
+       "INADD3"
+      ],
+      [
+       "U34.4",
+       null,
+       "INADD2"
+      ],
+      [
+       "U34.6",
+       "N00929",
+       "INADD1"
+      ],
+      [
+       "U34.8",
+       null,
+       "INADD0"
+      ],
+      [
+       "U1.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U1.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U1.23",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U1.1",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U1.2",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U1.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U1.4",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U1.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U1.6",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U1.7",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U1.8",
+       null,
+       "PRAD0"
+      ],
+      [
+       "U13.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U13.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U13.23",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U13.1",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U13.2",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U13.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U13.4",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U13.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U13.6",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U13.7",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U13.8",
+       null,
+       "PRAD0"
+      ]
+     ],
+     "value_counts": null
+    },
+    "changes": {
+     "missed_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "spurious_parts": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_values": {
+      "newly_failing": [],
+      "newly_passing": []
+     },
+     "wrong_pins": {
+      "newly_failing": [],
+      "newly_passing": []
+     }
+    }
+   },
+   "dsn": {
+    "now": {
+     "pins_exact": 0,
+     "pins_scored": 72,
+     "pins_present": 5,
+     "recognized_connections": 49,
+     "parts_found": 12,
+     "parts_real": 30,
+     "parts_extra": 3,
+     "values_exact": 12,
+     "fully_exact_graph": "no",
+     "missed_parts": [
+      "U31",
+      "U1",
+      "U13",
+      "U3",
+      "U2",
+      "U14",
+      "U15",
+      "U16",
+      "U38",
+      "U17",
+      "R11",
+      "R13",
+      "R14",
+      "R15",
+      "R17",
+      "R18",
+      "S3",
+      "J1"
+     ],
+     "spurious_parts": [
+      "U_2",
+      "U_1",
+      "U_3"
+     ],
+     "wrong_values": [],
+     "wrong_pins": [
+      [
+       "U31.34",
+       null,
+       "ADDA0"
+      ],
+      [
+       "U31.36",
+       null,
+       "ADDA1"
+      ],
+      [
+       "U31.38",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U31.40",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U31.2",
+       null,
+       "ADDA4"
+      ],
+      [
+       "U31.4",
+       null,
+       "ADDA5"
+      ],
+      [
+       "U31.17",
+       null,
+       "ADDA6"
+      ],
+      [
+       "U31.19",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U31.21",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U31.23",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U31.25",
+       null,
+       "ADDA10"
+      ],
+      [
+       "U31.27",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U31.33",
+       null,
+       "PRAD0"
+      ],
+      [
+       "U31.35",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U31.37",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U31.39",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U31.1",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U31.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U31.18",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U31.20",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U31.22",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U31.24",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U33.9",
+       null,
+       "ADDA15"
+      ],
+      [
+       "U33.7",
+       "N00387",
+       "ADDA14"
+      ],
+      [
+       "U33.5",
+       null,
+       "ADDA13"
+      ],
+      [
+       "U33.3",
+       null,
+       "ADDA12"
+      ],
+      [
+       "U33.18",
+       null,
+       "ADDA11"
+      ],
+      [
+       "U33.16",
+       null,
+       "ADDA10"
+      ],
+      [
+       "U33.14",
+       null,
+       "ADDA9"
+      ],
+      [
+       "U33.12",
+       null,
+       "ADDA8"
+      ],
+      [
+       "U33.2",
+       null,
+       "INADD11"
+      ],
+      [
+       "U33.4",
+       null,
+       "INADD10"
+      ],
+      [
+       "U33.6",
+       null,
+       "INADD9"
+      ],
+      [
+       "U33.8",
+       null,
+       "INADD8"
+      ],
+      [
+       "U34.9",
+       null,
+       "ADDA7"
+      ],
+      [
+       "U34.7",
+       "YIBAD2",
+       "ADDA6"
+      ],
+      [
+       "U34.5",
+       "N00409",
+       "ADDA5"
+      ],
+      [
+       "U34.3",
+       null,
+       "ADDA4"
+      ],
+      [
+       "U34.18",
+       null,
+       "ADDA3"
+      ],
+      [
+       "U34.16",
+       null,
+       "ADDA2"
+      ],
+      [
+       "U34.14",
+       null,
+       "ADDA1"
+      ],
+      [
+       "U34.12",
+       null,
+       "ADDA0"
+      ],
+      [
+       "U34.11",
+       "N00369",
+       "INADD7"
+      ],
+      [
+       "U34.13",
+       null,
+       "INADD6"
+      ],
+      [
+       "U34.15",
+       null,
+       "INADD5"
+      ],
+      [
+       "U34.17",
+       null,
+       "INADD4"
+      ],
+      [
+       "U34.2",
+       null,
+       "INADD3"
+      ],
+      [
+       "U34.4",
+       null,
+       "INADD2"
+      ],
+      [
+       "U34.6",
+       "N00369",
+       "INADD1"
+      ],
+      [
+       "U34.8",
+       null,
+       "INADD0"
+      ],
+      [
+       "U1.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U1.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U1.23",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U1.1",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U1.2",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U1.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U1.4",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U1.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U1.6",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U1.7",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U1.8",
+       null,
+       "PRAD0"
+      ],
+      [
+       "U13.21",
+       null,
+       "PRAD10"
+      ],
+      [
+       "U13.22",
+       null,
+       "PRAD9"
+      ],
+      [
+       "U13.23",
+       null,
+       "PRAD8"
+      ],
+      [
+       "U13.1",
+       null,
+       "PRAD7"
+      ],
+      [
+       "U13.2",
+       null,
+       "PRAD6"
+      ],
+      [
+       "U13.3",
+       null,
+       "PRAD5"
+      ],
+      [
+       "U13.4",
+       null,
+       "PRAD4"
+      ],
+      [
+       "U13.5",
+       null,
+       "PRAD3"
+      ],
+      [
+       "U13.6",
+       null,
+       "PRAD2"
+      ],
+      [
+       "U13.7",
+       null,
+       "PRAD1"
+      ],
+      [
+       "U13.8",
+       null,
+       "PRAD0"
+      ]
+     ],
+     "value_counts": null
+    },
+    "oct24": null,
+    "changes": null,
+    "dsn_passed": true
+   }
+  }
+ }
+}

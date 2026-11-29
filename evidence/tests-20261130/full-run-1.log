@@ -1,0 +1,15 @@
+commit 9ff681a start 00:17:37 avail 1523 MB
+........................................................................ [ 14%]
+.s...................................................................... [ 29%]
+.......................................................ss............... [ 44%]
+........................................................................ [ 59%]
+........................................................................ [ 74%]
+..............ss...................................s.................... [ 89%]
+.....................................................                    [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_cpu_circuit_vision.py:71: Native OCR, KiCad and ngspice required
+SKIPPED [2] tests\test_integrations.py:88: Native Qucs-S is included in Docker
+SKIPPED [2] tests\test_reference_rails.py:14: Native simulator is included in Docker
+SKIPPED [1] tests\test_specctra.py:16: Native pcbnew unavailable
+479 passed, 6 skipped, 2 warnings in 752.80s (0:12:32)
+exit 0 elapsed 758s

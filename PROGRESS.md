@@ -5,7 +5,12 @@ Plan: [MASTER_PLAN.md](MASTER_PLAN.md). One phase per session. Branch: `repair/m
 | Phase | Status | Date |
 | --- | --- | --- |
 | 0 — Safety and repo hygiene | DONE | 2026-11-29 |
-| 1 — Honest baseline | next | |
+| 1 — Honest baseline | DONE | 2026-11-30 |
+| 2 — Full green test run | DONE at current code (re-run needed after any fix) | 2026-11-30 |
+| 1b/determinism — regression bisect | BLOCKED (OCR jobs stopped by memory reaper) | 2026-11-30 |
+| 3 — Wiring metric | DRAFT on proposal/wiring-metric, not merged | 2026-11-30 |
+| 4 — Value snapping | NOT STARTED (analysis only; blocked behind determinism) | |
+| 5 — Missed parts | DIAGNOSIS ONLY | |
 
 ## Phase 0 — Safety and repo hygiene (2026-11-29)
 
@@ -87,3 +92,34 @@ NEXT: Phase 1 — honest baseline with tools/eval/run_eval.py on current code.
 ### Phase 1 — diagnostic replay (00:30-00:54)
 - Current code + exact 24 Oct OCR tokens/strips (replay, 2,251/2,251 strip hits, 0 misses): clear 204/245, identical per sample to the fresh run.
 - => The full 24-pin loss is code changed after the 24 Oct 03:11 measurement; OCR variation contributes nothing.
+
+## Phase 1 — Honest baseline (2026-11-30)
+
+```
+PHASE: 1 — Honest baseline
+STATUS: DONE
+BEFORE: published clear-sheet pins = 228/245 (93.1%), parts 101/117, values 97/101
+        (evidence/release-20261024/recognition-report.json; measured 24 Oct 03:11 on uncommitted code)
+AFTER:  clear-sheet pins = 204/245 (83.3%), parts 101/117 (86.3%), extra parts 1, values 97/101 of found (96.0%),
+        97/117 of real (82.9%); S4-scan300 42/72, S4-scan200 0/72, S4-blur300 0/72; fully exact graphs 0/2 determinable (S1, S4)
+        (command: <CUDA python> tools/eval/baseline_run.py --out evidence/baseline-20261129, at commit 9ff681a)
+        Diagnostic replay of 24 Oct OCR inputs on current code = 204/245, identical per sample => loss is code, not OCR.
+        Native .DSN end-to-end: 8/8 dsn_passed, same scores. Library-checked scope: 200/245.
+REGRESSIONS: vs 24 Oct: S1 -6, S3 -4, S4 -12, S5 -2, scan300 -2 (+1 -3) scored pins. No part/value/extra change.
+FILES CHANGED: tools/eval/baseline_run.py (new, measuring only), BASELINE.md, PROGRESS.md, MASTER_PLAN.md unchanged;
+        receipts force-added: evidence/baseline-20261129/{baseline.json,baseline-table.md,*/report.json,*.log}.
+WHAT I DID NOT DO / RISKS:
+  - recognized.json (41 MB) not committed; local only.
+  - Catalog pin estimate is approximate (ambiguous packages, unresolved PROM/connector parts).
+  - Worker times not comparable with 24 Oct (0.8-1.2 GB RAM free).
+NEXT: determinism (partial), then Phase 1b bisect.
+```
+
+### Determinism (partial) and overnight stop (00:57)
+- S1 fresh run 2 vs run 1: ocr-tokens.json, recognized.json, pin-debug.json byte-identical; all scores equal.
+- Also: all 8 samples' OCR tokens are byte-identical to 24 Oct, and the replay reproduces the fresh scores exactly.
+- NOT done: S4 runs 2-3, S1 run 3. Claude Code's low-memory reaper stopped the overnight OCR queue (00:57) with the
+  instruction not to restart it unasked. Its bash loop survived and started run 3; I stopped it and the orphaned
+  workers (my processes only). Under the overnight rule, the unfinished determinism check blocks Phases 1b, 4, 5.
+- Queue script for restarting: D:/DeCad-main/overnight/queue.sh (steps: replay | determinism | bisect).
+- Bisect worktree prepared: D:/DeCad-main/bisect-wt (detached at 581c236, model + catalog hashes verified). Not yet run.
