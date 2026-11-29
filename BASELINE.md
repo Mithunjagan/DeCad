@@ -111,7 +111,23 @@ Where the change comes from, by elimination:
 
    `normalize_graph` creates `N_UNCLAIMED_*` nets, which is exactly S3's U4.14 failure.
 
-REPLAY_PLACEHOLDER
+### Diagnostic replay: today's code fed the exact 24 Oct OCR inputs (labelled: NOT a fresh measurement)
+
+Command: `profile_eval.py recognition_gate <8 samples> --out evidence/baseline-20261129/replay-oct24-inputs --replay evidence/upgrade-20261024/final-fresh/original`.
+It reuses the 24 Oct `ocr-tokens.json` and pin-strip reads (`fresh_ocr: false`). All 2,251 strip reads hit the saved readings, and 0 were re-read.
+Report: [`replay-oct24-inputs/report.json`](evidence/baseline-20261129/replay-oct24-inputs/report.json).
+
+| Sample | Replay (current code, 24 Oct inputs) | Fresh (current code) | 24 Oct published |
+|---|---|---|---|
+| S1 | 48/56 | 48/56 | 54/56 |
+| S3 | 59/69 | 59/69 | 63/69 |
+| S4 | 57/72 | 57/72 | 69/72 |
+| S5 | 40/48 | 40/48 | 42/48 |
+| S4-scan300 | 42/72 | 42/72 | 44/72 |
+| S4-scan200 / blur300 | 0/72, 0/72 | 0, 0 | 0, 0 |
+| Clear total | **204/245** | **204/245** | 228/245 |
+
+Parts and values are identical in all three columns. **Conclusion: the entire 24-pin loss comes from code changed after the 03:11 measurement. OCR and strip-read variation contribute nothing.** Which commit is responsible is measured in the bisect (Phase 1b, `PROGRESS.md`).
 
 ## CRNN result (230 → 283)
 

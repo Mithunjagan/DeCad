@@ -83,3 +83,7 @@ NEXT: Phase 1 — honest baseline with tools/eval/run_eval.py on current code.
   AM291C has 3 distance-1 matches (none correct); 74F103 has 9 (not unique); 1K05 is a valid E96 value.
 - Only plausible gain: passive value parsing ('1K0C','!x00' -> 1K00) beside R references, which would also recover S1 R1/R3 as parts.
 - Phase 2 info run result (00:30): 479 passed, 6 skipped, 0 failed in 752.8 s at 9ff681a. Skips: Docker-only Qucs-S (2), Docker-only simulator (2), pcbnew unavailable (1), native OCR+KiCad+ngspice (1).
+
+### Phase 1 — diagnostic replay (00:30-00:54)
+- Current code + exact 24 Oct OCR tokens/strips (replay, 2,251/2,251 strip hits, 0 misses): clear 204/245, identical per sample to the fresh run.
+- => The full 24-pin loss is code changed after the 24 Oct 03:11 measurement; OCR variation contributes nothing.
