@@ -14,3 +14,10 @@ checkpoints/
 **/.venv-training/
 **/*.safetensors
 **/*.gguf
+
+# Generated run output. Files already tracked stay tracked; add a new receipt with `git add -f`.
+evidence/*
+deliverables/
+tmp/
+training/*.zip
+*.dsnlck
