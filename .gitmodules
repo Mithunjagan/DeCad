@@ -1,0 +1,30 @@
+[submodule "libraries/kicad/community/digikey"]
+	path = libraries/kicad/community/digikey
+	url = https://github.com/Digi-Key/digikey-kicad-library.git
+	shallow = true
+	ignore = dirty
+[submodule "libraries/kicad/community/seeed"]
+	path = libraries/kicad/community/seeed
+	url = https://github.com/Seeed-Studio/OPL_Kicad_Library.git
+	shallow = true
+	ignore = dirty
+[submodule "libraries/kicad/community/sparkfun"]
+	path = libraries/kicad/community/sparkfun
+	url = https://github.com/sparkfun/SparkFun-KiCad-Libraries.git
+	shallow = true
+	ignore = dirty
+[submodule "libraries/kicad/official/footprints"]
+	path = libraries/kicad/official/footprints
+	url = https://gitlab.com/kicad/libraries/kicad-footprints.git
+	shallow = true
+	ignore = dirty
+[submodule "libraries/kicad/official/symbols"]
+	path = libraries/kicad/official/symbols
+	url = https://gitlab.com/kicad/libraries/kicad-symbols.git
+	shallow = true
+	ignore = dirty
+[submodule "libraries/qucs_s"]
+	path = libraries/qucs_s
+	url = https://github.com/ra3xdh/qucs_s.git
+	shallow = true
+	ignore = dirty
