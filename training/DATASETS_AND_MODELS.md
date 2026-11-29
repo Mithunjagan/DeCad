@@ -85,7 +85,7 @@ useful evidence and should be recorded at individual pin/connection level.
 
 ## Teacher's XML sample
 
-`C:/Users/mith1/Downloads/NetList.xml` identifies TD9 TestSequencer, board SDDEMO,
+The supplied `NetList.xml` (a copy is `NetList (1).xml` at the workspace root) identifies TD9 TestSequencer, board SDDEMO,
 version FVER00001. It has 10 distinct device locations, 129 pin records, two power
 net declarations and 39 user-net declarations. It includes pin labels/types,
 power-pin flags, used flags, node display names and aliases. These fields need

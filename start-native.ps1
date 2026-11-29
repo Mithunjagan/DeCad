@@ -6,7 +6,8 @@ if (-not $env:S2SDN_KICAD_DIR -and (Test-Path -LiteralPath $nativeEnvironmentPat
  $nativeKicadEntry = Get-Content -LiteralPath $nativeEnvironmentPath | Where-Object { $_ -match '^\s*S2SDN_KICAD_DIR\s*=' } | Select-Object -Last 1
  if ($nativeKicadEntry) { $env:S2SDN_KICAD_DIR = ($nativeKicadEntry -split '=', 2)[1].Trim().Trim('"').Trim("'") }
 }
-$kicad = if ($env:S2SDN_KICAD_DIR) { $env:S2SDN_KICAD_DIR } else { 'D:\KICAD' }
+$kicad = $env:S2SDN_KICAD_DIR
+if (-not $kicad) { throw 'KiCad location is not configured. Set S2SDN_KICAD_DIR in backend\.env to the KiCad installation root.' }
 if (-not (Test-Path "$kicad\bin\kicad-cli.exe")) { throw "KiCad not found at $kicad. Set S2SDN_KICAD_DIR." }
 $nativeProfile = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'backend\pipeline_profiles.json') -Raw | ConvertFrom-Json).hybrid_max_accuracy
 $nativeCheckpoint = Join-Path $PSScriptRoot $nativeProfile.ocr_checkpoint

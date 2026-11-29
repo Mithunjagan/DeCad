@@ -7,6 +7,7 @@ import argparse
 from collections import defaultdict
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 import sqlite3
@@ -129,6 +130,11 @@ if __name__=='__main__':
     parser.add_argument('--kicad-root',type=Path,nargs='+',default=[])
     parser.add_argument('--orcad-index',type=Path)
     parser.add_argument('--orcad-pins',type=Path)
-    parser.add_argument('--orcad-root',type=Path,default=Path('D:/tools/capture/library'))
+    from dotenv import load_dotenv
+    load_dotenv(ROOT/'backend/.env')
+    orcad_root=os.getenv('ORCAD_ROOT')
+    parser.add_argument('--orcad-root',type=Path,required=not orcad_root,
+                        default=Path(orcad_root)/'tools/capture/library' if orcad_root else None,
+                        help='Capture library folder; defaults to $ORCAD_ROOT/tools/capture/library')
     parser.add_argument('--output',type=Path,required=True)
     build(parser.parse_args())

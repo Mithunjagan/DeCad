@@ -11,6 +11,7 @@ from closure_checks import closure_retained
 from native_recognition_gate import measure
 from recognition_gate import regressions
 from benchmark_paths import prediction_path
+import native_paths
 
 OUT=ROOT/'evidence/closure-20261024';BASE=ROOT/'evidence/upgrade-20261024/final-fresh'
 def read(p):return json.loads(p.read_text())
@@ -21,7 +22,7 @@ def run(command,name):
     if p.returncode:raise RuntimeError(name+' failed')
 
 if __name__=='__main__':
-    os.environ.update(PYTHONPATH=str(ROOT/'backend'),PYTHONIOENCODING='utf-8',KICAD_CLI='D:/KICAD/bin/kicad-cli.exe',KICAD_SYMBOL_DIR='D:/KICAD/share/kicad/symbols',KICAD_FOOTPRINT_DIR='D:/KICAD/share/kicad/footprints',KICAD_PYTHON='D:/KICAD/bin/python.exe')
+    os.environ.update(PYTHONPATH=str(ROOT/'backend'),PYTHONIOENCODING='utf-8',**native_paths.kicad_env())
     cpu=ROOT/'backend/.venv/Scripts/python.exe';frozen=snapshot()
     run([cpu,'-m','pytest','backend/tests','-q','--disable-warnings'],'backend-tests')
     with (OUT/'frontend-tests.log').open('w',encoding='utf-8') as stream:

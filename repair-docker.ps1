@@ -7,19 +7,20 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 }
 
 # Preserve Docker data. Only temporary socket directories are relocated.
-$dockerExecutable = 'C:\Program Files\Docker\Docker\resources\bin\docker.exe'
-$desktopExecutable = 'C:\Program Files\Docker\Docker\Docker Desktop.exe'
-$dockerDirectory = 'C:\Users\mith1\AppData\Local\Docker'
+$dockerInstall = Join-Path $env:ProgramFiles 'Docker\Docker'
+$dockerExecutable = Join-Path $dockerInstall 'resources\bin\docker.exe'
+$desktopExecutable = Join-Path $dockerInstall 'Docker Desktop.exe'
+$dockerDirectory = Join-Path $env:LOCALAPPDATA 'Docker'
 $runtimeDirectories = @(
-    'C:\Users\mith1\AppData\Local\Docker\run',
-    'C:\Users\mith1\AppData\Local\docker-secrets-engine'
+    (Join-Path $dockerDirectory 'run'),
+    (Join-Path $env:LOCALAPPDATA 'docker-secrets-engine')
 )
 if (-not (Test-Path -LiteralPath $desktopExecutable)) { throw 'Docker Desktop is missing.' }
 
 Write-Host 'Stopping Docker and restarting WSL...'
 $desktopProcesses = @(Get-Process -Name 'Docker Desktop','com.docker.backend','com.docker.build','docker-ai' -ErrorAction SilentlyContinue)
 foreach ($desktopProcess in $desktopProcesses) {
-    if ($desktopProcess.Path -and $desktopProcess.Path.StartsWith('C:\Program Files\Docker\', [StringComparison]::OrdinalIgnoreCase)) {
+    if ($desktopProcess.Path -and $desktopProcess.Path.StartsWith((Join-Path $env:ProgramFiles 'Docker\'), [StringComparison]::OrdinalIgnoreCase)) {
         Stop-Process -Id $desktopProcess.Id -ErrorAction SilentlyContinue
         $desktopProcess.WaitForExit(10000) | Out-Null
     }

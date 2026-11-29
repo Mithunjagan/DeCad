@@ -11,6 +11,8 @@ sys.path.insert(0,str(ROOT/'backend'))
 from app.pipeline_profile import configure
 from app.vector_pdf import extract_page
 import fitz
+sys.path.insert(0,str(ROOT/'tools/eval'))
+import native_paths
 
 
 def main(out):
@@ -23,7 +25,7 @@ def main(out):
         digest=hashlib.sha256(source.read_bytes()).hexdigest()
         assert digest==row['source_sha256']
         pdf=out/(row['sample_id']+'.pdf')
-        proc=subprocess.run(['D:/KICAD/bin/kicad-cli.exe','sch','export','pdf','--black-and-white',
+        proc=subprocess.run([native_paths.kicad_env()['KICAD_CLI'],'sch','export','pdf','--black-and-white',
                              '--exclude-drawing-sheet','--pages','1','--output',str(pdf),str(source)],capture_output=True,text=True,timeout=90)
         (out/(row['sample_id']+'.log')).write_text(proc.stdout+proc.stderr)
         proc.check_returncode()

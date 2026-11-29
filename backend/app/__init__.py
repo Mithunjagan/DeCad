@@ -2,7 +2,8 @@ import os, shutil, subprocess
 
 if os.name == 'nt':
     # The Tesseract installer (winget UB-Mannheim.TesseractOCR) does not add itself to PATH.
-    for _dir in (os.getenv('TESSERACT_DIR', ''), r'C:\Program Files\Tesseract-OCR', r'C:\Program Files (x86)\Tesseract-OCR'):
+    _program_dirs = [os.getenv(k, '') for k in ('ProgramFiles', 'ProgramFiles(x86)')]
+    for _dir in (os.getenv('TESSERACT_DIR', ''), *(os.path.join(p, 'Tesseract-OCR') for p in _program_dirs if p)):
         if not shutil.which('tesseract') and _dir and os.path.isfile(os.path.join(_dir, 'tesseract.exe')):
             os.environ['PATH'] = _dir + os.pathsep + os.environ.get('PATH', '')
 

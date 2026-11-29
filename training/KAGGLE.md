@@ -78,7 +78,7 @@ uploader; keep the Kaggle dataset private.
 To rebuild with your reviewed IC dataset, from the repository root:
 
 ```powershell
-python training/kaggle_tools.py bundle --dataset D:/path/to/my_dataset --output training/Schematic2SDN_kaggle_IC_v1.zip
+python training/kaggle_tools.py bundle --dataset path/to/my_dataset --output training/Schematic2SDN_kaggle_IC_v1.zip
 ```
 
 Use a new output filename for each bundle. No existing model is overwritten.

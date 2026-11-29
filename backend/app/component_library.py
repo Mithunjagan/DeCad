@@ -62,7 +62,8 @@ def discover():
     if cli:
         for folder in ('symbols', 'footprints', '3dmodels'):
             add(Path(cli).parent.parent / 'share/kicad' / folder, 'KiCad')
-    for base in (Path('D:/KICAD'), Path('/usr/share/kicad'), Path('/Applications/KiCad/KiCad.app/Contents/SharedSupport')):
+    kicad_bases = [Path(os.getenv('S2SDN_KICAD_DIR'))] if os.getenv('S2SDN_KICAD_DIR') else []
+    for base in (*kicad_bases, Path('/usr/share/kicad'), Path('/Applications/KiCad/KiCad.app/Contents/SharedSupport')):
         for folder in ('symbols', 'footprints', '3dmodels'):
             add(base / folder, 'KiCad')
             add(base / 'share/kicad' / folder, 'KiCad')
@@ -72,9 +73,7 @@ def discover():
             add(base / 'share/kicad' / folder, 'KiCad')
     # Allegro can be installed without Capture's DLL. Directory discovery must
     # remain independent of the schematic automation availability check.
-    cadence_roots = [oc.orcad_root(),os.getenv('CDSROOT'),os.getenv('ORCAD_ROOT'),os.getenv('ALLEGRO_ROOT'),Path('D:/')]
-    cadence_base = Path('C:/Cadence')
-    if cadence_base.is_dir():cadence_roots.extend(cadence_base.iterdir())
+    cadence_roots = [oc.orcad_root(),os.getenv('CDSROOT'),os.getenv('ORCAD_ROOT'),os.getenv('ALLEGRO_ROOT')]
     for root in cadence_roots:
         if root:
             root = Path(root)

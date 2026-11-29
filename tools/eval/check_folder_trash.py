@@ -14,6 +14,7 @@ sys.path[:0]=[str(root/'backend'),str(root/'desktop')]
 import app
 import native_host as host
 from app.project_trash import retained_receipt
+import native_paths
 
 name='smoke-folder-trash-'+str(time.time_ns());project=root/'backend/workspaces/local'/name
 out=root/'backend/.state/codex-20261018/folder-trash';out.mkdir(parents=True,exist_ok=True)
@@ -27,7 +28,7 @@ with httpx.Client(base_url='http://localhost:3100/api',timeout=45) as client:
   folder=project/'orcad';folder.mkdir();(folder/'watcher.txt').write_text('Directory watcher fixture, not an EDA asset.')
   handle=kernel.CreateFileW(str(folder),0x80,3,None,3,0x02000000,None);assert handle!=ct.c_void_p(-1).value
   log=(out/'native.log').open('w')
-  process=subprocess.Popen([r'D:\KICAD\bin\pythonw.exe',str(root/'desktop/native_host.py'),'--root',str(project.parent),'--state',str(root/'backend/.state'),'--eeschema',r'D:\KICAD\bin\eeschema.exe','--project',name,'--local-login','--verify'],cwd=root,stdout=log,stderr=log)
+  process=subprocess.Popen([str(native_paths.kicad_dir()/'bin/pythonw.exe'),str(root/'desktop/native_host.py'),'--root',str(project.parent),'--state',str(root/'backend/.state'),'--eeschema',str(native_paths.kicad_dir()/'bin/eeschema.exe'),'--project',name,'--local-login','--verify'],cwd=root,stdout=log,stderr=log)
   env={**os.environ,'DECAD_TRASH_TEST_PROJECT':name}
   result=subprocess.run(['node',str(root/'tools/eval/check_folder_trash.cjs')],cwd=root,env=env,timeout=150,capture_output=True,text=True)
   (out/'browser.log').write_text(result.stdout+'\n'+result.stderr,encoding='utf-8')

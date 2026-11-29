@@ -13,6 +13,8 @@ import subprocess
 import sys
 
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'tools/eval'))
+import native_paths
 SAMPLES=('S1','S2','S3','S4','S5','S4-scan300','S4-scan200','S4-blur300')
 
 
@@ -56,8 +58,7 @@ def native_case(identity,row,args,env):
 def main(args):
     args.out.mkdir(parents=True,exist_ok=False)
     env={**os.environ,'PYTHONIOENCODING':'utf-8','PYTHONPATH':str(ROOT/'backend'),
-         'KICAD_CLI':'D:/KICAD/bin/kicad-cli.exe','KICAD_SYMBOL_DIR':'D:/KICAD/share/kicad/symbols',
-         'KICAD_FOOTPRINT_DIR':'D:/KICAD/share/kicad/footprints','KICAD_PYTHON':'D:/KICAD/bin/python.exe'}
+         **native_paths.kicad_env()}
     summary={'passed':False,'fresh_ocr':True,'process_isolated':True,'errors':[],'worker_attempts':{},'sample_scope':list(args.samples)}
     summary['acceptance_thresholds']={'minimum_clear_pins':args.minimum_clear_pins,
                                       'maximum_native_wrong_pairs':args.maximum_native_wrong_pairs}

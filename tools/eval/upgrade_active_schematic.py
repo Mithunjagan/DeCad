@@ -11,8 +11,10 @@ import time
 
 root = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(root / 'backend'), str(root / 'desktop')]
-os.environ.setdefault('KICAD_CLI', r'D:\KICAD\bin\kicad-cli.exe')
-os.environ.setdefault('KICAD_SYMBOL_DIR', r'D:\KICAD\share\kicad\symbols')
+sys.path.insert(0, str(root / 'tools/eval'))
+import native_paths
+for key, value in native_paths.kicad_env().items():
+    os.environ.setdefault(key, value)
 from app.engine import Schematic
 import native_host as host
 

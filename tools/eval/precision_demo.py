@@ -22,6 +22,7 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'backend'))
 from app.faculty_xml import parse,graph_fidelity,from_circuit,serialize
 from tonight_metrics import measure
+import native_paths
 
 
 def check(response):
@@ -67,7 +68,7 @@ def main():
         (out/'report.json').write_text(json.dumps(result,indent=2))
         print(json.dumps({k:result[k] for k in ('seconds','literal','symmetric_terminal_equivalence','faculty')},indent=2))
         return
-    image=out/'unseen-sallen-key.png';native=Path('D:/KICAD/share/kicad/demos/simulation/sallen_key/sallen_key.kicad_sch')
+    image=out/'unseen-sallen-key.png';native=native_paths.kicad_dir()/'share/kicad/demos/simulation/sallen_key/sallen_key.kicad_sch'
     with httpx.Client(base_url='http://127.0.0.1:8100',timeout=1800) as api:
         check(api.get('/auth/dev'))
         if args.recognize:
@@ -90,7 +91,7 @@ def main():
             # Preserve the initial pixel transcription and its failed native
             # comparison. Unprinted R/C IDs require explicit native pin/rotation
             # lookup; this manual numbering correction is not an OCR gain.
-            subprocess.run(['D:/KICAD/bin/kicad-cli.exe','sch','export','netlist','--format','kicadxml',
+            subprocess.run([native_paths.kicad_env()['KICAD_CLI'],'sch','export','netlist','--format','kicadxml',
                             '--output',str(out/'unseen-native-reference.xml'),str(native)],check=True)
             truth=independent_native(out/'unseen-native-reference.xml')
             (out/'unseen-independent-truth.json').write_text(json.dumps(truth,indent=2))

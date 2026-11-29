@@ -6,7 +6,7 @@
 
 DeCad writes **native OrCAD Capture designs (.DSN)** through Capture's own database API, then
 reopens every saved design and checks it pin by pin before returning it. This needs a local OrCAD
-installation (tested with OrCAD X 26.1 at `D:\tools`; set `ORCAD_ROOT` if yours is elsewhere) and
+installation (tested with OrCAD X 26.1; set `ORCAD_ROOT` in `backend/.env` to the folder containing `tools\`) and
 the native backend (`start-native.ps1`). The Docker backend cannot reach a Windows OrCAD install.
 
 ## Pipeline (one click: image or PDF → verified .DSN)

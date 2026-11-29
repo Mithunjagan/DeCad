@@ -42,10 +42,12 @@ def main():
         valid=tuple(int(part) for part in version.lstrip('v').split('.')[:3])>=(20,9,0) if version else False
     except (OSError,ValueError,subprocess.TimeoutExpired):version='unavailable';valid=False
     check('Node.js',valid,version or 'Node.js 20.9 or newer is required.')
-    kicad=Path(args.kicad_dir or config.get('S2SDN_KICAD_DIR') or 'D:/KICAD')
-    check('KiCad CLI',(kicad/'bin/kicad-cli.exe').is_file(),str(kicad/'bin/kicad-cli.exe'))
-    check('KiCad Python',(kicad/'bin/python.exe').is_file(),str(kicad/'bin/python.exe'))
-    check('KiCad symbol libraries',(kicad/'share/kicad/symbols/Device.kicad_sym').is_file(),str(kicad/'share/kicad/symbols'))
+    kicad_dir=args.kicad_dir or config.get('S2SDN_KICAD_DIR')
+    kicad=Path(kicad_dir) if kicad_dir else None
+    unset='Set S2SDN_KICAD_DIR in backend/.env to the KiCad installation root.'
+    check('KiCad CLI',bool(kicad) and (kicad/'bin/kicad-cli.exe').is_file(),str(kicad/'bin/kicad-cli.exe') if kicad else unset)
+    check('KiCad Python',bool(kicad) and (kicad/'bin/python.exe').is_file(),str(kicad/'bin/python.exe') if kicad else unset)
+    check('KiCad symbol libraries',bool(kicad) and (kicad/'share/kicad/symbols/Device.kicad_sym').is_file(),str(kicad/'share/kicad/symbols') if kicad else unset)
     backend=ROOT/'backend/.venv/Scripts/python.exe'
     check('Backend Python',backend.is_file(),str(backend))
     if backend.is_file():
@@ -71,7 +73,7 @@ def main():
             ready=runtime.get('cuda_available') and 'CUDAExecutionProvider' in runtime.get('providers',[])
         except (OSError,ValueError,subprocess.TimeoutExpired):ready=False
         check('CUDA runtime availability',ready,'Availability only; recognition must confirm the providers used by each session.')
-    candidates=[args.orcad_root,config.get('ORCAD_ROOT'),'D:/','C:/Cadence/OrCADX_26.1']
+    candidates=[args.orcad_root,config.get('ORCAD_ROOT')]
     orcad=next((Path(p) for p in candidates if p and all((Path(p)/f).is_file() for f in ('tools/bin/orDb_Dll_Tcl64.dll','tools/bin/tclsh.exe'))),None)
     check('OrCAD native automation',orcad is not None,str(orcad) if orcad else 'Set ORCAD_ROOT to the directory containing tools/bin; a working license is checked during export.',args.require_orcad)
     if args.probe_services:

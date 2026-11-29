@@ -1208,7 +1208,7 @@ def native(pid:str,u:dict=Depends(user)):
     p=pdir(u,pid)
     if os.getenv('KICAD_EMBEDDED','false')=='true':refresh_embedded(p);return {'status':'Opened in embedded KiCad'}
     if os.name=='nt':
-        # Windows KiCad: the schematic editor ships next to kicad-cli.exe (D:\KICAD\bin).
+        # Windows KiCad: the schematic editor ships next to kicad-cli.exe (<KiCad root>\bin).
         exe=Path(find_cli()).with_name('eeschema.exe')
         if not exe.is_file():raise OperationError('KiCad eeschema.exe was not found next to kicad-cli.exe. Set KICAD_CLI to your KiCad bin folder.')
         flags=subprocess.DETACHED_PROCESS|subprocess.CREATE_NEW_PROCESS_GROUP

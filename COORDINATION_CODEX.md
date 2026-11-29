@@ -1,7 +1,7 @@
 # Codex coordination handoff
 
 Updated 2026-10-18, Windows folder-lock deletion check complete. User authorizes Claude Code and Codex
-to work together. Project: `D:\DeCad-main\Jrk_DeCad\Schematic2SDN`.
+to work together. Project: this repository's root (`Jrk_DeCad/Schematic2SDN` in the workspace).
 
 ## Immediate message to Claude Code
 

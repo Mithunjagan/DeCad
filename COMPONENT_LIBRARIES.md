@@ -131,8 +131,8 @@ Research checked 2026-10-18. Asset licenses are independent of parser licenses.
 From the project root with the existing native environment:
 
 ```powershell
-$env:KICAD_CLI='D:\KICAD\bin\kicad-cli.exe'
-$env:KICAD_SYMBOL_DIR='D:\KICAD\share\kicad\symbols'
+$env:KICAD_CLI="$env:S2SDN_KICAD_DIR\bin\kicad-cli.exe"
+$env:KICAD_SYMBOL_DIR="$env:S2SDN_KICAD_DIR\share\kicad\symbols"
 backend\.venv\Scripts\python.exe tools\eval\check_component_import.py
 backend\.venv\Scripts\python.exe tools\eval\check_components_api.py
 backend\.venv\Scripts\python.exe tools\eval\check_acquire_component.py

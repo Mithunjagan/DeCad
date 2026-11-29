@@ -19,7 +19,7 @@ Revision 1: two of three outputs parsed. On the 25-component three-timer design,
 In a separate two-T4 CUDA environment with the tested transformers 5.20.2, bitsandbytes 0.50.2 and accelerate 1.15.0:
 
 ```powershell
-python training/circuit_vlm.py --image "C:/path/to/new-real-schematic.png" --output "C:/path/to/new-candidate-result"
+python training/circuit_vlm.py --image "path/to/new-real-schematic.png" --output "path/to/new-candidate-result"
 ```
 
 This loads the pinned base model, not the rejected OCR LoRA. It accepts a new image without a reference netlist and writes circuit.json only for a complete parseable prediction. This candidate is experimental and must not be presented as a reliable complete-circuit model. The Kaggle notebook reproduces the real inference check; its uploaded manifests contain no reference graphs. Local model serving and arbitrary-input correctness are not established.

@@ -38,8 +38,10 @@ PREFERENCE = ['74f.olb', '74ls.olb', '74hc.olb', 'discrete.olb', 'connector.olb'
 
 
 def orcad_root():
-    candidates = [os.getenv('ORCAD_ROOT', ''), 'D:\\', 'C:\\Cadence\\OrCADX_26.1']
-    candidates += sorted(str(p) for p in Path('C:/Cadence').glob('*')) if Path('C:/Cadence').is_dir() else []
+    # Install locations come from configuration (backend/.env or the process environment).
+    from dotenv import load_dotenv
+    load_dotenv(HERE.parent / '.env')
+    candidates = [os.getenv('ORCAD_ROOT', ''), os.getenv('CDSROOT', '')]
     for c in candidates:
         if c and (Path(c) / 'tools/bin/orDb_Dll_Tcl64.dll').is_file() and (Path(c) / 'tools/bin/tclsh.exe').is_file():
             return Path(c)

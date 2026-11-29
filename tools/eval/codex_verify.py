@@ -10,6 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'backend'))
 from app import orcad_capture as oc
+import native_paths
 
 
 def compare(before, after):
@@ -54,15 +55,17 @@ def main():
     failures = compare(json.loads((ROOT / args.baseline).read_text()),
                        json.loads((out / 'report.json').read_text()))
     netlists = {}
+    orcad = native_paths.orcad_root()
+    tools_bin = orcad / 'tools' / 'bin'
     for dsn in sorted(out.glob('S*/orcad/*.DSN')):
         dest = dsn.parent.parent / 'pcb-netlist'
         dest.mkdir(exist_ok=True)
-        command = [r'D:\tools\bin\pstswp.exe', '-pst', '-d', str(dsn), '-n', str(dest),
-                   '-c', r'D:\tools\capture\allegro.cfg', '-v', '3', '-l', '31', '-s', '',
+        command = [str(tools_bin / 'pstswp.exe'), '-pst', '-d', str(dsn), '-n', str(dest),
+                   '-c', str(orcad / 'tools' / 'capture' / 'allegro.cfg'), '-v', '3', '-l', '31', '-s', '',
                    '-j', 'PCB Footprint', '-hpath', 'HPathForCollision']
         proc = subprocess.run(command, capture_output=True, timeout=180,
-                              env={**os.environ, 'CDSROOT': 'D:\\',
-                                   'PATH': r'D:\tools\bin' + os.pathsep + os.environ.get('PATH', '')})
+                              env={**os.environ, 'CDSROOT': str(orcad),
+                                   'PATH': str(tools_bin) + os.pathsep + os.environ.get('PATH', '')})
         (dest / 'netlister-output.log').write_bytes(proc.stdout + proc.stderr)
         logpath = dest / 'netlist.log'
         log = logpath.read_text(errors='replace') if logpath.exists() else ''

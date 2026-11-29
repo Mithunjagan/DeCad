@@ -10,6 +10,7 @@ ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/'evidence/upgrade-20261024'
 sys.path.insert(0,str(ROOT/'backend'))
 from recognition_provenance import snapshot
+import native_paths
 
 
 def run(command,log):
@@ -23,8 +24,7 @@ if __name__=='__main__':
     gate=json.loads((OUT/'final-fresh/gate.json').read_text())
     assert gate['passed'] and gate['fresh_ocr'],gate.get('errors')
     assert snapshot()==gate['source_snapshot'],'Recognition code changed after the gate'
-    os.environ.update(KICAD_CLI='D:/KICAD/bin/kicad-cli.exe',KICAD_SYMBOL_DIR='D:/KICAD/share/kicad/symbols',
-                      KICAD_FOOTPRINT_DIR='D:/KICAD/share/kicad/footprints',KICAD_PYTHON='D:/KICAD/bin/python.exe')
+    os.environ.update(native_paths.kicad_env())
     cpu=ROOT/'backend/.venv/Scripts/python.exe'
     run([cpu,'tools/eval/tonight_corpus.py','--phase',OUT/'final-fresh','--out',OUT/'xml-corpus'],OUT/'xml-corpus.log')
     xml=json.loads((OUT/'xml-corpus/report.json').read_text())

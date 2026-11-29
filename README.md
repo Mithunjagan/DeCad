@@ -341,9 +341,9 @@ Ports: 3100 (workbench), 8100 (API), 6180 (embedded KiCad), and optionally 11434
 <summary><b>🧪 Development and tests</b></summary>
 
 ```powershell
-$env:KICAD_CLI = 'D:\KICAD\bin\kicad-cli.exe'
-$env:KICAD_SYMBOL_DIR = 'D:\KICAD\share\kicad\symbols'
-$env:KICAD_FOOTPRINT_DIR = 'D:\KICAD\share\kicad\footprints'
+$env:KICAD_CLI = "$env:S2SDN_KICAD_DIR\bin\kicad-cli.exe"
+$env:KICAD_SYMBOL_DIR = "$env:S2SDN_KICAD_DIR\share\kicad\symbols"
+$env:KICAD_FOOTPRINT_DIR = "$env:S2SDN_KICAD_DIR\share\kicad\footprints"
 Push-Location backend
 & .venv\Scripts\python.exe -m pytest tests -q
 Pop-Location

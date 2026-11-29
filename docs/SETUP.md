@@ -30,6 +30,10 @@ on small-memory machines.
 ```powershell
 git clone https://github.com/Mithunjagan/DeCad.git
 cd DeCad
+# Pinned KiCad, community and Qucs-S libraries. Some Seeed files exceed the
+# Windows 260-character path limit, so enable long paths first.
+git config core.longpaths true
+git -c core.longpaths=true submodule update --init --depth 1
 ```
 
 Run the remaining commands from this directory. GitHub sign-in is optional for a
@@ -62,10 +66,11 @@ by Git, and no public download URL for this accepted artifact is configured in t
 
 ## 4. Create the native backend environment
 
-Set your KiCad root first. The examples use `D:\KICAD`; replace that path if needed.
+Set your KiCad root first (the folder containing `bin\kicad-cli.exe`). DeCad has no
+built-in default location, so also put it in `backend\.env` as `S2SDN_KICAD_DIR`.
 
 ```powershell
-$env:S2SDN_KICAD_DIR = 'D:\KICAD'
+$env:S2SDN_KICAD_DIR = '<KiCad installation root>'
 $kicadPython = Join-Path $env:S2SDN_KICAD_DIR 'bin\python.exe'
 & $kicadPython -m venv --system-site-packages backend\.venv
 
@@ -114,7 +119,8 @@ notepad backend\.env
 For an existing installation, edit its current file and preserve its settings.
 Set `S2SDN_OCR_PYTHON` to the full path printed by `$ocrPython`, set your KiCad root,
 and set the correct OrCAD root if you use Capture. For an install with
-`D:\tools\bin\orDb_Dll_Tcl64.dll`, the OrCAD root is `D:/`.
+`<OrCAD>\tools\bin\orDb_Dll_Tcl64.dll`, the OrCAD root is `<OrCAD>`. `ORCAD_ROOT` is
+required for Capture; DeCad does not search fixed install locations.
 
 ```powershell
 Push-Location frontend
@@ -210,10 +216,10 @@ license is provided by the Linux containers.
 
 ```powershell
 & backend\.venv\Scripts\python.exe -m pip install pytest
-$env:KICAD_CLI = 'D:\KICAD\bin\kicad-cli.exe'
-$env:KICAD_SYMBOL_DIR = 'D:\KICAD\share\kicad\symbols'
-$env:KICAD_FOOTPRINT_DIR = 'D:\KICAD\share\kicad\footprints'
-$env:KICAD_PYTHON = 'D:\KICAD\bin\python.exe'
+$env:KICAD_CLI = "$env:S2SDN_KICAD_DIR\bin\kicad-cli.exe"
+$env:KICAD_SYMBOL_DIR = "$env:S2SDN_KICAD_DIR\share\kicad\symbols"
+$env:KICAD_FOOTPRINT_DIR = "$env:S2SDN_KICAD_DIR\share\kicad\footprints"
+$env:KICAD_PYTHON = "$env:S2SDN_KICAD_DIR\bin\python.exe"
 Push-Location backend
 & .venv\Scripts\python.exe -m pytest tests -q
 Pop-Location

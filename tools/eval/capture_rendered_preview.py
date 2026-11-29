@@ -13,14 +13,16 @@ import sys
 import time
 from PIL import Image
 from capture_console_command import command,dismiss_known_notice,focus_project
+import native_paths
 
 
 def main(args):
     project=args.project.resolve();out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
     dsn=next(project.parent.glob('*.DSN'))
     before=hashlib.sha256(dsn.read_bytes()).hexdigest()
-    env={**os.environ,'CDSROOT':'D:\\','PATH':'D:\\tools\\bin;'+os.environ.get('PATH','')}
-    process=subprocess.Popen(['D:/tools/bin/Capture.exe',str(project)],cwd=project.parent,env=env)
+    orcad=native_paths.orcad_root();tools_bin=orcad/'tools/bin'
+    env={**os.environ,'CDSROOT':str(orcad),'PATH':str(tools_bin)+os.pathsep+os.environ.get('PATH','')}
+    process=subprocess.Popen([str(tools_bin/'Capture.exe'),str(project)],cwd=project.parent,env=env)
     print('Owned Capture GUI:',process.pid,project,flush=True)
     receipt=out/'native-gui-open.txt';image=out/'capture-rendered.png'
     delivered=False;notices=[]
