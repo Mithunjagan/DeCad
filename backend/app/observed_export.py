@@ -3,7 +3,7 @@
 Generated symbols preserve graph data; they do not certify recognition accuracy
 or reproduce the source drawing's functional symbol appearance.
 """
-from collections import defaultdict
+from collections import Counter, defaultdict
 import hashlib
 import io
 import json
@@ -100,14 +100,16 @@ def write_kicad(graph,folder,name='observed'):
     return report
 
 
-def orcad_bundle(name,graph,cache_dir,*,source_image=None):
+def orcad_bundle(name,graph,cache_dir,*,source_image=None,wiring_mode='wires'):
     """Capture-native exact-pin symbols, no substitutions/remaps/dropped pins."""
     from . import orcad_capture as oc
     from .ingestion import Circuit
     from .catalog_pin_solver import normalize_graph
-    graph=Circuit.model_validate(normalize_graph(graph)).model_dump()
-    from .orcad_source_raster import enrich
-    routing_graph=enrich(graph,source_image)
+    labels=wiring_mode=='labels'
+    graph=Circuit.model_validate(graph if labels else normalize_graph(graph)).model_dump()
+    if not labels:
+        from .orcad_source_raster import enrich
+        routing_graph=enrich(graph,source_image)
     root=oc.orcad_root()
     if root is None:raise OperationError('OrCAD Capture is unavailable.')
     aliases={old:new.upper() for old,new in oc.net_aliases(graph).items()}
@@ -115,48 +117,49 @@ def orcad_bundle(name,graph,cache_dir,*,source_image=None):
     _,observed=facts(graph)
     used=defaultdict(set)
     for ref,pin in observed:used[ref].add(pin)
+    unassigned=set()
+    if labels:
+        unassigned={(p['ref'],p['pin']) for p in graph['physical_pins']}-observed.keys()
+        for ref,pin in unassigned:used[ref].add(pin)
     resolved={};generate={};mapping={}
     for component in graph['components']:
         ref=component['ref'];package='OBS_'+re.sub(r'[^A-Za-z0-9_]','_',ref)
         prefix=re.match(r'[A-Za-z]+',ref)[0]
         resolved[ref]=(oc.GENERATED_LIB,package,'generated symbol')
         generate[package]=(prefix,used[ref])
-        mapping[ref]={'package':package,'match':'literal observed pins','value':component['value'],
+        mapping[ref]={'package':package,'library':oc.GENERATED_LIB,'match':'literal observed pins','value':component['value'],
                       'footprint':component.get('footprint') or ''}
     footprints=footprint_plan(graph,used,cache_dir,root)
     for ref,(footprint,source) in footprints.items():
         mapping[ref].update(footprint=footprint,footprint_source=source)
     expected={key:aliases[net] for key,net in observed.items()}
     safe=re.sub(r'[^A-Za-z0-9_-]','_',name)[:60] or 'observed'
-    from .orcad_source_layout import prepare,verify_positions
-    from .orcad_source_symbols import resolve as resolve_source_symbols
     with tempfile.TemporaryDirectory() as temporary:
         folder=Path(temporary);dsn=folder/(safe+'.DSN');library=folder/oc.GENERATED_LIB
-        attempts=[]
-        for strategy in ('library and recovered source geometry','measured source geometry','conservative measured source geometry'):
-            drawing,source_symbols,source_layout=prepare(graph,margin=oc.SOURCE_MARGIN,
-                                                       recover_incomplete=strategy!='conservative measured source geometry')
-            if strategy=='library and recovered source geometry':
-                source_layout['library_symbols']=resolve_source_symbols(graph,source_symbols,cache_dir)
-            else:
-                source_layout['library_symbols']={c['ref']:{'status':'unresolved','reason':'library geometry rejected after native routing failure; reviewed pin IDs retained'} for c in graph['components']}
-            try:
-                oc.compress_source_spacing(drawing,source_symbols,source_layout['source_scale'])
-                source_layout['spacing_policy']='rigid source-order placement with empty bands compressed to 600 mil'
-                oc._write(root,temporary,dsn,library,drawing,resolved,generate,expected,footprints=footprints,literal_pins=True,wiring=True,source_symbols=source_symbols,source_scale=source_layout['source_scale'])
-                routing=oc._wire(root,temporary,dsn,expected,require_wires=True,source_graph=routing_graph,source_scale=source_layout['source_scale'],source_image=source_image)
-                attempts.append({'strategy':strategy,'passed':True});break
-            except OperationError as error:
-                if not str(error).startswith(('Visible wire routing incomplete','Saved OrCAD wires failed physical continuity')):raise
-                attempts.append({'strategy':strategy,'passed':False,'error':str(error)})
-                if strategy=='conservative measured source geometry':raise
-                for path in folder.iterdir():
-                    if path.is_file():path.unlink()
-        source_layout['native_build_attempts']=attempts
+        if labels:
+            oc._write(root,temporary,dsn,library,graph,resolved,generate,expected,
+                      footprints=footprints,literal_pins=True,label_layout=True)
+        else:
+            routing,source_layout,source_symbols=_write_wired_design(
+                root,temporary,dsn,library,graph,resolved,generate,expected,footprints,routing_graph,source_image,cache_dir)
         pages=oc.drawing(dsn)
-        source_layout['position_verification']=verify_positions(source_symbols,pages[0])
-        if not source_layout['position_verification']['passed']:
-            raise OperationError('Saved OrCAD pin positions changed the measured source layout: '+json.dumps(source_layout['position_verification']))
+        if labels:
+            from .orcad_wire_gaps import endpoints
+            counts=Counter(expected.values())
+            endpoint_check=endpoints(pages[0],valid_aliases=counts)
+            actual_aliases=Counter(a['name'].upper() for a in pages[0]['aliases'])
+            if (actual_aliases!=counts or len(pages[0]['wires'])!=len(expected)
+                    or endpoint_check['legal_labeled_stub_ends']!=len(expected) or not endpoint_check['passed']):
+                raise OperationError('Saved OrCAD design must have one labeled stub per assigned pin.')
+            routing={'wired_nets':0,'labelled_pins':len(expected),'labelled_nets':len(counts),
+                     'labelled_multi_pin_nets':sum(n>1 for n in counts.values()),
+                     'endpoint_verification':endpoint_check,'unlabelled_loose_ends':0}
+            source_layout=None
+        else:
+            from .orcad_source_layout import verify_positions
+            source_layout['position_verification']=verify_positions(source_symbols,pages[0])
+            if not source_layout['position_verification']['passed']:
+                raise OperationError('Saved OrCAD pin positions changed the measured source layout: '+json.dumps(source_layout['position_verification']))
         dump=oc._run(root,'orcad_dump.tcl',dsn)
         parts={};pins={};placed_footprints={}
         for line in dump.splitlines():
@@ -166,10 +169,14 @@ def orcad_bundle(name,graph,cache_dir,*,source_image=None):
                 parts[words[1]]=words[3]
                 if len(words)>4 and words[4]:placed_footprints[words[1]]=words[4]
             elif words[0]=='PIN' and len(words)>=4:
+                key=(words[1],words[2])
+                if labels and not words[3] and key in unassigned:
+                    unassigned.remove(key)
+                    continue
                 # A physical pin with no net is a distinct isolated vertex,
                 # never an invented wire stub or a shared empty-name net.
                 native=words[3] or f'UNCONNECTED::{words[1]}::{words[2]}'
-                pins[words[1],words[2]]=inverse.get(native.upper(),native)
+                pins[key]=inverse.get(native.upper(),native)
         # Unnamed source nets intentionally have no synthetic aliases. Match their
         # independently read physical memberships, including extra pins and shorts.
         native_groups=defaultdict(set)
@@ -184,14 +191,18 @@ def orcad_bundle(name,graph,cache_dir,*,source_image=None):
             else:
                 group_errors.append({'native_net':native,'pins':sorted(members),'reason':'missing connection, extra pin or unintended short'})
                 canonical.update({key:native for key in members})
-        report=compare(graph,parts,canonical)
+        report=compare(graph,parts,pins if labels else canonical)
+        if unassigned:
+            report['missing_unassigned_pins']=sorted(unassigned)
+            report['passed']=False
         report['electrical_group_errors']=group_errors
         report['native_pin_memberships']=[{'ref':ref,'pin':pin,'native_net':net} for (ref,pin),net in sorted(pins.items())]
-        report['raster_geometry']=routing_graph.get('image_metadata',{}).get('export_raster_geometry')
-        from .orcad_visual_audit import audit as visual_audit
-        report['visual_comparison']=visual_audit(routing_graph,pages[0],source_layout,routing,oc.SOURCE_MARGIN)
+        if not labels:
+            report['raster_geometry']=routing_graph.get('image_metadata',{}).get('export_raster_geometry')
+            from .orcad_visual_audit import audit as visual_audit
+            report['visual_comparison']=visual_audit(routing_graph,pages[0],source_layout,routing,oc.SOURCE_MARGIN)
         report.update(native_readback=True,format='OrCAD Capture',symbol_mode='literal observed pin IDs',routing=routing,source_layout=source_layout,
-                      net_aliases=aliases,generated_symbols=sorted(generate),corrections=[],substitutions={},implicit_power_pins=[])
+                      wiring_mode=wiring_mode,net_aliases=aliases,generated_symbols=sorted(generate),corrections=[],substitutions={},implicit_power_pins=[])
         report['unlabelled_loose_ends']=routing.get('unlabelled_loose_ends',0)
         report['placed_footprints']=placed_footprints
         report['footprints']=oc.footprint_summary(footprints,placed_footprints,root)
@@ -206,21 +217,52 @@ def orcad_bundle(name,graph,cache_dir,*,source_image=None):
         files={safe+'.DSN':dsn.read_bytes(),oc.GENERATED_LIB:library.read_bytes(),
                safe+'.opj':oc.project_file(safe+'.DSN',[oc.GENERATED_LIB]).encode(),
                'circuit.json':json.dumps(graph,indent=2).encode(),'netlist.json':json.dumps(netlist,indent=2).encode(),
+               'netlist.csv':oc.netlist_csv(netlist).encode(),safe+'.net':oc.telesis_netlist(netlist,safe).encode(),
+               'footprints.csv':oc.footprint_csv(graph,mapping).encode(),
                'orcad-mapping.json':json.dumps(mapping,indent=2).encode(),
                'net-aliases.json':json.dumps(aliases,indent=2).encode(),
-               'visual-comparison.json':json.dumps(report['visual_comparison'],indent=2).encode(),
-               'routing-audit.json':json.dumps(routing.get('source_reconstruction',{}),indent=2).encode(),
+               'routing-audit.json':json.dumps(routing if labels else routing.get('source_reconstruction',{}),indent=2).encode(),
                'capture-drawing.json':json.dumps(pages,indent=2).encode(),
-               'preview.svg':oc.svg(pages,name,preserve_page=bool(source_symbols)).encode(),
+               'preview.svg':oc.svg(pages,name,preserve_page=labels or bool(source_symbols)).encode(),
                'verification.json':json.dumps(report,indent=2).encode(),'readback.txt':dump.encode()}
         for path in oc.orcad_library.footprint_files({name for name,_ in footprints.values()}):
             files['footprints/'+path.name]=path.read_bytes()
-        if source_image:
+        if not labels:
+            files['visual-comparison.json']=json.dumps(report['visual_comparison'],indent=2).encode()
+        if source_image and not labels:
             from .orcad_visual_audit import comparison_svg
             comparison=comparison_svg(graph,source_image,files['preview.svg'].decode(),name,source_layout['source_scale'])
             if comparison:files['source-versus-output.svg']=comparison.encode('utf-8')
-    files['manifest.json']=json.dumps({'mode':'preserve_connections','files':{n:hashlib.sha256(v).hexdigest() for n,v in files.items()}},indent=2).encode()
+    files['manifest.json']=json.dumps({'mode':'preserve_connections','wiring_mode':wiring_mode,'files':{n:hashlib.sha256(v).hexdigest() for n,v in files.items()}},indent=2).encode()
     output=io.BytesIO()
     with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as archive:
         for filename,data in files.items():archive.writestr(filename,data)
     return output.getvalue(),report
+
+
+def _write_wired_design(root,temporary,dsn,library,graph,resolved,generate,expected,footprints,routing_graph,source_image,cache_dir):
+    from . import orcad_capture as oc
+    from .orcad_source_layout import prepare
+    from .orcad_source_symbols import resolve as resolve_source_symbols
+    attempts=[]
+    for strategy in ('library and recovered source geometry','measured source geometry','conservative measured source geometry'):
+        drawing,source_symbols,source_layout=prepare(graph,margin=oc.SOURCE_MARGIN,
+                                                   recover_incomplete=strategy!='conservative measured source geometry')
+        if strategy=='library and recovered source geometry':
+            source_layout['library_symbols']=resolve_source_symbols(graph,source_symbols,cache_dir)
+        else:
+            source_layout['library_symbols']={c['ref']:{'status':'unresolved','reason':'library geometry rejected after native routing failure; reviewed pin IDs retained'} for c in graph['components']}
+        try:
+            oc.compress_source_spacing(drawing,source_symbols,source_layout['source_scale'])
+            source_layout['spacing_policy']='rigid source-order placement with empty bands compressed to 600 mil'
+            oc._write(root,temporary,dsn,library,drawing,resolved,generate,expected,footprints=footprints,literal_pins=True,wiring=True,source_symbols=source_symbols,source_scale=source_layout['source_scale'])
+            routing=oc._wire(root,temporary,dsn,expected,require_wires=True,source_graph=routing_graph,source_scale=source_layout['source_scale'],source_image=source_image)
+            attempts.append({'strategy':strategy,'passed':True})
+            source_layout['native_build_attempts']=attempts
+            return routing,source_layout,source_symbols
+        except OperationError as error:
+            if not str(error).startswith(('Visible wire routing incomplete','Saved OrCAD wires failed physical continuity')):raise
+            attempts.append({'strategy':strategy,'passed':False,'error':str(error)})
+            if strategy=='conservative measured source geometry':raise
+            for path in Path(temporary).iterdir():
+                if path.is_file():path.unlink()

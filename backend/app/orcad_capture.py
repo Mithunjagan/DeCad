@@ -1,8 +1,7 @@
 """Native OrCAD Capture .DSN export through Capture's own database API (orDb_Dll_Tcl64).
 
-The writer places reviewed components, routes visible wires, saves the design, then reopens it
-with a separate reader. Export checks both the pin/net map and physical wire continuity;
-net aliases cannot substitute for a missing wire between reviewed pins.
+The writer places reviewed components and reopens the saved design to verify the pin/net map.
+Wired exports also verify physical wire continuity.
 """
 import hashlib, io, json, os, re, shutil, subprocess, tempfile, time, zipfile
 from pathlib import Path
@@ -392,7 +391,10 @@ def tcl_word(text):
     return '"' + re.sub(r'([\\$\[\]"{}])', r'\\\1', text) + '"'
 
 
-def export(name, graph, cache_dir, *, preserve_connections=False,source_image=None):
+def export(name, graph, cache_dir, *, preserve_connections=False,source_image=None,wiring_mode='wires'):
+    if wiring_mode == 'labels':
+        from .observed_export import orcad_bundle
+        return orcad_bundle(name,graph,cache_dir,wiring_mode=wiring_mode)
     from .catalog_pin_solver import normalize_graph
     graph=normalize_graph(graph)
     if preserve_connections or graph.get('image_metadata', {}).get('pin_anchors'):
@@ -584,9 +586,9 @@ def _wire(root, td, dsn, pin_net, *, require_wires=False, source_graph=None, sou
     return summary
 
 
-def _write(root, td, dsn, genlib, graph, resolved, generate, pin_net, footprints=None, wiring=False,literal_pins=False,source_symbols=None,source_scale=SOURCE_SCALE):
+def _write(root, td, dsn, genlib, graph, resolved, generate, pin_net, footprints=None, wiring=False,literal_pins=False,source_symbols=None,source_scale=SOURCE_SCALE,*,label_layout=False):
     lines = []
-    where = placement(graph['components'],scale=source_scale)
+    where = {} if label_layout else placement(graph['components'],scale=source_scale)
     order = sorted(graph['components'], key=lambda c: (c['ref'] not in where,
                    where.get(c['ref'], (0, 0))[1], where.get(c['ref'], (0, 0))[0], c['ref'])) if where else graph['components']
     if source_symbols:
@@ -626,6 +628,9 @@ def _write(root, td, dsn, genlib, graph, resolved, generate, pin_net, footprints
     data = Path(td) / 'data.tcl'
     if literal_pins:
         sheet += 'set generated_pin_pitch 30\n'
+    if label_layout:
+        label_width = max(map(len,pin_net.values()),default=0) * 10
+        sheet += f'set label_width {label_width}\n'
     data.write_text(sheet + f'set design_path {tcl_word(str(dsn))}\nset generate {{\n' + '\n'.join(gens) +
                     '\n}\nset components {\n' + '\n'.join(lines) + '\n}\n' +
                     ('set nostubs 1\n' if wiring else ''), encoding='utf-8')
@@ -946,10 +951,11 @@ def launch(dsn):
     return str(target)
 
 
-def save_to_project(project_dir, name, graph, cache_dir, source=None,*,preserve_connections=False):
-    """Export, verify and keep the design in <project>/orcad with a rendered preview and a status record."""
+def save_to_project(project_dir, name, graph, cache_dir, source=None,*,preserve_connections=False,wiring_mode='wires'):
+    """Export, verify and keep the design, rendered preview and status record in the project."""
     from .wire_graph import recover_unlabelled_trees
-    graph=recover_unlabelled_trees(graph)
+    if wiring_mode == 'wires':
+        graph=recover_unlabelled_trees(graph)
     source_name=graph.get('image_metadata',{}).get('review_source',{}).get('name')
     source_image=None
     if source_name and Path(source_name).name==source_name:
@@ -958,8 +964,9 @@ def save_to_project(project_dir, name, graph, cache_dir, source=None,*,preserve_
             source_image=candidate
     options={'preserve_connections':True} if preserve_connections else {}
     if source_image:options['source_image']=source_image
+    if wiring_mode == 'labels':options['wiring_mode']=wiring_mode
     data, report = export(name, graph, cache_dir,**options)
-    out = Path(project_dir) / 'orcad'
+    out = Path(project_dir) / ('orcad-labels' if wiring_mode=='labels' else 'orcad')
     out.mkdir(exist_ok=True)
     # Capture owns its lock files and simulation folders. Replacing generated
     # artifacts must never delete its live *.lck handles or unrelated files.
@@ -972,7 +979,7 @@ def save_to_project(project_dir, name, graph, cache_dir, source=None,*,preserve_
     dsn = next(out.glob('*.DSN'))
     try:
         pages = drawing(dsn)
-        (out / 'preview.svg').write_text(svg(pages, name, preserve_page=os.getenv('DSN_LAYOUT') == 'source'), encoding='utf-8')
+        (out / 'preview.svg').write_text(svg(pages, name, preserve_page=wiring_mode=='labels' or os.getenv('DSN_LAYOUT')=='source'), encoding='utf-8')
         rendered, preview_error = sum(len(p['parts']) for p in pages), None
     except OperationError as e:
         rendered, preview_error = 0, str(e)
@@ -980,6 +987,7 @@ def save_to_project(project_dir, name, graph, cache_dir, source=None,*,preserve_
         try:lock.unlink(missing_ok=True)
         except PermissionError:pass  # an open Capture document owns this handle
     status = {'generated_symbols': report.get('generated_symbols', []), 'corrections': report.get('corrections', []),'design': dsn.name, 'size': dsn.stat().st_size, 'passed': report['passed'], 'components': report['components'],
+              'wiring_mode': wiring_mode,
               'checked_pins': report['checked_pins'], 'nets': len({n['name'] for n in graph.get('nets', []) if n.get('nodes')}),
               'rendered_parts': rendered, 'preview_error': preview_error,
               'implicit_power_pins': len(report.get('implicit_power_pins', [])), 'substitutions': report.get('substitutions', {}),
@@ -987,7 +995,7 @@ def save_to_project(project_dir, name, graph, cache_dir, source=None,*,preserve_
               'pcb_readiness': report.get('pcb_readiness'),
               'routing': report.get('routing'),
               'source_layout': report.get('source_layout'),
-              'source_comparison_available':(out/'source-versus-output.svg').is_file(),
+              'source_comparison_available':wiring_mode=='wires' and (out/'source-versus-output.svg').is_file(),
               'visual_comparison': {key:report['visual_comparison'][key] for key in
                   ('source_faithful','component_fallbacks','pins_above_grid_tolerance','observed_source_edges_kept',
                    'source_route_segments_measured','missing_source_junctions','incorrect_source_crossing_junctions','symbol_mismatches')}

@@ -138,6 +138,9 @@ if {[info exists generate]} {
 # spot when its pins, stubs and labels would overlap a part already placed; parts without one fill a grid.
 set x 200; set y 200; set rowh 0; set maxw 0; set maxh 0
 set width_limit [expr {max(3000, int(sqrt([llength $components]) * 700))}]
+set label_margin [expr {[info exists label_width] ? $label_width : 0}]
+incr x $label_margin
+incr width_limit $label_margin
 set placed {}; set items {}; set pending {}
 set source_mode [info exists source_width]
 if {$source_mode} {set width_limit [expr {$source_width - 300}]}
@@ -306,10 +309,10 @@ foreach comp $components {
   lappend pending [list $inst $ref $pinnets]   ;# stubs are drawn once every part has its final place
   set maxw [expr {max($maxw, [lindex $box 2])}]; set maxh [expr {max($maxh, [lindex $box 3])}]
   if {!$positioned && !$rowmode} {
-   set cw [expr {$maxx - $minx + 300}]; set chh [expr {$maxy - $miny + 200}]
+    set cw [expr {$maxx - $minx + max(300, 2*$label_margin + 120)}]; set chh [expr {$maxy - $miny + 200}]
    set rowh [expr {max($rowh,$chh)}]
    set x [expr {$x + $cw}]
-   if {$x > $width_limit} {set x 200; set y [expr {$y + $rowh}]; set rowh 0}
+    if {$x > $width_limit} {set x [expr {200 + $label_margin}]; set y [expr {$y + $rowh}]; set rowh 0}
   }
  }
 }
@@ -350,7 +353,7 @@ foreach p $pending {
   puts "STUB $ref $num $want($num)"
  }
 }
-set pw [expr {(int(max($maxw, 1000) / 100) + 3) * 100}]
+set pw [expr {(int(max($maxw + $label_margin, 1000) / 100) + 3) * 100}]
 set ph [expr {(int(max($maxh, 800) / 100) + 3) * 100}]
 if {$source_mode && !$compacted} {
  set pw [expr {max($pw, $source_width)}]; set ph [expr {max($ph, $source_height)}]

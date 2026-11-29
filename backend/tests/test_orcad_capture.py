@@ -91,6 +91,37 @@ def test_native_dsn_round_trip(tmp_path):
     assert 't.DSN' in names and 'verification.json' in names
 
 
+@pytest.mark.skipif(not oc.available(), reason='OrCAD Capture is not installed')
+def test_native_net_labels_preserve_exact_reviewed_nets(tmp_path):
+    graph = {
+        'components': [{'ref': 'J1', 'value': 'Input'}, {'ref': 'J2', 'value': 'Output'},
+                       {'ref': 'R1', 'value': '10k'}],
+        'physical_pins': [{'ref': 'J1', 'pin': '4'}],
+        'nets': [
+            {'name': 'Data[1]', 'nodes': [{'ref': 'J1', 'pin': 'A'}, {'ref': 'J2', 'pin': 'A'}]},
+            {'name': 'DATA_1_', 'nodes': [{'ref': 'J1', 'pin': 'B'}, {'ref': 'J2', 'pin': 'B'}]},
+            {'name': 'N0001', 'nodes': [{'ref': 'J1', 'pin': '3'}]},
+        ],
+    }
+    data, status = oc.save_to_project(tmp_path, 'labeled', graph, tmp_path, wiring_mode='labels')
+    assert (tmp_path/'orcad-labels'/'labeled.DSN').is_file()
+    assert (tmp_path/'orcad-labels'/'preview.svg').is_file()
+    assert not (tmp_path/'orcad').exists()
+    assert status['wiring_mode'] == 'labels'
+    assert status['passed'] and status['checked_pins'] == 5
+    assert status['routing']['labelled_multi_pin_nets'] == 2
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        page, = json.loads(archive.read('capture-drawing.json'))
+        assert len(page['wires']) == 5
+        assert len(page['aliases']) == 5
+        assert all(abs(a-c) + abs(b-d) == 30 for a,b,c,d in page['wires'])
+        assert not page.get('junctions')
+        report = json.loads(archive.read('verification.json'))
+        assert report['electrical_group_errors'] == []
+        assert 'PIN J1 4 {}' in archive.read('readback.txt').decode()
+        assert len({alias.upper() for alias in report['net_aliases'].values()}) == 3
+
+
 def test_generated_symbol_names_and_pins():
     assert oc.generated_name({'ref': 'U7', 'value': 'xyz-9000'}) == 'XYZ-9000'
     assert oc.generated_name({'ref': 'U7', 'value': 'UNKNOWN'}) == 'PART_U7'

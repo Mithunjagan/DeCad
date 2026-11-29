@@ -530,16 +530,19 @@ def orcad_module():
     if not orcad_capture.available():raise HTTPException(409,'OrCAD Capture is not installed on this computer. Set ORCAD_ROOT to the OrCAD X folder.')
     return orcad_capture
 
-def orcad_build(p,pid,graph,source=None,*,preserve_connections=False):
+def orcad_build(p,pid,graph,source=None,*,preserve_connections=False,wiring_mode='wires'):
     oc=orcad_module()
     from . import orcad_library
     orcad_library.activate(p.parent)
-    with ORCAD_LOCK:data,status=oc.save_to_project(p,pid,graph,STATE,source,**({'preserve_connections':True} if preserve_connections else {}))
+    with ORCAD_LOCK:
+        data,status=oc.save_to_project(p,pid,graph,STATE,source,
+                                      preserve_connections=preserve_connections,wiring_mode=wiring_mode)
     return data,status
 
 def orcad_zip_response(pid,data,status):
     summary=f"{status['components']} parts, {status['checked_pins']} pins verified"
-    return Response(data,media_type='application/zip',headers={'Content-Disposition':f'attachment; filename="{pid}-orcad-dsn.zip"','X-Verification':summary})
+    suffix='net-labels' if status.get('wiring_mode')=='labels' else 'dsn'
+    return Response(data,media_type='application/zip',headers={'Content-Disposition':f'attachment; filename="{pid}-orcad-{suffix}.zip"','X-Verification':summary})
 
 @app.get('/projects/{pid}/export/orcad-dsn')
 def export_orcad_dsn(pid:str,u:dict=Depends(user)):
@@ -552,13 +555,22 @@ class OrcadRequest(BaseModel):
     circuit:Circuit
     source:str | None=None
     preserve_connections:bool=False
+    wiring_mode:Literal['wires','labels']='wires'
 
 @app.post('/projects/{pid}/export/orcad-dsn')
 def export_reviewed_orcad_dsn(pid:str,body:OrcadRequest,u:dict=Depends(user)):
     """Reviewed recognition result -> verified OrCAD design, without a KiCad round trip (digital
     parts and board connectors often have no KiCad symbol)."""
     p=pdir(u,pid)
-    data,status=orcad_build(p,pid,body.circuit.model_dump(exclude={'warnings'}),body.source,preserve_connections=body.preserve_connections)
+    data,status=orcad_build(p,pid,body.circuit.model_dump(exclude={'warnings'}),body.source,
+                            preserve_connections=body.preserve_connections,wiring_mode=body.wiring_mode)
+    return orcad_zip_response(pid,data,status)
+
+@app.post('/projects/{pid}/orcad-labels/export')
+def export_reviewed_orcad_labels(pid:str,body:OrcadRequest,u:dict=Depends(user)):
+    p=pdir(u,pid)
+    data,status=orcad_build(p,pid,body.circuit.model_dump(exclude={'warnings'}),body.source,
+                            wiring_mode='labels')
     return orcad_zip_response(pid,data,status)
 
 @app.post('/projects/{pid}/export/observed-kicad')
@@ -618,10 +630,16 @@ def orcad_file(pid:str,name:str,u:dict=Depends(user)):
 
 @app.post('/projects/{pid}/orcad/open')
 def orcad_open(pid:str,u:dict=Depends(user)):
-    oc=orcad_module();out=pdir(u,pid)/'orcad'
+    return open_saved_orcad(pdir(u,pid)/'orcad')
+
+@app.post('/projects/{pid}/orcad-labels/open')
+def orcad_labels_open(pid:str,u:dict=Depends(user)):
+    return open_saved_orcad(pdir(u,pid)/'orcad-labels')
+
+def open_saved_orcad(out):
     dsn=next(out.glob('*.DSN'),None) if out.is_dir() else None
     if not dsn:raise HTTPException(404,'Generate the OrCAD design first.')
-    return {'status':'Opened in OrCAD Capture','path':oc.launch(dsn)}
+    return {'status':'Opened in OrCAD Capture','path':orcad_module().launch(dsn)}
 
 class OrcadAuto(BaseModel):
     attachment:str
