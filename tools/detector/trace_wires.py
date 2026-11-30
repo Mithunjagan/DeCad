@@ -95,7 +95,7 @@ def point_on(p, s, tol):
     return min(y0, y1) - tol <= y <= max(y0, y1) + tol and abs(x - x0) <= tol
 
 
-def trace(gray, boxes, *, px_per_mm=None, ocr_tokens=(), roles=False):
+def trace(gray, boxes, *, px_per_mm=None, ocr_tokens=(), roles=False, labels=False):
     import cv2
     h, w = gray.shape
     px_per_mm = px_per_mm or w / 297.0
@@ -133,6 +133,7 @@ def trace(gray, boxes, *, px_per_mm=None, ocr_tokens=(), roles=False):
             if point_on(cross, hs, tol) and point_on(cross, vs, tol) and \
                     any(math.hypot(d[0] - cross[0], d[1] - cross[1]) <= 3 * tol for d in dots):
                 dsu.union(i, j)
+    merged_labels = merge_labels(segs, parts, ocr_tokens, dsu) if labels else {}
     # Wire ends that reach a symbol box are its pins.
     attach = defaultdict(list)                              # box index -> [(x, y, segment)]
     for k, s in enumerate(segs):
@@ -188,8 +189,45 @@ def trace(gray, boxes, *, px_per_mm=None, ocr_tokens=(), roles=False):
                          'Confidence capped at 0.5; review every connection.'],
             'review_flags': [f"{refs[bi]}: pin roles not decided from the drawing; numbers inferred from position."
                              for bi, b in enumerate(parts) if b.get('_role_flag')],
-            'image_metadata': {'recognizer': 'stage2_trace', 'segments': len(segs), 'junction_dots': len(dots),
+            'image_metadata': {'recognizer': 'stage2_trace', 'label_merges': merged_labels, 'segments': len(segs), 'junction_dots': len(dots),
                                'stroke_px': round(stroke, 2)}}
+
+
+def seg_distance(box, s):
+    """Gap between a text box and an axis-aligned segment (0 when they overlap)."""
+    x0, y0, x1, y1 = box
+    sx0, sx1, sy0, sy1 = min(s[0], s[2]), max(s[0], s[2]), min(s[1], s[3]), max(s[1], s[3])
+    dx = max(0.0, sx0 - x1, x0 - sx1)
+    dy = max(0.0, sy0 - y1, y0 - sy1)
+    return math.hypot(dx, dy)
+
+
+def merge_labels(segs, parts, tokens, dsu):
+    """Same-text net labels are one net: join the wires each label sits on. Returns {text: labels joined}."""
+    by_text = defaultdict(list)
+    for t in tokens or ():
+        text = re.sub(r'\s+', '', str(t.get('text', ''))).upper()
+        if len(text) < 2 or text.isdigit() or t.get('conf', 1) < 0.6:
+            continue
+        x0, y0, x1, y1 = t['bbox']
+        height = max(4.0, min(x1 - x0, y1 - y0))
+        grow = 0.25
+        if any(b['bbox'][0] - grow * (b['bbox'][2] - b['bbox'][0]) < x1 and x0 < b['bbox'][2] + grow * (b['bbox'][2] - b['bbox'][0]) and
+               b['bbox'][1] - grow * (b['bbox'][3] - b['bbox'][1]) < y1 and y0 < b['bbox'][3] + grow * (b['bbox'][3] - b['bbox'][1])
+               for b in parts):
+            continue                                          # text beside a part is its reference/value, not a label
+        near = sorted((seg_distance(t['bbox'], s), k) for k, s in enumerate(segs))
+        near = [k for d, k in near[:2] if d <= 0.8 * height]
+        if near:
+            by_text[text].append(near[0])
+    joined = {}
+    for text, members in by_text.items():
+        if len(members) < 2:
+            continue
+        for k in members[1:]:
+            dsu.union(k, members[0])
+        joined[text] = len(members)
+    return joined
 
 
 def dedupe(points, radius):

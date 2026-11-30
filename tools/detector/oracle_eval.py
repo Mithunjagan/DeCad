@@ -114,6 +114,7 @@ def main():
     ap.add_argument('--cases', type=Path, default=ROOT / 'tools/eval/wiring_gt/cases')
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--modes', nargs='+', default=['heuristic', 'gt_pins'])
+    ap.add_argument('--tokens', type=Path, help='OCR token cache from ocr_tokens.py (for mode labels)')
     args = ap.parse_args()
     demos = Path(md.kicad_cli()).parents[1] / 'share' / 'kicad' / 'demos'
     manifest = json.loads((args.cases / 'manifest.json').read_text(encoding='utf-8'))
@@ -130,7 +131,8 @@ def main():
             boxes = oracle_boxes(tree, sheet_uuid, px)
             for mode in args.modes:
                 use = boxes if mode == 'gt_pins' else [{**{k: v for k, v in b.items() if k != 'pins'}, 'gt_pins': b.get('pins')} for b in boxes]
-                circuit = trace(gray, use, px_per_mm=px, roles=mode == 'roles')
+                tokens = json.loads((args.tokens / f"{case['id']}.tokens.json").read_text(encoding='utf-8'))                     if mode == 'labels' and args.tokens else ()
+                circuit = trace(gray, use, px_per_mm=px, roles=mode == 'roles', ocr_tokens=tokens, labels=mode == 'labels')
                 if mode == 'roles':
                     row['role_check'] = role_accuracy(use)
                 (args.out / f"{case['id']}.{mode}.json").write_text(json.dumps(circuit), encoding='utf-8')
