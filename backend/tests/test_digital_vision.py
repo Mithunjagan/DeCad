@@ -181,3 +181,30 @@ def test_low_dpi_scan_pages_are_detected_and_missing_sr_model_falls_back(tmp_pat
     dv._SR.clear(); dv.SR_NOTES.clear()
     out = dv.upsample(np.zeros((10, 12), np.uint8), 2.0, 'realesrgan')
     assert out.shape == (20, 24) and dv.SR_NOTES and 'cubic' in dv.SR_NOTES[0]
+
+
+def test_lowres_74_family_copies_snap_to_a_unique_clean_reading_on_the_sheet():
+    T = lambda text, conf=0.8: dv.Token(text, conf, 0, 0, 10, 10)
+    toks = [T('74F374', 0.92), T('945374', 0.77), T('74F244', 0.9), T('945244', 0.6), T('7F244', 0.5), T('945240', 0.6)]
+    dv.snap_part_numbers(toks)
+    assert [t.text for t in toks] == ['74F374', '74F374', '74F244', '74F244', '7F244', '945240']
+    toks = [T('74F374', 0.92), T('74S374', 0.9), T('945374', 0.77)]       # two candidates: left alone
+    dv.snap_part_numbers(toks)
+    assert toks[2].text == '945374'
+
+
+def test_tiny_sheet_geometry_falls_back_to_cubic_without_the_model(tmp_path, monkeypatch):
+    import cv2
+    img = np.full((700, 1000), 255, np.uint8)
+    for x in range(100, 900, 40):
+        cv2.line(img, (x, 100), (x, 600), 0, 1)
+        cv2.putText(img, 'A1', (x + 3, 300), cv2.FONT_HERSHEY_PLAIN, 0.5, 0, 1)
+    path = tmp_path / 'tiny.png'; cv2.imwrite(str(path), img)
+    monkeypatch.setenv('S2SDN_SR_MODEL', str(tmp_path / 'missing.onnx'))
+    dv._SR.clear()
+    page = dv.prepare(path)
+    assert page.scale > 1 and page.faint_lines is not None
+    assert any('Super-resolution unavailable' in n for n in page.notes)
+    monkeypatch.setenv('S2SDN_LOWRES_GEOMETRY', 'cubic')
+    old = dv.prepare(path)
+    assert (old.binary == page.binary).all()                                 # same path as before when SR is missing
