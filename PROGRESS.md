@@ -334,3 +334,25 @@ RISKS: The release gate used saved OCR reads and selected pin checkpoints. The k
        checked gap remains outside this gate. Stress accuracy is based on visual review.
 NEXT: Fast-forward repair/main-plan, tag demo-v0.2, then run the vector wiring baseline.
 ```
+
+## Sprint step 4 — hosted last-resort vision (2026-11-30)
+
+```
+PHASE: Sprint step 4 — Vision fallback
+STATUS: Implemented; mocked tests passed; full gate queued.
+BEFORE: Hybrid stopped after the R/C/V reader.
+AFTER: The hosted reader can run after both local readers refuse or when the R/C/V reader
+       covers under half the locally estimated visible symbols. The estimate uses the larger
+       of the detected body count and the visible designator count. A provider failure keeps
+       a partial analog proposal with a warning when available. A validated hosted proposal
+       carries the requested review warning, source-linked component hotspots and a 0.3
+       confidence ceiling. Provider settings come from backend/.env. An empty key disables it.
+       Mocked tests: 11/11 passed. From backend:
+       .venv/Scripts/python.exe -m pytest tests/test_vision_fallback.py -q -p no:cacheprovider
+REGRESSIONS: Full-suite and clear-sheet replay results pending in evidence/vision-fallback-20261130/.
+FILES CHANGED: backend/.env.example, backend/app/{circuit_vision,ingestion,model_runtime,vision_input}.py,
+               backend/tests/test_vision_fallback.py, PROGRESS.md.
+RISKS: Coverage is estimated from local evidence. Hosted mode sends page views to the provider
+       configured in backend/.env. Provider compatibility was exercised with mocked HTTP.
+NEXT: Read backend.log, frontend.log, replay.log and run.log after the serialized gate finishes.
+```

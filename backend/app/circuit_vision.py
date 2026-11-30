@@ -188,4 +188,9 @@ def recover(image,ocr):
   dist,idx=min(distances)
   if dist<100**2 and idx not in names and text not in used_names:names[idx]=text;used_names.add(text)
  warnings+=['CPU geometry recognition supports clean axis-aligned R/C/V diagrams; other symbols, handwritten topology and unmarked wire crossings require review.','Physical pin numbering follows the selected KiCad symbols. Review values, source polarity, every junction and all inferred connections before applying.']
- return Circuit(components=components,nets=[Net(name=names.get(idx,'NET_'+str(i+1)),nodes=nodes) for i,(idx,nodes) in enumerate(nets.items())],warnings=warnings)
+ # Body candidates and visible designators are overlapping evidence. Use the
+ # larger count so the same symbol is not counted twice.
+ visible_refs={word['text'].upper() for word in ocr if word['conf']>=30 and
+               re.fullmatch(r'(?:RC|IC|SW|TP|[RCVUDQMLJSTXFK])\d+[A-H]?',word['text'],re.I)}
+ return Circuit(components=components,nets=[Net(name=names.get(idx,'NET_'+str(i+1)),nodes=nodes) for i,(idx,nodes) in enumerate(nets.items())],
+                warnings=warnings,image_metadata={'visible_symbol_count':max(len(symbols),len(visible_refs))})

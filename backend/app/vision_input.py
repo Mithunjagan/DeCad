@@ -20,7 +20,7 @@ def setting(name, default, minimum, maximum):
     return value
 
 
-def model_images(path):
+def model_images(path, *, include_size=False):
     """One overview plus overlapping, collectively exhaustive detail regions.
 
 All views describe the same page in one model request. Crops are never converted
@@ -52,4 +52,5 @@ to separate graphs or merged by assumed label similarity.
         images.append(base64.b64encode(output.getvalue()).decode())
         coordinates = ', '.join(f'{value / (width if i % 2 == 0 else height):.5f}' for i, value in enumerate(box))
         descriptions.append(f'Image {index + 1}: ' + ('complete page overview' if index == 0 else f'detail rectangle [{coordinates}] on the full page'))
-    return images, '\n'.join(descriptions)
+    views = images, '\n'.join(descriptions)
+    return (*views, (width, height)) if include_size else views
