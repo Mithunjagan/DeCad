@@ -27,6 +27,31 @@ def test_parallel_stub_label_token_has_only_one_owner():
     assert reads=={0:('2',['CONTROL']),1:('3',None)}
 
 
+def test_same_label_elsewhere_on_the_sheet_does_not_steal_ownership():
+    # Net labels repeat at both ends of a net; the distant copy sits at another pin's height.
+    from types import SimpleNamespace
+    from app.catalog_pin_solver import exclusive_strip_labels
+    near=SimpleNamespace(text='PRAD2',x0=0,y0=8,x1=30,y1=18)
+    far=SimpleNamespace(text='PRAD2',x0=900,y0=34,x1=940,y1=44)
+    edges=[(0,0,40,20,1,0,'U31'),(1,1,40,40,1,0,'U31')]
+    reads={0:('37',['PRAD2']),1:('39',['PRAD3'])}
+    exclusive_strip_labels(edges,reads,[near,far],10)
+    assert reads=={0:('37',['PRAD2']),1:('39',['PRAD3'])}
+    exclusive_strip_labels(edges,reads,[far],10)  # only a distant copy: no competition, label kept
+    assert reads[0]==('37',['PRAD2'])
+
+
+def test_label_over_its_own_pin_axis_stays_with_that_pin():
+    # Vertical pins 88 px apart; the label spans pin 16's axis, its right edge is nearer pin 12.
+    from types import SimpleNamespace
+    from app.catalog_pin_solver import exclusive_strip_labels
+    token=SimpleNamespace(text='BB11',x0=3890,y0=1450,x1=3995,y1=1480)
+    edges=[(0,0,3926,1575,0,1,'U10'),(1,1,4014,1578,0,1,'U10')]
+    reads={0:('16',['BB11']),1:('12',['BB9'])}
+    exclusive_strip_labels(edges,reads,[token],31)
+    assert reads=={0:('16',['BB11']),1:('12',['BB9'])}
+
+
 def test_catalog_ceiling_preserves_real_large_packages(monkeypatch):
     from app import catalog_pin_solver as solver
     monkeypatch.setattr(solver,'pin_tables',lambda value:[{'pins':{str(i):[] for i in range(1,145)}}])
@@ -108,3 +133,34 @@ def test_crop_observation_needs_two_local_anchors_and_keeps_function_labels_inte
     assert all(row['role']=='internal_pin_label' for row in page.internal_pin_labels)
     reads={0:('1',None),1:(None,None),2:(None,None)}
     assert not solver.component_crop_pins(reader,page,[('U1',150,150,(100,100,200,200))],{'U1':'Example123'},rows,reads,20)
+
+
+def test_impossible_number_is_kept_for_ordered_repair_until_asked_to_reject(monkeypatch):
+    from app import catalog_pin_solver as solver
+    monkeypatch.setattr(solver,'pin_tables',lambda value:[{'pins':{str(i):[] for i in range(1,17)}}])
+    rows={('U62','right'):[(0,'U62',3862),(1,'U62',3926),(2,'U62',4060)]}
+    reads={0:('12',None),1:('113',['CC3']),2:('14',None)}
+    solver.constrain_reads(rows,reads,{'U62':'74LS298'},31,reject=False)
+    assert reads[1]==('113',['CC3'])
+    solver.constrain_reads(rows,reads,{'U62':'74LS298'},31)
+    assert reads[1]==(None,['CC3'])
+
+
+def test_label_between_two_wires_stays_with_the_only_pin_that_read_it():
+    from types import SimpleNamespace
+    from app.catalog_pin_solver import exclusive_strip_labels
+    token=SimpleNamespace(text='ART1',x0=2502,y0=2689,x1=2581,y1=2719)
+    edges=[(0,0,2437,2723,1,0,'U24'),(1,1,2437,2687,1,0,'U24')]
+    reads={0:('6',['ART1']),1:('9',['AR12'])}
+    exclusive_strip_labels(edges,reads,[token],30)
+    assert reads=={0:('6',['ART1']),1:('9',['AR12'])}
+
+
+def test_wide_label_spanning_two_pin_axes_goes_to_the_nearest_centre():
+    from types import SimpleNamespace
+    from app.catalog_pin_solver import exclusive_strip_labels
+    token=SimpleNamespace(text='AAA13',x0=4285,y0=1698,x1=4340,y1=1822)
+    edges=[(0,0,4331,1625,0,-1,'U4'),(1,1,4287,1625,0,-1,'U4')]
+    reads={0:('14',['AAA13']),1:('16',['AAA13'])}
+    exclusive_strip_labels(edges,reads,[token],30)
+    assert reads=={0:('14',['AAA13']),1:('16',None)}

@@ -1,0 +1,720 @@
+{
+ "S1": {
+  "parts_gt": 28,
+  "parts_found": 24,
+  "parts_spurious": 0,
+  "values_ok": 24,
+  "pins_gt": 56,
+  "pins_exact": 48,
+  "pins_present": 54,
+  "missed_parts": [
+   "U1",
+   "R1",
+   "R3",
+   "S1"
+  ],
+  "spurious_parts": [],
+  "wrong_values": [],
+  "wrong_pins": [
+   [
+    "U73.4",
+    "DD15",
+    "DD14"
+   ],
+   [
+    "U64.7",
+    "N00378",
+    "DD8"
+   ],
+   [
+    "U64.4",
+    "WZPLJ6",
+    "DD6"
+   ],
+   [
+    "U64.13",
+    null,
+    "CC7"
+   ],
+   [
+    "U62.13",
+    null,
+    "CC3"
+   ],
+   [
+    "U9.7",
+    "N00563_472",
+    "BB7"
+   ],
+   [
+    "U10.16",
+    "N00563_511",
+    "BB11"
+   ],
+   [
+    "U10.3",
+    "N00563_511",
+    "BB13"
+   ]
+  ],
+  "seconds": 115.32,
+  "components": 24,
+  "connections": 287,
+  "scope": "recognition_without_CAD_library_check",
+  "fresh_ocr": false,
+  "providers": {
+   "detector": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+   ],
+   "classifier": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+   ],
+   "reader": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+   ],
+   "schematic_reader": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+   ]
+  },
+  "text_model_sha256": "c5ad0e9ebe43373f1986ed5d6c39be0b73a29cb4dcb257e45ca7f91f41ce07cf",
+  "fallback_model_sha256": null,
+  "fallback_routing": null,
+  "source_sha256": "1e2a2c97071800db4539076f4e9a39f242a20756ad4b7bf25620324d1a9f3556",
+  "recognizer_sha256": "b87fe8cfdbd73671fd8ffc95096ab4d7638b68e38d572957667d4b6c75f6224f",
+  "fallback_source_sha256": "3f1ddfbb58c91122606424861cd9825f3262d759ce31d6d6ea1af5fafca3dee3",
+  "recognizer_support_files": {
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\__init__.py": "e7a9106133bb41c9d1bba19a9d491b20bb826b5afb8287763dea0e01249911ba",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\assistant.py": "73ce23d000c1ffb2821822c62821aa7c8d783ca2c4abf49c29658a83ebbe3b90",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\catalog_pin_solver.py": "9586a95002a5e866af35f8e67ca48d26671675e28562ad224465891b267b59ee",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\circuit_vision.py": "8fdad6b700935547603b5c44babb57c1047f5f7880ba7d267509e37bf1a45465",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_acquisition.py": "e93714d621ffce55c419b2d4294f9a46ece8e24bd18849fe860b1aef8d8a6b8a",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_formats.py": "083c66f07f71f61e7da751605b9ff5bb572e09bae1e07c423821ddbbe128c26e",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_library.py": "03a91e65a1f071592d5a391bb02c1ac88f9582926843d13920dab04480efd1c9",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_native.py": "37665e43edaa9677e05ef985eba4060eee2c16822e303bb8ef7d291e5702b954",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_project.py": "b07c71edcc94c46078acc0215a976e746e634f1f86517b6ea57c775229a8f776",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_providers.py": "93cb96c4111358481698f29510b71cd1943924deea863dd9a0757b017d696610",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\confidence.py": "5d23356446e84361a4b4a678250e40832ee45c5a358dfb817473a4c530e92bd8",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\dataset_render.py": "88ad078d315237b287365d4abf150418caf7b78384140d6e36fde9ac9b972744",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\desktop_session.py": "004e9982b642b381c98e05b334ded3478bbf5be7d63bf0a072663eb76c22792d",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\digital_vision.py": "b87fe8cfdbd73671fd8ffc95096ab4d7638b68e38d572957667d4b6c75f6224f",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\engine.py": "e1467cbaaa39639f18499e34329e779951990d84187089f2c313e1da3ebd0d3f",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\erc.py": "a18b4d44c6cf77ab5c61563958a971039b44b3e57e313e74e72a3f67cc3c7731",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\faculty_xml.py": "b7d4570fb5ea7d3d7f0cc2945a39150c1703b265ea2106ba74390e55e98081ac",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\footprints.py": "03157084233b92896866c53e1aea7402cad8b3e3e2bd80227560469dc93a91c2",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\formats.py": "7d379f664b21f8162839461d213536ab1bcae91796b203954ca76cf2a45c1bba",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\ground.py": "ecdd355b3c99d1823a5ee75195580d8c7a9c351e64eb38f10787a827528b232d",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\ic_caption.py": "481d6e9a7b0a64b2880214f19dd59af13f2b8e6a565f4bdad7d443e35d268cc6",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\implicit_terminals.py": "d4174743fe9e39bf0a93fa61869fafe723119b4a771f561c96c790e127a0ded1",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\ingestion.py": "859747a96d04114c6874d8e16f088fbe434082e429f5c7c5f05fa6dfdd689862",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\integrations.py": "d4a621aaedb24bda52900996f00c1437287ebc2184c9d48c836579a8ea5f1a2c",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\local_recovery.py": "a6c0557a861d10a7e3f72d3033135d65e309e35ef5ce9c2a18bd23ae0348a4cc",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\main.py": "5df3e47993038aa3decda03eb45a106c2d25aee2fa36e2378730d865628744bf",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\model_runtime.py": "7b8a8c48d89dd97051c29409a18f4dedc5ac6bf26df01b1b406dd1b9ef50d26d",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\normalization.py": "50ab1325011de011b52795ad38608283b981cec6e606df525e52635e2fcb747c",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\observed_export.py": "0307a8ee9c107d9ec1a1dd43371973675f50c913e0e3655443e87b777145c52c",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\observed_terminal_pairs.py": "22216615b2ecd335a101fd6ed4d7a9c66628009f435208675650595ea21c6f51",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\ocr_runtime.py": "09d15e56ca5174962de59e7a2114f25e64fcc597c4f4b794745bcd4c922fc2b1",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\ocr_worker.py": "20b7179138d5bbcaf140339045e563c1fb19d3416fc383a664e34f789408cb94",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_capture.py": "d1a9cd5f9cfaabc6abb1c4ae580101492d27f4edf7a38c4b42305310a4b47e33",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_handoff.py": "979b2c0ef8db09cd489d30500b5a76b0b7ce542e2fbe5688e6639914bb034232",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_library.py": "3ccd73c21f92d2d9344e53a464e31337e4e256b73fa12946d380e0a50c167ff0",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_route.py": "68072070c98e3e5f45fb17a3afd8f5b17d928a8c647633e10b5d17530f05c90f",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_source_layout.py": "32e50959ad70671a736407cc770d67ab1cfdfb6f24badf3c1957517e17938ace",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_source_raster.py": "431af92d506f77b318c071ca2419937b10aa609c443c3f8a520de04959c3222e",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_source_symbols.py": "c764d729c3eed0967fed248301deadb6ed795c0f2640a980832ad748cf43ce2b",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_source_wires.py": "7da5443b0d1548a133d85c991d7e3f62576312789ec854de1bd6140bb7d7f1d1",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_visual_audit.py": "1cdc33d2037cafb4c40741014c6651df0fbefb9659211e0609153d6d579740c1",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_wire_gaps.py": "6b2a7dbdca68b56737337bc2d6b58ec865da78a1f9c772b2cc3c64b83bfc9386",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\pin_crop_recovery.py": "79b706eb9dc4dd98c555eada526da7536ce632ca8131af8c4d53d66e893e0d63",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\pipeline_profile.py": "76f77f90ab87660937d22dcdba24b629e523f743d71f753b68fdaf60a54abc0d",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\project_locks.py": "265fb6c407c72b273ccf57c54d987da3a5d3802223684964a2ac08fddb5aa5d9",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\project_trash.py": "da8a11415e405c5c7aa43cc8790c4741bee21d48362dc86c2f0159156da8ea2a",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\provisional_terminals.py": "6928d13a4060806ef958eb04bdbfa8df215f9561fff8473b98aa2723779a9fbe",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\recognition.py": "d7ae2410c28a251e644bea282034e6e5e313c0d2443ca55ed8c0bfa0b7de7bdf",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\recognition_catalog.py": "6d42c4df11a196a814255d24a415121fb9b8ac4ae28ae0e044d9aed8cf6e793f",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\review_store.py": "5ded8148f91ea7aabfcd14f2fb09f86446ea888384805847d7fa3905bcb60c87",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\roi_vision.py": "d821402746dc234203d54afa0ca7bfcce214c97577699f9c3665ce65caf6fc96",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\sexpr.py": "34a95963f4c4aec8d316253e9c93fd7ecd81b5390b53e7a087ee597b27eadd10",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\simulation.py": "10e0543b9b961354d63f04bf74bcbae2617971adad780fc78affbe08276375f1",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\specctra.py": "b373092557228cedaed379c1c8c127cb5fcd0f2c421099594246db8d997fd624",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\specctra_worker.py": "cc8abee3f405ab6399dd760c7faf48fcb2c4ba89dd8f02b096e3d6b419228cff",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\symbol_barriers.py": "282978e7aedc115f73325b47405ad143774e7ba230ca8f9bab6d678b49d633d2",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\system_metrics.py": "e2a72fe586756ab491c2b436b91ed2560c9a4cfc1eb75d4876a89de4ae66f305",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\terminal_equivalence.py": "516ceee6acd54ecc35475f55bed7aaef25b5fba264c4491d67e042c0b7c3380c",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\terminal_recovery.py": "ef7e4abc3bf8cefcb30ae048b650089097fb943b96b20793c472e4507c1f228c",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\text_fallback.py": "3f1ddfbb58c91122606424861cd9825f3262d759ce31d6d6ea1af5fafca3dee3",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\vector_pdf.py": "4fcca9604e488bcfdf1ba82aacfe42cbde32a8a5a10448b9c9370bb186c81d32",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\vision_input.py": "f1cd07b44fb8285017937581dcb667cf0f49f8720370dfb71e7d650d66412f1b",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\vision_local.py": "f635430922d9f6791e13ceb8d0bd5cb6a433ee0ba62890ebac19e6c4f17f9ecb",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\waveforms.py": "494f841e3a078e354afb5f2523ef7fa854777cacf046d875887bc88dfed6d813",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\wire_graph.py": "09191d3a0dd45544307fe3d821449674e7ccda1810cf08248f83e5f37f3055a5",
+   "D:\\DeCad-main\\bisect-wt\\backend\\pipeline_profiles.json": "d96747f8ce492bfe58f62a1eb166e5fedb15a39337aab8554f130a61c5b51d36",
+   "D:\\DeCad-main\\bisect-wt\\backend\\.state\\recognition-catalog.sqlite": "74bd3bbf1fe6b14d59c881c56b4450d0c0c30053499f567312ac0aac84c0fd73"
+  },
+  "strip_replay": {
+   "hits": 272,
+   "misses": 0
+  },
+  "pin_strips_read_fresh": false
+ },
+ "S3": {
+  "parts_gt": 34,
+  "parts_found": 30,
+  "parts_spurious": 1,
+  "values_ok": 29,
+  "pins_gt": 69,
+  "pins_exact": 59,
+  "pins_present": 66,
+  "missed_parts": [
+   "U66",
+   "R8",
+   "R11",
+   "S2"
+  ],
+  "spurious_parts": [
+   "R1"
+  ],
+  "wrong_values": [
+   [
+    "U83",
+    "74BCI2244",
+    "74BCT2244"
+   ]
+  ],
+  "wrong_pins": [
+   [
+    "U6.14",
+    "N00720_64",
+    "AAA1"
+   ],
+   [
+    "U7.12",
+    "AAA",
+    "AAA7"
+   ],
+   [
+    "U8.14",
+    "AAA6",
+    "AAA9"
+   ],
+   [
+    "U8.11",
+    null,
+    "AAA12"
+   ],
+   [
+    "U4.14",
+    "N_UNCLAIMED_1",
+    "AAA13"
+   ],
+   [
+    "U24.6",
+    "AR1",
+    "AR11"
+   ],
+   [
+    "U26.3",
+    "AAAJ",
+    "AAA3"
+   ],
+   [
+    "U27.17",
+    null,
+    "AR12"
+   ],
+   [
+    "U27.7",
+    "RG9",
+    "AR3"
+   ],
+   [
+    "U28.19",
+    null,
+    "AR10"
+   ]
+  ],
+  "seconds": 104.17,
+  "components": 43,
+  "connections": 520,
+  "scope": "recognition_without_CAD_library_check",
+  "fresh_ocr": false,
+  "providers": {
+   "detector": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+   ],
+   "classifier": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+   ],
+   "reader": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+   ],
+   "schematic_reader": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+   ]
+  },
+  "text_model_sha256": "c5ad0e9ebe43373f1986ed5d6c39be0b73a29cb4dcb257e45ca7f91f41ce07cf",
+  "fallback_model_sha256": null,
+  "fallback_routing": null,
+  "source_sha256": "af918ff627dd0a927bb952be3eea148ca5cfc84edf16c5224f96244a126a00eb",
+  "recognizer_sha256": "b87fe8cfdbd73671fd8ffc95096ab4d7638b68e38d572957667d4b6c75f6224f",
+  "fallback_source_sha256": "3f1ddfbb58c91122606424861cd9825f3262d759ce31d6d6ea1af5fafca3dee3",
+  "recognizer_support_files": {
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\__init__.py": "e7a9106133bb41c9d1bba19a9d491b20bb826b5afb8287763dea0e01249911ba",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\assistant.py": "73ce23d000c1ffb2821822c62821aa7c8d783ca2c4abf49c29658a83ebbe3b90",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\catalog_pin_solver.py": "9586a95002a5e866af35f8e67ca48d26671675e28562ad224465891b267b59ee",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\circuit_vision.py": "8fdad6b700935547603b5c44babb57c1047f5f7880ba7d267509e37bf1a45465",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_acquisition.py": "e93714d621ffce55c419b2d4294f9a46ece8e24bd18849fe860b1aef8d8a6b8a",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_formats.py": "083c66f07f71f61e7da751605b9ff5bb572e09bae1e07c423821ddbbe128c26e",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_library.py": "03a91e65a1f071592d5a391bb02c1ac88f9582926843d13920dab04480efd1c9",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_native.py": "37665e43edaa9677e05ef985eba4060eee2c16822e303bb8ef7d291e5702b954",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_project.py": "b07c71edcc94c46078acc0215a976e746e634f1f86517b6ea57c775229a8f776",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_providers.py": "93cb96c4111358481698f29510b71cd1943924deea863dd9a0757b017d696610",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\confidence.py": "5d23356446e84361a4b4a678250e40832ee45c5a358dfb817473a4c530e92bd8",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\dataset_render.py": "88ad078d315237b287365d4abf150418caf7b78384140d6e36fde9ac9b972744",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\desktop_session.py": "004e9982b642b381c98e05b334ded3478bbf5be7d63bf0a072663eb76c22792d",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\digital_vision.py": "b87fe8cfdbd73671fd8ffc95096ab4d7638b68e38d572957667d4b6c75f6224f",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\engine.py": "e1467cbaaa39639f18499e34329e779951990d84187089f2c313e1da3ebd0d3f",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\erc.py": "a18b4d44c6cf77ab5c61563958a971039b44b3e57e313e74e72a3f67cc3c7731",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\faculty_xml.py": "b7d4570fb5ea7d3d7f0cc2945a39150c1703b265ea2106ba74390e55e98081ac",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\footprints.py": "03157084233b92896866c53e1aea7402cad8b3e3e2bd80227560469dc93a91c2",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\formats.py": "7d379f664b21f8162839461d213536ab1bcae91796b203954ca76cf2a45c1bba",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\ground.py": "ecdd355b3c99d1823a5ee75195580d8c7a9c351e64eb38f10787a827528b232d",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\ic_caption.py": "481d6e9a7b0a64b2880214f19dd59af13f2b8e6a565f4bdad7d443e35d268cc6",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\implicit_terminals.py": "d4174743fe9e39bf0a93fa61869fafe723119b4a771f561c96c790e127a0ded1",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\ingestion.py": "859747a96d04114c6874d8e16f088fbe434082e429f5c7c5f05fa6dfdd689862",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\integrations.py": "d4a621aaedb24bda52900996f00c1437287ebc2184c9d48c836579a8ea5f1a2c",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\local_recovery.py": "a6c0557a861d10a7e3f72d3033135d65e309e35ef5ce9c2a18bd23ae0348a4cc",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\main.py": "5df3e47993038aa3decda03eb45a106c2d25aee2fa36e2378730d865628744bf",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\model_runtime.py": "7b8a8c48d89dd97051c29409a18f4dedc5ac6bf26df01b1b406dd1b9ef50d26d",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\normalization.py": "50ab1325011de011b52795ad38608283b981cec6e606df525e52635e2fcb747c",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\observed_export.py": "0307a8ee9c107d9ec1a1dd43371973675f50c913e0e3655443e87b777145c52c",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\observed_terminal_pairs.py": "22216615b2ecd335a101fd6ed4d7a9c66628009f435208675650595ea21c6f51",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\ocr_runtime.py": "09d15e56ca5174962de59e7a2114f25e64fcc597c4f4b794745bcd4c922fc2b1",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\ocr_worker.py": "20b7179138d5bbcaf140339045e563c1fb19d3416fc383a664e34f789408cb94",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_capture.py": "d1a9cd5f9cfaabc6abb1c4ae580101492d27f4edf7a38c4b42305310a4b47e33",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_handoff.py": "979b2c0ef8db09cd489d30500b5a76b0b7ce542e2fbe5688e6639914bb034232",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_library.py": "3ccd73c21f92d2d9344e53a464e31337e4e256b73fa12946d380e0a50c167ff0",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_route.py": "68072070c98e3e5f45fb17a3afd8f5b17d928a8c647633e10b5d17530f05c90f",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_source_layout.py": "32e50959ad70671a736407cc770d67ab1cfdfb6f24badf3c1957517e17938ace",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_source_raster.py": "431af92d506f77b318c071ca2419937b10aa609c443c3f8a520de04959c3222e",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_source_symbols.py": "c764d729c3eed0967fed248301deadb6ed795c0f2640a980832ad748cf43ce2b",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_source_wires.py": "7da5443b0d1548a133d85c991d7e3f62576312789ec854de1bd6140bb7d7f1d1",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_visual_audit.py": "1cdc33d2037cafb4c40741014c6651df0fbefb9659211e0609153d6d579740c1",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_wire_gaps.py": "6b2a7dbdca68b56737337bc2d6b58ec865da78a1f9c772b2cc3c64b83bfc9386",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\pin_crop_recovery.py": "79b706eb9dc4dd98c555eada526da7536ce632ca8131af8c4d53d66e893e0d63",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\pipeline_profile.py": "76f77f90ab87660937d22dcdba24b629e523f743d71f753b68fdaf60a54abc0d",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\project_locks.py": "265fb6c407c72b273ccf57c54d987da3a5d3802223684964a2ac08fddb5aa5d9",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\project_trash.py": "da8a11415e405c5c7aa43cc8790c4741bee21d48362dc86c2f0159156da8ea2a",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\provisional_terminals.py": "6928d13a4060806ef958eb04bdbfa8df215f9561fff8473b98aa2723779a9fbe",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\recognition.py": "d7ae2410c28a251e644bea282034e6e5e313c0d2443ca55ed8c0bfa0b7de7bdf",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\recognition_catalog.py": "6d42c4df11a196a814255d24a415121fb9b8ac4ae28ae0e044d9aed8cf6e793f",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\review_store.py": "5ded8148f91ea7aabfcd14f2fb09f86446ea888384805847d7fa3905bcb60c87",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\roi_vision.py": "d821402746dc234203d54afa0ca7bfcce214c97577699f9c3665ce65caf6fc96",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\sexpr.py": "34a95963f4c4aec8d316253e9c93fd7ecd81b5390b53e7a087ee597b27eadd10",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\simulation.py": "10e0543b9b961354d63f04bf74bcbae2617971adad780fc78affbe08276375f1",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\specctra.py": "b373092557228cedaed379c1c8c127cb5fcd0f2c421099594246db8d997fd624",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\specctra_worker.py": "cc8abee3f405ab6399dd760c7faf48fcb2c4ba89dd8f02b096e3d6b419228cff",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\symbol_barriers.py": "282978e7aedc115f73325b47405ad143774e7ba230ca8f9bab6d678b49d633d2",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\system_metrics.py": "e2a72fe586756ab491c2b436b91ed2560c9a4cfc1eb75d4876a89de4ae66f305",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\terminal_equivalence.py": "516ceee6acd54ecc35475f55bed7aaef25b5fba264c4491d67e042c0b7c3380c",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\terminal_recovery.py": "ef7e4abc3bf8cefcb30ae048b650089097fb943b96b20793c472e4507c1f228c",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\text_fallback.py": "3f1ddfbb58c91122606424861cd9825f3262d759ce31d6d6ea1af5fafca3dee3",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\vector_pdf.py": "4fcca9604e488bcfdf1ba82aacfe42cbde32a8a5a10448b9c9370bb186c81d32",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\vision_input.py": "f1cd07b44fb8285017937581dcb667cf0f49f8720370dfb71e7d650d66412f1b",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\vision_local.py": "f635430922d9f6791e13ceb8d0bd5cb6a433ee0ba62890ebac19e6c4f17f9ecb",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\waveforms.py": "494f841e3a078e354afb5f2523ef7fa854777cacf046d875887bc88dfed6d813",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\wire_graph.py": "09191d3a0dd45544307fe3d821449674e7ccda1810cf08248f83e5f37f3055a5",
+   "D:\\DeCad-main\\bisect-wt\\backend\\pipeline_profiles.json": "d96747f8ce492bfe58f62a1eb166e5fedb15a39337aab8554f130a61c5b51d36",
+   "D:\\DeCad-main\\bisect-wt\\backend\\.state\\recognition-catalog.sqlite": "74bd3bbf1fe6b14d59c881c56b4450d0c0c30053499f567312ac0aac84c0fd73"
+  },
+  "strip_replay": {
+   "hits": 454,
+   "misses": 0
+  },
+  "pin_strips_read_fresh": false
+ },
+ "S4": {
+  "parts_gt": 30,
+  "parts_found": 25,
+  "parts_spurious": 0,
+  "values_ok": 23,
+  "pins_gt": 72,
+  "pins_exact": 57,
+  "pins_present": 69,
+  "missed_parts": [
+   "U14",
+   "R14",
+   "R15",
+   "R17",
+   "S3"
+  ],
+  "spurious_parts": [],
+  "wrong_values": [
+   [
+    "U31",
+    "AM291C",
+    "AM2910"
+   ],
+   [
+    "U40",
+    "74F103",
+    "74F10"
+   ]
+  ],
+  "wrong_pins": [
+   [
+    "U31.27",
+    null,
+    "ADDA11"
+   ],
+   [
+    "U31.35",
+    "PRADI",
+    "PRAD1"
+   ],
+   [
+    "U31.37",
+    "PRAD237",
+    "PRAD2"
+   ],
+   [
+    "U31.39",
+    "PRAD339",
+    "PRAD3"
+   ],
+   [
+    "U31.1",
+    "N00603_483",
+    "PRAD4"
+   ],
+   [
+    "U31.18",
+    "PRAD720",
+    "PRAD6"
+   ],
+   [
+    "U33.7",
+    "ADDA1",
+    "ADDA14"
+   ],
+   [
+    "U33.5",
+    "ADDA1",
+    "ADDA13"
+   ],
+   [
+    "U33.16",
+    "ADDA9",
+    "ADDA10"
+   ],
+   [
+    "U33.14",
+    null,
+    "ADDA9"
+   ],
+   [
+    "U34.9",
+    null,
+    "ADDA7"
+   ],
+   [
+    "U34.17",
+    "N00613_464",
+    "INADD4"
+   ],
+   [
+    "U1.4",
+    "PRA4",
+    "PRAD4"
+   ],
+   [
+    "U13.22",
+    "PRAD8",
+    "PRAD9"
+   ],
+   [
+    "U13.5",
+    "PRAD2",
+    "PRAD3"
+   ]
+  ],
+  "seconds": 117.5,
+  "components": 25,
+  "connections": 293,
+  "scope": "recognition_without_CAD_library_check",
+  "fresh_ocr": false,
+  "providers": {
+   "detector": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+   ],
+   "classifier": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+   ],
+   "reader": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+   ],
+   "schematic_reader": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+   ]
+  },
+  "text_model_sha256": "c5ad0e9ebe43373f1986ed5d6c39be0b73a29cb4dcb257e45ca7f91f41ce07cf",
+  "fallback_model_sha256": null,
+  "fallback_routing": null,
+  "source_sha256": "0b369f7c7e91042e89934369f2ce2a315a5654e47f93f6ca026d3af034b73ff7",
+  "recognizer_sha256": "b87fe8cfdbd73671fd8ffc95096ab4d7638b68e38d572957667d4b6c75f6224f",
+  "fallback_source_sha256": "3f1ddfbb58c91122606424861cd9825f3262d759ce31d6d6ea1af5fafca3dee3",
+  "recognizer_support_files": {
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\__init__.py": "e7a9106133bb41c9d1bba19a9d491b20bb826b5afb8287763dea0e01249911ba",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\assistant.py": "73ce23d000c1ffb2821822c62821aa7c8d783ca2c4abf49c29658a83ebbe3b90",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\catalog_pin_solver.py": "9586a95002a5e866af35f8e67ca48d26671675e28562ad224465891b267b59ee",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\circuit_vision.py": "8fdad6b700935547603b5c44babb57c1047f5f7880ba7d267509e37bf1a45465",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_acquisition.py": "e93714d621ffce55c419b2d4294f9a46ece8e24bd18849fe860b1aef8d8a6b8a",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_formats.py": "083c66f07f71f61e7da751605b9ff5bb572e09bae1e07c423821ddbbe128c26e",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_library.py": "03a91e65a1f071592d5a391bb02c1ac88f9582926843d13920dab04480efd1c9",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_native.py": "37665e43edaa9677e05ef985eba4060eee2c16822e303bb8ef7d291e5702b954",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_project.py": "b07c71edcc94c46078acc0215a976e746e634f1f86517b6ea57c775229a8f776",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_providers.py": "93cb96c4111358481698f29510b71cd1943924deea863dd9a0757b017d696610",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\confidence.py": "5d23356446e84361a4b4a678250e40832ee45c5a358dfb817473a4c530e92bd8",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\dataset_render.py": "88ad078d315237b287365d4abf150418caf7b78384140d6e36fde9ac9b972744",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\desktop_session.py": "004e9982b642b381c98e05b334ded3478bbf5be7d63bf0a072663eb76c22792d",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\digital_vision.py": "b87fe8cfdbd73671fd8ffc95096ab4d7638b68e38d572957667d4b6c75f6224f",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\engine.py": "e1467cbaaa39639f18499e34329e779951990d84187089f2c313e1da3ebd0d3f",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\erc.py": "a18b4d44c6cf77ab5c61563958a971039b44b3e57e313e74e72a3f67cc3c7731",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\faculty_xml.py": "b7d4570fb5ea7d3d7f0cc2945a39150c1703b265ea2106ba74390e55e98081ac",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\footprints.py": "03157084233b92896866c53e1aea7402cad8b3e3e2bd80227560469dc93a91c2",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\formats.py": "7d379f664b21f8162839461d213536ab1bcae91796b203954ca76cf2a45c1bba",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\ground.py": "ecdd355b3c99d1823a5ee75195580d8c7a9c351e64eb38f10787a827528b232d",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\ic_caption.py": "481d6e9a7b0a64b2880214f19dd59af13f2b8e6a565f4bdad7d443e35d268cc6",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\implicit_terminals.py": "d4174743fe9e39bf0a93fa61869fafe723119b4a771f561c96c790e127a0ded1",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\ingestion.py": "859747a96d04114c6874d8e16f088fbe434082e429f5c7c5f05fa6dfdd689862",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\integrations.py": "d4a621aaedb24bda52900996f00c1437287ebc2184c9d48c836579a8ea5f1a2c",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\local_recovery.py": "a6c0557a861d10a7e3f72d3033135d65e309e35ef5ce9c2a18bd23ae0348a4cc",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\main.py": "5df3e47993038aa3decda03eb45a106c2d25aee2fa36e2378730d865628744bf",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\model_runtime.py": "7b8a8c48d89dd97051c29409a18f4dedc5ac6bf26df01b1b406dd1b9ef50d26d",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\normalization.py": "50ab1325011de011b52795ad38608283b981cec6e606df525e52635e2fcb747c",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\observed_export.py": "0307a8ee9c107d9ec1a1dd43371973675f50c913e0e3655443e87b777145c52c",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\observed_terminal_pairs.py": "22216615b2ecd335a101fd6ed4d7a9c66628009f435208675650595ea21c6f51",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\ocr_runtime.py": "09d15e56ca5174962de59e7a2114f25e64fcc597c4f4b794745bcd4c922fc2b1",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\ocr_worker.py": "20b7179138d5bbcaf140339045e563c1fb19d3416fc383a664e34f789408cb94",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_capture.py": "d1a9cd5f9cfaabc6abb1c4ae580101492d27f4edf7a38c4b42305310a4b47e33",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_handoff.py": "979b2c0ef8db09cd489d30500b5a76b0b7ce542e2fbe5688e6639914bb034232",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_library.py": "3ccd73c21f92d2d9344e53a464e31337e4e256b73fa12946d380e0a50c167ff0",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_route.py": "68072070c98e3e5f45fb17a3afd8f5b17d928a8c647633e10b5d17530f05c90f",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_source_layout.py": "32e50959ad70671a736407cc770d67ab1cfdfb6f24badf3c1957517e17938ace",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_source_raster.py": "431af92d506f77b318c071ca2419937b10aa609c443c3f8a520de04959c3222e",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_source_symbols.py": "c764d729c3eed0967fed248301deadb6ed795c0f2640a980832ad748cf43ce2b",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_source_wires.py": "7da5443b0d1548a133d85c991d7e3f62576312789ec854de1bd6140bb7d7f1d1",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_visual_audit.py": "1cdc33d2037cafb4c40741014c6651df0fbefb9659211e0609153d6d579740c1",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_wire_gaps.py": "6b2a7dbdca68b56737337bc2d6b58ec865da78a1f9c772b2cc3c64b83bfc9386",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\pin_crop_recovery.py": "79b706eb9dc4dd98c555eada526da7536ce632ca8131af8c4d53d66e893e0d63",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\pipeline_profile.py": "76f77f90ab87660937d22dcdba24b629e523f743d71f753b68fdaf60a54abc0d",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\project_locks.py": "265fb6c407c72b273ccf57c54d987da3a5d3802223684964a2ac08fddb5aa5d9",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\project_trash.py": "da8a11415e405c5c7aa43cc8790c4741bee21d48362dc86c2f0159156da8ea2a",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\provisional_terminals.py": "6928d13a4060806ef958eb04bdbfa8df215f9561fff8473b98aa2723779a9fbe",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\recognition.py": "d7ae2410c28a251e644bea282034e6e5e313c0d2443ca55ed8c0bfa0b7de7bdf",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\recognition_catalog.py": "6d42c4df11a196a814255d24a415121fb9b8ac4ae28ae0e044d9aed8cf6e793f",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\review_store.py": "5ded8148f91ea7aabfcd14f2fb09f86446ea888384805847d7fa3905bcb60c87",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\roi_vision.py": "d821402746dc234203d54afa0ca7bfcce214c97577699f9c3665ce65caf6fc96",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\sexpr.py": "34a95963f4c4aec8d316253e9c93fd7ecd81b5390b53e7a087ee597b27eadd10",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\simulation.py": "10e0543b9b961354d63f04bf74bcbae2617971adad780fc78affbe08276375f1",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\specctra.py": "b373092557228cedaed379c1c8c127cb5fcd0f2c421099594246db8d997fd624",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\specctra_worker.py": "cc8abee3f405ab6399dd760c7faf48fcb2c4ba89dd8f02b096e3d6b419228cff",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\symbol_barriers.py": "282978e7aedc115f73325b47405ad143774e7ba230ca8f9bab6d678b49d633d2",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\system_metrics.py": "e2a72fe586756ab491c2b436b91ed2560c9a4cfc1eb75d4876a89de4ae66f305",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\terminal_equivalence.py": "516ceee6acd54ecc35475f55bed7aaef25b5fba264c4491d67e042c0b7c3380c",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\terminal_recovery.py": "ef7e4abc3bf8cefcb30ae048b650089097fb943b96b20793c472e4507c1f228c",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\text_fallback.py": "3f1ddfbb58c91122606424861cd9825f3262d759ce31d6d6ea1af5fafca3dee3",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\vector_pdf.py": "4fcca9604e488bcfdf1ba82aacfe42cbde32a8a5a10448b9c9370bb186c81d32",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\vision_input.py": "f1cd07b44fb8285017937581dcb667cf0f49f8720370dfb71e7d650d66412f1b",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\vision_local.py": "f635430922d9f6791e13ceb8d0bd5cb6a433ee0ba62890ebac19e6c4f17f9ecb",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\waveforms.py": "494f841e3a078e354afb5f2523ef7fa854777cacf046d875887bc88dfed6d813",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\wire_graph.py": "09191d3a0dd45544307fe3d821449674e7ccda1810cf08248f83e5f37f3055a5",
+   "D:\\DeCad-main\\bisect-wt\\backend\\pipeline_profiles.json": "d96747f8ce492bfe58f62a1eb166e5fedb15a39337aab8554f130a61c5b51d36",
+   "D:\\DeCad-main\\bisect-wt\\backend\\.state\\recognition-catalog.sqlite": "74bd3bbf1fe6b14d59c881c56b4450d0c0c30053499f567312ac0aac84c0fd73"
+  },
+  "strip_replay": {
+   "hits": 248,
+   "misses": 0
+  },
+  "pin_strips_read_fresh": false
+ },
+ "S5": {
+  "parts_gt": 25,
+  "parts_found": 22,
+  "parts_spurious": 0,
+  "values_ok": 21,
+  "pins_gt": 48,
+  "pins_exact": 40,
+  "pins_present": 45,
+  "missed_parts": [
+   "U7",
+   "U18",
+   "R9"
+  ],
+  "spurious_parts": [],
+  "wrong_values": [
+   [
+    "R19",
+    "1K05",
+    "1K00"
+   ]
+  ],
+  "wrong_pins": [
+   [
+    "U36.21",
+    null,
+    "INDA14"
+   ],
+   [
+    "U36.2",
+    "N00549",
+    "INDA12"
+   ],
+   [
+    "U49.23",
+    "INDA6",
+    "INDA9"
+   ],
+   [
+    "U49.2",
+    "~TT2",
+    "INDA8"
+   ],
+   [
+    "U49.9",
+    "N00619",
+    "INBU8"
+   ],
+   [
+    "U37.9",
+    null,
+    "INBU4"
+   ],
+   [
+    "U50.23",
+    "NNA1",
+    "INDA1"
+   ],
+   [
+    "U50.9",
+    null,
+    "INBU0"
+   ]
+  ],
+  "seconds": 234.4,
+  "components": 27,
+  "connections": 264,
+  "scope": "recognition_without_CAD_library_check",
+  "fresh_ocr": false,
+  "providers": {
+   "detector": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+   ],
+   "classifier": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+   ],
+   "reader": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+   ],
+   "schematic_reader": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+   ]
+  },
+  "text_model_sha256": "c5ad0e9ebe43373f1986ed5d6c39be0b73a29cb4dcb257e45ca7f91f41ce07cf",
+  "fallback_model_sha256": null,
+  "fallback_routing": null,
+  "source_sha256": "2ac0750f8c3ae1ead34b9a8ae710a6ab90cf2bce4facdc71dae9016a8354818e",
+  "recognizer_sha256": "b87fe8cfdbd73671fd8ffc95096ab4d7638b68e38d572957667d4b6c75f6224f",
+  "fallback_source_sha256": "3f1ddfbb58c91122606424861cd9825f3262d759ce31d6d6ea1af5fafca3dee3",
+  "recognizer_support_files": {
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\__init__.py": "e7a9106133bb41c9d1bba19a9d491b20bb826b5afb8287763dea0e01249911ba",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\assistant.py": "73ce23d000c1ffb2821822c62821aa7c8d783ca2c4abf49c29658a83ebbe3b90",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\catalog_pin_solver.py": "9586a95002a5e866af35f8e67ca48d26671675e28562ad224465891b267b59ee",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\circuit_vision.py": "8fdad6b700935547603b5c44babb57c1047f5f7880ba7d267509e37bf1a45465",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_acquisition.py": "e93714d621ffce55c419b2d4294f9a46ece8e24bd18849fe860b1aef8d8a6b8a",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_formats.py": "083c66f07f71f61e7da751605b9ff5bb572e09bae1e07c423821ddbbe128c26e",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_library.py": "03a91e65a1f071592d5a391bb02c1ac88f9582926843d13920dab04480efd1c9",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_native.py": "37665e43edaa9677e05ef985eba4060eee2c16822e303bb8ef7d291e5702b954",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_project.py": "b07c71edcc94c46078acc0215a976e746e634f1f86517b6ea57c775229a8f776",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\component_providers.py": "93cb96c4111358481698f29510b71cd1943924deea863dd9a0757b017d696610",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\confidence.py": "5d23356446e84361a4b4a678250e40832ee45c5a358dfb817473a4c530e92bd8",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\dataset_render.py": "88ad078d315237b287365d4abf150418caf7b78384140d6e36fde9ac9b972744",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\desktop_session.py": "004e9982b642b381c98e05b334ded3478bbf5be7d63bf0a072663eb76c22792d",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\digital_vision.py": "b87fe8cfdbd73671fd8ffc95096ab4d7638b68e38d572957667d4b6c75f6224f",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\engine.py": "e1467cbaaa39639f18499e34329e779951990d84187089f2c313e1da3ebd0d3f",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\erc.py": "a18b4d44c6cf77ab5c61563958a971039b44b3e57e313e74e72a3f67cc3c7731",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\faculty_xml.py": "b7d4570fb5ea7d3d7f0cc2945a39150c1703b265ea2106ba74390e55e98081ac",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\footprints.py": "03157084233b92896866c53e1aea7402cad8b3e3e2bd80227560469dc93a91c2",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\formats.py": "7d379f664b21f8162839461d213536ab1bcae91796b203954ca76cf2a45c1bba",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\ground.py": "ecdd355b3c99d1823a5ee75195580d8c7a9c351e64eb38f10787a827528b232d",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\ic_caption.py": "481d6e9a7b0a64b2880214f19dd59af13f2b8e6a565f4bdad7d443e35d268cc6",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\implicit_terminals.py": "d4174743fe9e39bf0a93fa61869fafe723119b4a771f561c96c790e127a0ded1",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\ingestion.py": "859747a96d04114c6874d8e16f088fbe434082e429f5c7c5f05fa6dfdd689862",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\integrations.py": "d4a621aaedb24bda52900996f00c1437287ebc2184c9d48c836579a8ea5f1a2c",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\local_recovery.py": "a6c0557a861d10a7e3f72d3033135d65e309e35ef5ce9c2a18bd23ae0348a4cc",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\main.py": "5df3e47993038aa3decda03eb45a106c2d25aee2fa36e2378730d865628744bf",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\model_runtime.py": "7b8a8c48d89dd97051c29409a18f4dedc5ac6bf26df01b1b406dd1b9ef50d26d",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\normalization.py": "50ab1325011de011b52795ad38608283b981cec6e606df525e52635e2fcb747c",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\observed_export.py": "0307a8ee9c107d9ec1a1dd43371973675f50c913e0e3655443e87b777145c52c",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\observed_terminal_pairs.py": "22216615b2ecd335a101fd6ed4d7a9c66628009f435208675650595ea21c6f51",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\ocr_runtime.py": "09d15e56ca5174962de59e7a2114f25e64fcc597c4f4b794745bcd4c922fc2b1",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\ocr_worker.py": "20b7179138d5bbcaf140339045e563c1fb19d3416fc383a664e34f789408cb94",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_capture.py": "d1a9cd5f9cfaabc6abb1c4ae580101492d27f4edf7a38c4b42305310a4b47e33",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_handoff.py": "979b2c0ef8db09cd489d30500b5a76b0b7ce542e2fbe5688e6639914bb034232",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_library.py": "3ccd73c21f92d2d9344e53a464e31337e4e256b73fa12946d380e0a50c167ff0",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_route.py": "68072070c98e3e5f45fb17a3afd8f5b17d928a8c647633e10b5d17530f05c90f",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_source_layout.py": "32e50959ad70671a736407cc770d67ab1cfdfb6f24badf3c1957517e17938ace",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_source_raster.py": "431af92d506f77b318c071ca2419937b10aa609c443c3f8a520de04959c3222e",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_source_symbols.py": "c764d729c3eed0967fed248301deadb6ed795c0f2640a980832ad748cf43ce2b",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_source_wires.py": "7da5443b0d1548a133d85c991d7e3f62576312789ec854de1bd6140bb7d7f1d1",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_visual_audit.py": "1cdc33d2037cafb4c40741014c6651df0fbefb9659211e0609153d6d579740c1",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\orcad_wire_gaps.py": "6b2a7dbdca68b56737337bc2d6b58ec865da78a1f9c772b2cc3c64b83bfc9386",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\pin_crop_recovery.py": "79b706eb9dc4dd98c555eada526da7536ce632ca8131af8c4d53d66e893e0d63",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\pipeline_profile.py": "76f77f90ab87660937d22dcdba24b629e523f743d71f753b68fdaf60a54abc0d",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\project_locks.py": "265fb6c407c72b273ccf57c54d987da3a5d3802223684964a2ac08fddb5aa5d9",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\project_trash.py": "da8a11415e405c5c7aa43cc8790c4741bee21d48362dc86c2f0159156da8ea2a",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\provisional_terminals.py": "6928d13a4060806ef958eb04bdbfa8df215f9561fff8473b98aa2723779a9fbe",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\recognition.py": "d7ae2410c28a251e644bea282034e6e5e313c0d2443ca55ed8c0bfa0b7de7bdf",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\recognition_catalog.py": "6d42c4df11a196a814255d24a415121fb9b8ac4ae28ae0e044d9aed8cf6e793f",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\review_store.py": "5ded8148f91ea7aabfcd14f2fb09f86446ea888384805847d7fa3905bcb60c87",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\roi_vision.py": "d821402746dc234203d54afa0ca7bfcce214c97577699f9c3665ce65caf6fc96",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\sexpr.py": "34a95963f4c4aec8d316253e9c93fd7ecd81b5390b53e7a087ee597b27eadd10",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\simulation.py": "10e0543b9b961354d63f04bf74bcbae2617971adad780fc78affbe08276375f1",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\specctra.py": "b373092557228cedaed379c1c8c127cb5fcd0f2c421099594246db8d997fd624",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\specctra_worker.py": "cc8abee3f405ab6399dd760c7faf48fcb2c4ba89dd8f02b096e3d6b419228cff",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\symbol_barriers.py": "282978e7aedc115f73325b47405ad143774e7ba230ca8f9bab6d678b49d633d2",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\system_metrics.py": "e2a72fe586756ab491c2b436b91ed2560c9a4cfc1eb75d4876a89de4ae66f305",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\terminal_equivalence.py": "516ceee6acd54ecc35475f55bed7aaef25b5fba264c4491d67e042c0b7c3380c",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\terminal_recovery.py": "ef7e4abc3bf8cefcb30ae048b650089097fb943b96b20793c472e4507c1f228c",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\text_fallback.py": "3f1ddfbb58c91122606424861cd9825f3262d759ce31d6d6ea1af5fafca3dee3",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\vector_pdf.py": "4fcca9604e488bcfdf1ba82aacfe42cbde32a8a5a10448b9c9370bb186c81d32",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\vision_input.py": "f1cd07b44fb8285017937581dcb667cf0f49f8720370dfb71e7d650d66412f1b",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\vision_local.py": "f635430922d9f6791e13ceb8d0bd5cb6a433ee0ba62890ebac19e6c4f17f9ecb",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\waveforms.py": "494f841e3a078e354afb5f2523ef7fa854777cacf046d875887bc88dfed6d813",
+   "D:\\DeCad-main\\bisect-wt\\backend\\app\\wire_graph.py": "09191d3a0dd45544307fe3d821449674e7ccda1810cf08248f83e5f37f3055a5",
+   "D:\\DeCad-main\\bisect-wt\\backend\\pipeline_profiles.json": "d96747f8ce492bfe58f62a1eb166e5fedb15a39337aab8554f130a61c5b51d36",
+   "D:\\DeCad-main\\bisect-wt\\backend\\.state\\recognition-catalog.sqlite": "74bd3bbf1fe6b14d59c881c56b4450d0c0c30053499f567312ac0aac84c0fd73"
+  },
+  "strip_replay": {
+   "hits": 286,
+   "misses": 0
+  },
+  "pin_strips_read_fresh": false
+ }
+}

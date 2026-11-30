@@ -2000,7 +2000,8 @@ def recognize(page, toks):
                 warnings.append(f'RoI {audit["task"]}: served by {audit["served_model"]} ({audit["role"]}); crop {audit["bbox"]}. Review the interpretation.')
     from .catalog_pin_solver import constrain_reads,exclusive_strip_labels
     before_constraints={k:reading[0] for k,reading in strip_reads.items()}
-    constrain_reads(rows,strip_reads,components,ch,toks,edge_pins)
+    # Impossible numbers stay for the ordered fused-digit repair; recover_locally rejects the rest.
+    constrain_reads(rows,strip_reads,components,ch,toks,edge_pins,reject=False)
     exclusive_strip_labels(edge_pins,strip_reads,toks,ch)
     # A rejected strip number must not re-enter through the proximity fallback.
     bounded_ends={k for k,old in before_constraints.items() if old and strip_reads[k][0] is None}

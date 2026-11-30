@@ -178,7 +178,13 @@ def split_stacked_digits(text,count,ceiling):
     return next(iter(choices)) if len(choices)==1 else None
 
 
-def constrain_reads(rows,reads,components,ch,tokens=(),edge_pins=()):
+def constrain_reads(rows,reads,components,ch,tokens=(),edge_pins=(),*,reject=True):
+    """Row grammar, stacked-digit splits and (reject=True) removal of numbers above the package ceiling.
+
+reject=False keeps an impossible read such as '113' (13 plus a fused stroke) for
+local_recovery.repair_impossible_numbers, which fixes it from the side order;
+recover_locally then calls this again with reject=True for whatever is left.
+"""
     changes=[];positions={r[0]:(r[2],r[3]) for r in edge_pins}
     for ref in components:
         keys={key for group in rows.values() for key,owner,_ in group if owner==ref}
@@ -207,25 +213,45 @@ def constrain_reads(rows,reads,components,ch,tokens=(),edge_pins=()):
                         old=reads[k][0];reads[k]=(p,reads[k][1]);changes.append((ref,old,p))
         for key,_,_ in group:
             old=reads[key][0]
-            if old and old.isdigit() and not 1<=int(old)<=maximum:
+            if reject and old and old.isdigit() and not 1<=int(old)<=maximum:
                 reads[key]=(None,reads[key][1]);changes.append((ref,old,None))
     return changes
 
 
+def _beside_strip(token,x,y,ux,uy,ch):
+    """Token overlaps the text strip read beside this pin wire (digital_vision._read_strip:
+10 ch outward from the body, about 1.35 ch either side), with a margin for neighbours."""
+    reach,band=11*ch,3*ch
+    if abs(ux)>=abs(uy):
+        lo,hi=(x-reach,x) if ux>0 else (x,x+reach)
+        return token.x1>=lo and token.x0<=hi and token.y0-band<=y<=token.y1+band
+    lo,hi=(y-reach,y) if uy>0 else (y,y+reach)
+    return token.y1>=lo and token.y0<=hi and token.x0-band<=x<=token.x1+band
+
+
 def exclusive_strip_labels(edge_pins,reads,tokens,ch):
-    """Each printed token belongs to its closest parallel terminal axis."""
+    """A printed label token read by several parallel pins belongs to the closest one.
+
+Only pins whose own strip read that label compete, and only for a copy of it printed
+beside their strips (net labels repeat across the sheet). The owner is the pin whose
+axis is nearest the token's centre line, which also settles wide labels that span
+several pin axes and labels printed between two wires.
+"""
+    claimed={key:{str(l).upper().strip() for l in (reads[key][1] or [])} for key,*_ in edge_pins}
     for key,wire,x,y,ux,uy,ref in edge_pins:
         pin,labels=reads[key]
         if not labels:continue
+        horizontal=abs(ux)>=abs(uy)
+        axis=lambda r:r[3] if horizontal else r[2]
         kept=[]
         for label in labels:
-            matches=[t for t in tokens if t.text.upper().strip()==label.upper().strip()]
-            if not matches:kept.append(label);continue
-            peers=[r for r in edge_pins if r[6]==ref and round(r[4])==round(ux) and round(r[5])==round(uy)]
-            horizontal=abs(ux)>=abs(uy)
-            def distance(t,r):
-                return min(abs(r[3]-t.y0),abs(r[3]-t.y1)) if horizontal else min(abs(r[2]-t.x0),abs(r[2]-t.x1))
-            if any(distance(t,(key,wire,x,y,ux,uy,ref))<=min(distance(t,r) for r in peers)+1e-6 and sum(distance(t,r)<=distance(t,(key,wire,x,y,ux,uy,ref))+1e-6 for r in peers)==1 for t in matches):kept.append(label)
+            text=label.upper().strip()
+            matches=[t for t in tokens if t.text.upper().strip()==text and _beside_strip(t,x,y,ux,uy,ch)]
+            rivals=[r for r in edge_pins if r[0]!=key and r[6]==ref and round(r[4])==round(ux) and round(r[5])==round(uy)
+                    and text in claimed.get(r[0],())]
+            if not matches or not rivals:kept.append(label);continue
+            def centre(t):return (t.y0+t.y1)/2 if horizontal else (t.x0+t.x1)/2
+            if any(abs(axis((key,wire,x,y))-centre(t))<min(abs(axis(r)-centre(t)) for r in rivals) for t in matches):kept.append(label)
         reads[key]=(pin,kept or None)
 
 
