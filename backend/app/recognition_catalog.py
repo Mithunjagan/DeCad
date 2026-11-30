@@ -137,7 +137,7 @@ For the review screen's add-part picker; read-only and never used by recognition
     return found
 
 
-def snap_marking(value, max_pin=None, path=None):
+def snap_marking(value, max_pin=None, path=None, substitutions=False):
     """Remove one extra character from an IC marking when that yields exactly one catalog part
     whose known package holds the highest pin number read (74F103 with pins up to 6 -> 74F10).
 
@@ -145,6 +145,9 @@ def snap_marking(value, max_pin=None, path=None):
     insertions were tried and rejected: the catalog lacks real parts such as 74F161/74F163, and
     one-substitution snapping turned six correct S3 values into 74F181/74S163. Exact catalog
     names are never changed.
+
+    substitutions=True (off; for a catalog snapshot that includes Capture package aliases) also allows
+    one substituted character when no deletion fits, again only for a unique name whose package fits.
     """
     import re
     text = str(value or '').strip().upper()
@@ -158,10 +161,18 @@ def snap_marking(value, max_pin=None, path=None):
             if known(text):
                 return None
             options = {text[:i] + text[i + 1:] for i in range(len(text)) if known(text[:i] + text[i + 1:])}
+            substituted = set()
+            if substitutions and not options:
+                for i in range(len(text)):
+                    pattern = text[:i] + '_' + text[i + 1:]
+                    for (name,) in db.execute('SELECT DISTINCT normalized FROM names WHERE length(normalized)=? AND normalized LIKE ?',
+                                              (len(text), pattern)):
+                        if sum(a != b for a, b in zip(text, name)) == 1:
+                            substituted.add(name)
     except (OSError, sqlite3.Error):
         return None
     fitting = []
-    for name in options:
+    for name in options or substituted:
         counts = {len(t['pins']) for t in pin_tables(name, path) if t['pins']}
         if counts and (max_pin is None or max(counts) >= max_pin):
             fitting.append(name)
