@@ -473,7 +473,7 @@ switches need symbol geometry; detector branch detector/train awaits best.onnx.
 
 ### feat/resistor-hint — detector resistor hints, off by default (2026-12-01, overnight)
 ```
-STATUS: KEPT (flag off by default; suite result below)
+STATUS: KEPT (flag off by default) — full backend suite 534 passed, 6 skipped (KiCad on PATH)
 WHAT: S2SDN_RESISTOR_HINTS=on -> review hotspot "Possible missed part — confirm?" per resistor box (score >= 0.8)
       with no recognized passive within one body length. Never adds a part; shown by the existing amber region + Confirm toggle.
 GATE (flag ON, replay of 24 Oct inputs): S1/S3/S4/S5 54/63/69/42 -> 54/63/69/42, graphs byte-identical.
