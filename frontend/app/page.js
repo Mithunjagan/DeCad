@@ -20,6 +20,14 @@ import {ocrRuntimeLabel} from './ocr-runtime.mjs';
 const API = process.env.NEXT_PUBLIC_API_URL || '/api';
 const KICAD_URL = process.env.NEXT_PUBLIC_KICAD_URL || 'http://localhost:6180/embedded.html';
 
+const isRasterName = name => /\.(png|jpe?g|webp|bmp|tiff?)$/i.test(name || '');
+// Review the copy recognition actually read (cropped/deskewed photo) so overlays line up.
+const reviewSource = (pid, name, proposal) => {
+  if (!name) return null;
+  const file = proposal?.image_metadata?.prepared_source || name;
+  return { name: file, path: `/projects/${pid}/file?name=${encodeURIComponent('references/' + file)}` };
+};
+
 const f = async (path, opts = {}) => {
   const response = await fetch(API + path, { credentials: 'include', headers: { 'Content-Type': 'application/json' }, ...opts });
   if (!response.ok) {
@@ -409,6 +417,19 @@ export default function Page() {
     }finally{setUploading(false);}
   };
 
+  const rotateAndRetry = async (text, attachments) => {
+    if(!attachments?.length||busy||uploading)return;
+    try{
+      setStatus('Rotating the source 90° clockwise…');
+      const rotated=[];
+      for(const name of attachments){
+        const r=await (await f(`/projects/${pid}/attachments/rotate`,{method:'POST',body:JSON.stringify({path:`references/${name}`,quarter_turns:1})})).json();
+        rotated.push(r.path.replace(/^references\//,''));
+      }
+      await sendPrompt(text||'Analyze the attached schematic and create a design',rotated);
+    }catch(error){setStatus(requestErrorSummary(error.message));setMsgs(m=>[...m,{text:error.message,error:true}]);}
+  };
+
   const sendPrompt = async (textToSend, overrideAttachments = null) => {
     let text,curAttached;
     try{const request=resolveChatRequest(textToSend||input,overrideAttachments||attachedFiles,files);text=request.text;curAttached=request.attachments;}
@@ -421,7 +442,7 @@ export default function Page() {
     setStatus(curAttached.length?'Recognizing schematic components and connections…':'Creating design…');
     try {
       const result=await (await f('/ai/chat',{method:'POST',body:JSON.stringify({project:pid,message:text,recognition_mode:recognitionMode,output_tool:outputTool,create_new_on_conflict:true,attachments:curAttached.map(name=>`references/${name}`)})})).json();
-      if(result.proposal){setProposal(result.proposal);setProposalSource(curAttached.length?{name:curAttached[0],path:`/projects/${pid}/file?name=${encodeURIComponent('references/'+curAttached[0])}`}:null);}
+      if(result.proposal){setProposal(result.proposal);setProposalSource(reviewSource(pid,curAttached[0],result.proposal));}
       if(result.stages)setPipelineStages(result.stages);
       const message={text:result.reply,route:result.route,output:result.output,attachments:curAttached,proposal:result.proposal};
       if(result.project&&result.project!==pid){pendingMessage.current=message;await loadProjects();setPid(result.project);}
@@ -1527,14 +1548,15 @@ export default function Page() {
                 )}
                 
                 <div className="agent-prompt-body">
-                  {m.error?<><strong>Request not applied</strong><p>{requestErrorSummary(m.text).replace(/^Request not applied\.\s*/,'')}</p>{m.text.length>220&&<details className="chat-error-details"><summary>Details and supported commands</summary><p>{m.text}</p></details>}{m.retry&&<button className="studio-secondary" disabled={busy||uploading||m.retry.project!==pid} onClick={()=>sendPrompt(m.retry.text,m.retry.attachments)}>Retry request</button>}</>:m.text}
+                  {m.error?<><strong>Request not applied</strong><p>{requestErrorSummary(m.text).replace(/^Request not applied\.\s*/,'')}</p>{m.text.length>220&&<details className="chat-error-details"><summary>Details and supported commands</summary><p>{m.text}</p></details>}{m.retry&&<button className="studio-secondary" disabled={busy||uploading||m.retry.project!==pid} onClick={()=>sendPrompt(m.retry.text,m.retry.attachments)}>Retry request</button>}{m.retry?.attachments?.some(isRasterName)&&<button className="studio-secondary" disabled={busy||uploading||m.retry.project!==pid} title="Use this when the page is sideways or upside down" onClick={()=>rotateAndRetry(m.retry.text,m.retry.attachments.filter(isRasterName))}>Rotate 90° and retry</button>}</>:m.text}
                 </div>
                 
                 {m.proposal && (
                   <div style={{ marginTop: 8 }}>
-                    <button className="signin-btn-compact" onClick={() => { setProposal(m.proposal); setProposalSource(m.attachments?.length ? { name: m.attachments[0], path: `/projects/${pid}/file?name=${encodeURIComponent('references/' + m.attachments[0])}` } : null); }}>
+                    <button className="signin-btn-compact" onClick={() => { setProposal(m.proposal); setProposalSource(reviewSource(pid, m.attachments?.[0], m.proposal)); }}>
                       Open Circuit Inspector ({m.proposal.components?.length || 0} parts)
                     </button>
+                    {m.attachments?.some(isRasterName) && <button className="signin-btn-compact" disabled={busy || uploading} title="Sideways or upside-down page? Turn it and recognize again" onClick={() => rotateAndRetry('', m.attachments.filter(isRasterName))}>Rotate 90° and re-run</button>}
                   </div>
                 )}
                 

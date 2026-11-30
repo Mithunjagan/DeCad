@@ -4,17 +4,18 @@ import WorkbenchDialog from './WorkbenchDialog';
 import {renameComponent,removeComponent,circuitErrors,editNetEvidence,confirmHotspot,evidenceText,mergeNets,splitPin,electricalWarnings} from './review-model.mjs';
 import {netGeometry} from './source-net.mjs';
 import styles from './CircuitReview.module.css';
+import QuickFixSheet from './QuickFixSheet';
 import {VerificationRibbon,ComparisonImages,useCadProof} from './EngineeringProof';
 import {circuitSignature} from './engineering-proof.mjs';
 
 export default function CircuitReviewPanel({initial,source,request,onApply,onOrcad,onClose,busy:externalBusy,projectId,initialRevision}){
  const [circuit,setCircuit]=useState(()=>structuredClone({...initial,nets:initial.nets||[]}));
  const [error,setError]=useState(''),[reviewed,setReviewed]=useState(false),[preview,setPreview]=useState(null),[sourceError,setSourceError]=useState('');
- const [tab,setTab]=useState('components'),[query,setQuery]=useState(''),[activeNet,setActiveNet]=useState(0);
+ const [tab,setTab]=useState(()=>source&&(initial.image_metadata?.pin_anchors?.length||initial.image_metadata?.pages?.length)?'sheet':'components'),[query,setQuery]=useState(''),[activeNet,setActiveNet]=useState(0);
  const [showSource,setShowSource]=useState(false),[zoom,setZoom]=useState(1),[target,setTarget]=useState(projectId?'faculty-xml':'kicad');
  const [sourceFocused,setSourceFocused]=useState(false),[compareGenerated,setCompareGenerated]=useState(false);
  const [showRegions,setShowRegions]=useState(true),[imageSize,setImageSize]=useState(null),[viewportSize,setViewportSize]=useState(null);
- const [raw,setRaw]=useState(''),[rawDirty,setRawDirty]=useState(false),[previous,setPrevious]=useState(null);
+ const [raw,setRaw]=useState(''),[rawDirty,setRawDirty]=useState(false),[history,setHistory]=useState([]);
  const [sourcePage,setSourcePage]=useState(1),[rasterPreview,setRasterPreview]=useState(null),[hotspotLimit,setHotspotLimit]=useState(50);
  const [revision,setRevision]=useState(initialRevision||null),[saving,setSaving]=useState(false),[savedMessage,setSavedMessage]=useState('');
  const busy=externalBusy||saving;
@@ -43,7 +44,8 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
   }).catch(e=>{if(active)setSourceError(e.message);});
   return()=>{active=false;if(url)URL.revokeObjectURL(url);};
  },[source,request,preview?.type,sourcePage]);
- const update=next=>{setPrevious(circuit);setCircuit(next);setReviewed(false);setError('');setSavedMessage('');};
+ const update=next=>{if(next===circuit)return;setHistory(h=>[...h.slice(-99),circuit]);setCircuit(next);setReviewed(false);setError('');setSavedMessage('');};
+ const undo=()=>{if(!history.length)return;setCircuit(history.at(-1));setHistory(h=>h.slice(0,-1));setReviewed(false);setError('');};
  const errors=useMemo(()=>circuitErrors(circuit),[circuit]),warnings=[...(circuit.warnings||[]),...electricalWarnings(circuit)];
  const components=useMemo(()=>circuit.components.map((c,i)=>({c,i})).filter(({c})=>[c.ref,c.value,c.library].some(s=>String(s||'').toLowerCase().includes(query.toLowerCase()))),[circuit.components,query]);
  const nets=useMemo(()=>circuit.nets.map((n,i)=>({n,i})).filter(({n})=>[n.name,...n.nodes.map(p=>`${p.ref}:${p.pin}`)].some(s=>String(s).toLowerCase().includes(query.toLowerCase()))),[circuit.nets,query]);
@@ -65,6 +67,12 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
   const response=await request(`/projects/${projectId}/review`,{method:'PUT',body:JSON.stringify({circuit:value,expected_revision:revision})});
   const result=await response.json();setRevision(result.revision);setSavedMessage('Review saved. Reopen it from Saved review.');return result;
  };
+ useEffect(()=>{
+  if(!projectId||!history.length||errors.length||rawDirty)return;
+  const t=setTimeout(()=>{saveDraft().then(()=>setSavedMessage('All fixes saved.')).catch(()=>{});},900);
+  return()=>clearTimeout(t);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[circuit]);
  const persist=async()=>{setSaving(true);setError('');try{await saveDraft();}catch(e){setError(e.message);}finally{setSaving(false);}};
  const submit=async()=>{if(busy||saving||!reviewed||errors.length||rawDirty)return;try{setError('');
   if(target==='faculty-xml'){
@@ -80,11 +88,11 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
   }
  }catch(e){setError(e.message);}finally{setSaving(false);}};
  const ready=reviewed&&!errors.length&&!rawDirty;
- const tabs=[['components','Components',circuit.components.length],['connections','Connections',circuit.nets.length],['pins','Unassigned pins',unresolved.length],['checks','Review notes',errors.length+warnings.length],['json','JSON',null]];
+ const tabs=[...(source?[['sheet','Fix on sheet',null]]:[]),['components','Components',circuit.components.length],['connections','Connections',circuit.nets.length],['pins','Unassigned pins',unresolved.length],['checks','Review notes',errors.length+warnings.length],['json','JSON',null]];
  const sourceUrl=['application/pdf','image/tiff'].includes(preview?.type)?rasterPreview:preview?.type?.startsWith('image/')?preview.url:null;
  const generatedUrl=currentProof?.url||(!proof?.signature?proof?.url:null);
  const inComparison=compareGenerated&&!!sourceUrl&&!!generatedUrl;
- const sourceVisible=showSource&&!!source&&!inComparison;
+ const sourceVisible=showSource&&!!source&&!inComparison&&tab!=='sheet';
  const focusSource=sourceVisible&&sourceFocused;
  useEffect(()=>{
   const viewport=sourceViewport.current;
@@ -114,7 +122,7 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
    <div className={styles.toolbarActions}>
     {source&&<button disabled={busy} aria-pressed={sourceVisible} onClick={toggleSource}>{sourceVisible?'Hide source':'Compare source'}</button>}
     {source&&<button type="button" disabled={!sourceUrl||!generatedUrl} aria-pressed={inComparison} onClick={()=>setCompareGenerated(v=>!v)}>{inComparison?'Back to review':'Compare CAD preview'}</button>}
-    <button disabled={busy||!previous||rawDirty} onClick={()=>{setCircuit(previous);setPrevious(null);setReviewed(false);setError('');}}>Undo edit</button>
+    <button disabled={busy||!history.length||rawDirty} onClick={undo}>Undo edit</button>
     {projectId&&<button disabled={busy||saving||rawDirty||!!errors.length} onClick={persist}>Save review</button>}
    </div>
   </div>
@@ -123,7 +131,7 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
   </div>
   <div className={`${styles.body} ${sourceVisible&&!focusSource?styles.comparing:''}`}>
    {inComparison&&<div className={styles.proofWorkspace}><ComparisonImages sourceUrl={sourceUrl} generatedUrl={generatedUrl} label={proof?.label} overlay={tab==='connections'&&<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="Highlighted net pin anchors" style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none'}}>{geometry.pins.map(p=><circle key={`${p.ref}:${p.pin}`} cx={p.at[0]} cy={p.at[1]} r=".7" fill="#00ffbd" stroke="#123" strokeWidth=".18"><title>{p.ref}:{p.pin}</title></circle>)}</svg>}/></div>}
-   {showSource&&source&&<aside className={styles.source} hidden={inComparison} aria-label="Source comparison">
+   {showSource&&source&&<aside className={styles.source} hidden={inComparison||tab==='sheet'} aria-label="Source comparison">
     <div className={styles.sourceHeading}>
      <strong title={source.name}>{source.name}</strong>
      <button type="button" aria-pressed={focusSource} onClick={()=>setSourceFocused(v=>!v)}>{focusSource?'Back to review':'Enlarge source'}</button>
@@ -151,6 +159,7 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
     </div>:<p>Use Open original to view this source file.</p>}</div>
    </aside>}
    <div ref={panel} className={`${styles.panel} ${tab==='connections'?styles.connectionPanel:''}`} hidden={focusSource||inComparison} id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-${tab}`}>
+    {tab==='sheet'&&<QuickFixSheet circuit={circuit} update={update} undo={undo} canUndo={!!history.length&&!rawDirty} sourceUrl={sourceUrl} busy={busy||rawDirty} request={request} page={sourcePage}/>}
     {(tab==='components'||tab==='connections')&&<div className={styles.tools}><label className={styles.search}><span>{tab==='components'?'Find a component':'Find a net or pin'}</span><input aria-label={tab==='components'?'Filter components':'Filter nets'} value={query} placeholder={tab==='components'?'Reference, value or library…':'Net name, U61 or U61:6…'} onChange={e=>setQuery(e.target.value)}/></label><button disabled={busy||rawDirty} onClick={tab==='components'?addComponent:addNet}>{tab==='components'?'+ Add component':'+ Add net'}</button></div>}
     {tab==='components'&&<>
      <p className={styles.hint}>{components.length} of {circuit.components.length} shown. Changing a reference also updates its connections.</p>

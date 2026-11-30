@@ -1,0 +1,175 @@
+// One- and two-click corrections on the source sheet. Every function returns a new
+// circuit; nothing mutates its input. Manual edits clear automatic evidence scores.
+import {editNetEvidence} from './review-model.mjs';
+
+const key=(ref,pin)=>JSON.stringify([ref,String(pin)]);
+const validName=name=>!!name&&name.length<=100&&!/[\r\n"\\]/.test(name);
+
+export function netOfPin(circuit,ref,pin){
+ const k=key(ref,pin);
+ return circuit.nets.findIndex(n=>n.nodes.some(p=>key(p.ref,p.pin)===k));
+}
+
+function freshName(circuit,stem){
+ let i=1,name;do{name=`${stem}_${i++}`;}while(circuit.nets.some(n=>n.name===name));return name;
+}
+
+const manual=node=>({ref:node.ref,pin:String(node.pin),confidence:null,source:null});
+
+// Join pin b to pin a's net (two clicks). Different nets merge; the named one survives.
+export function connectPins(circuit,a,b){
+ if(key(a.ref,a.pin)===key(b.ref,b.pin))return circuit;
+ const ia=netOfPin(circuit,a.ref,a.pin),ib=netOfPin(circuit,b.ref,b.pin);
+ if(ia>=0&&ia===ib)return circuit;
+ if(ia<0&&ib<0){
+  return {...circuit,nets:[...circuit.nets,{name:freshName(circuit,'NET'),metadata:{evidence_stale:true,manual:true},confidence:null,source:null,nodes:[manual(a),manual(b)]}]};
+ }
+ if(ia>=0&&ib>=0){
+  const generated=name=>/^(N\$|N_|NET_|SPLIT_|REVIEW_|N_UNCLAIMED)/.test(name);
+  const [keep,drop]=generated(circuit.nets[ia].name)&&!generated(circuit.nets[ib].name)?[ib,ia]:[ia,ib];
+  const merged=editNetEvidence(circuit,keep,{...circuit.nets[keep],nodes:[...circuit.nets[keep].nodes,...circuit.nets[drop].nodes]});
+  return {...merged,nets:merged.nets.filter((_,i)=>i!==drop)};
+ }
+ const [target,loose]=ia>=0?[ia,b]:[ib,a];
+ return editNetEvidence(circuit,target,{...circuit.nets[target],nodes:[...circuit.nets[target].nodes,manual(loose)]});
+}
+
+// Remove one pin from its net (one click). A net left with no pins disappears.
+export function disconnectPin(circuit,ref,pin){
+ const index=netOfPin(circuit,ref,pin);if(index<0)return circuit;
+ const k=key(ref,pin),next=editNetEvidence(circuit,index,{...circuit.nets[index],nodes:circuit.nets[index].nodes.filter(p=>key(p.ref,p.pin)!==k)});
+ return {...next,nets:next.nets.filter(n=>n.nodes.length)};
+}
+
+// Rename a net. Renaming to a name another net already has merges the two
+// (a misread label such as PRAD237 that really is PRAD2).
+export function renameNet(circuit,index,name){
+ const clean=String(name).trim();
+ if(!validName(clean))return circuit;
+ const other=circuit.nets.findIndex((n,i)=>i!==index&&n.name===clean);
+ if(other<0)return editNetEvidence(circuit,index,{...circuit.nets[index],name:clean});
+ const merged=editNetEvidence(circuit,other,{...circuit.nets[other],nodes:[...circuit.nets[other].nodes,...circuit.nets[index].nodes]});
+ return {...merged,nets:merged.nets.filter((_,i)=>i!==index)};
+}
+
+// Move one pin onto the net with this name, creating the net if it is new.
+export function movePin(circuit,ref,pin,name){
+ const clean=String(name).trim();
+ if(!validName(clean))return circuit;
+ const current=netOfPin(circuit,ref,pin);
+ if(current>=0&&circuit.nets[current].name===clean)return circuit;
+ const next=current>=0?disconnectPin(circuit,ref,pin):circuit;
+ const target=next.nets.findIndex(n=>n.name===clean);
+ if(target>=0)return editNetEvidence(next,target,{...next.nets[target],nodes:[...next.nets[target].nodes,manual({ref,pin})]});
+ return {...next,nets:[...next.nets,{name:clean,metadata:{evidence_stale:true,manual:true},confidence:null,source:null,nodes:[manual({ref,pin})]}]};
+}
+
+export function setValue(circuit,ref,value){
+ return {...circuit,components:circuit.components.map(c=>c.ref===ref?{...c,value,metadata:{...(c.metadata||{}),manual_value:true}}:c)};
+}
+
+export function nextRef(circuit,prefix){
+ const used=new Set(circuit.components.map(c=>c.ref));let i=1;while(used.has(`${prefix}${i}`))i++;return `${prefix}${i}`;
+}
+
+// Add a part the recognizer missed at a clicked source position (fractions of the sheet).
+export function addPart(circuit,{ref,value,library,x,y,pins=[]}){
+ if(!/^[A-Z][A-Z0-9_]*\d+$/.test(ref)||circuit.components.some(c=>c.ref===ref))return circuit;
+ const component={ref,value:value||'UNKNOWN',...(library?{library}:{}),...(Number.isFinite(x)?{x}:{}),...(Number.isFinite(y)?{y}:{})};
+ const physical=pins.map(pin=>({ref,pin:String(pin),used:null,electrical_type:'unknown',metadata:{manual:true}}));
+ return {...circuit,components:[...circuit.components,component],
+  ...(circuit.physical_pins||physical.length?{physical_pins:[...(circuit.physical_pins||[]),...physical]}:{}),
+  warnings:[...(circuit.warnings||[]),`Manual part: ${ref} (${component.value}) added during review.`]};
+}
+
+// Source-sheet geometry for every pin anchor and traced wire, in percent of the page.
+export function sheetGeometry(circuit,page=1){
+ const root=circuit.image_metadata||{},entry=root.pages?.find(p=>p.page===page),meta=entry?.metadata||root;
+ const empty={pins:[],wires:[],parts:[]};
+ if(root.pages&&!entry)return empty;
+ const size=meta.source_size||[meta.width,meta.height];
+ if(!size?.every(v=>Number.isFinite(v)&&v>0))return empty;
+ const [[a,b,c],[d,e,f]]=meta.source_affine||[[1,0,0],[0,1,0]],det=a*e-b*d;
+ if(!Number.isFinite(det)||Math.abs(det)<1e-12)return empty;
+ const point=([x,y])=>[((e*(x-c)-b*(y-f))/det)/size[0]*100,((-d*(x-c)+a*(y-f))/det)/size[1]*100];
+ const valid=p=>p.every(v=>Number.isFinite(v)&&v>=-1&&v<=101);
+ const pins=[],seen=new Set();
+ for(const anchor of meta.pin_anchors||[]){
+  const ref=entry?.references?.[anchor.ref]||anchor.ref,pin=String(anchor.pin),k=key(ref,pin);
+  if(seen.has(k))continue;const at=point([anchor.x,anchor.y]);
+  if(valid(at)){seen.add(k);pins.push({ref,pin,at,physical:anchor.physical_net??null});}
+ }
+ const wires=(meta.wires||[]).filter(w=>!w.bus&&Array.isArray(w.p0)&&Array.isArray(w.p1))
+  .map(w=>({id:w.id,a:point(w.p0),b:point(w.p1),physical:w.traced_physical_net??null})).filter(w=>valid(w.a)&&valid(w.b));
+ const parts=circuit.components.filter(c=>Number.isFinite(c.x)&&Number.isFinite(c.y)).map(c=>({ref:c.ref,at:[c.x*100,c.y*100]}));
+ return {pins,wires,parts};
+}
+
+// Delete one traced wire segment (one click): the net splits wherever the remaining
+// segments no longer connect its pins. Pins that touch no segment stay in the largest part.
+export function deleteWire(circuit,geometry,wireId,tolerance=.35){
+ const wire=geometry.wires.find(w=>w.id===wireId);if(!wire||wire.physical==null)return circuit;
+ const segments=geometry.wires.filter(w=>w.physical===wire.physical&&w.id!==wireId);
+ const near=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])<=tolerance;
+ const onSegment=(p,s)=>{const [x0,y0]=s.a,[x1,y1]=s.b,l=Math.hypot(x1-x0,y1-y0);if(!l)return near(p,s.a);
+  const t=((p[0]-x0)*(x1-x0)+(p[1]-y0)*(y1-y0))/(l*l);if(t<-.02||t>1.02)return false;
+  return Math.abs((p[0]-x0)*(y1-y0)-(p[1]-y0)*(x1-x0))/l<=tolerance;};
+ const parent=segments.map((_,i)=>i),find=i=>parent[i]===i?i:(parent[i]=find(parent[i])),join=(i,j)=>{parent[find(i)]=find(j);};
+ segments.forEach((s,i)=>segments.forEach((t,j)=>{if(j>i&&(onSegment(s.a,t)||onSegment(s.b,t)||onSegment(t.a,s)||onSegment(t.b,s)))join(i,j);}));
+ const pins=geometry.pins.filter(p=>p.physical===wire.physical);
+ const index=pins.length?netOfPin(circuit,pins[0].ref,pins[0].pin):-1;if(index<0)return circuit;
+ const net=circuit.nets[index],groups=new Map(),loose=[],cut=[];
+ const touches=(at,s)=>near(at,s.a)||near(at,s.b)||onSegment(at,s);
+ for(const node of net.nodes){
+  const anchor=pins.find(p=>p.ref===node.ref&&p.pin===String(node.pin));
+  const hit=anchor?segments.findIndex(s=>touches(anchor.at,s)):-1;
+  // A pin fed only by the deleted wire is cut off; one never on a wire (label join) stays.
+  if(hit<0){(anchor&&touches(anchor.at,wire)?cut:loose).push(node);continue;}
+  const root=find(hit);groups.set(root,[...(groups.get(root)||[]),node]);
+ }
+ const parts=[...groups.values(),...cut.map(node=>[node])].sort((x,y)=>y.length-x.length);
+ if(parts.length<2)return circuit;
+ parts[0]=[...parts[0],...loose];
+ let next=editNetEvidence(circuit,index,{...net,nodes:parts[0]});
+ for(const group of parts.slice(1))next={...next,nets:[...next.nets,{name:freshName(next,'SPLIT'),metadata:{evidence_stale:true,manual:true},confidence:null,source:null,nodes:group.map(manual)}]};
+ return next;
+}
+
+// Plain-text netlist that always reflects the current review state.
+export function netlistText(circuit){
+ const lines=['* DeCad review netlist',`* ${circuit.components.length} parts, ${circuit.nets.length} nets`];
+ for(const c of circuit.components)lines.push(`PART ${c.ref} ${c.value}${c.library?` ${c.library}`:''}`);
+ for(const n of [...circuit.nets].sort((x,y)=>x.name.localeCompare(y.name)))lines.push(`NET ${n.name}: ${n.nodes.map(p=>`${p.ref}.${p.pin}`).join(' ')}`);
+ return lines.join('\n')+'\n';
+}
+
+// Items whose automatic evidence is weak, for highlighting (step 8: confidence UI).
+export function lowConfidence(circuit,threshold=.6){
+ const weak=item=>item?.confidence!=null&&item.confidence<threshold||item?.source==='provisional_stub';
+ const pins=new Set(),nets=new Set(),parts=new Set();
+ circuit.nets.forEach((n,i)=>{if(weak(n))nets.add(i);for(const p of n.nodes)if(weak(p))pins.add(key(p.ref,p.pin));});
+ for(const c of circuit.components){
+  const v=String(c.value||'').toUpperCase();
+  if(!v||['UNKNOWN','?','IC','CONNECTOR'].includes(v)||c.metadata?.value_confidence!=null&&c.metadata.value_confidence<threshold)parts.add(c.ref);
+ }
+ for(const h of circuit.review_hotspots||[])if(!h.reviewed&&!h.stale&&h.ref){if(h.pin)pins.add(key(h.ref,h.pin));else parts.add(h.ref);}
+ return {pins,nets,parts,isPin:(ref,pin)=>pins.has(key(ref,pin))};
+}
+
+// Ordered checks for the "Next check" button: weak pins, unconnected recognized pins,
+// weak or unknown parts, then unreviewed source regions. Positions are sheet percent.
+export function reviewQueue(circuit,geometry,weak,netIndex){
+ const items=[],seen=new Set(),add=(id,item)=>{if(!seen.has(id)){seen.add(id);items.push(item);}};
+ for(const p of geometry.pins){
+  const connected=netIndex.has(`${p.ref}\u0000${p.pin}`);
+  if(weak.isPin(p.ref,p.pin))add(`p${p.ref}.${p.pin}`,{ref:p.ref,pin:p.pin,at:p.at,text:`${p.ref}.${p.pin}: low-confidence connection. Check its net.`});
+  else if(!connected&&!p.manual)add(`p${p.ref}.${p.pin}`,{ref:p.ref,pin:p.pin,at:p.at,text:`${p.ref}.${p.pin}: recognized pin with no net. Connect it or leave it open.`});
+ }
+ for(const part of geometry.parts)if(weak.parts.has(part.ref))add(`c${part.ref}`,{ref:part.ref,at:part.at,text:`${part.ref}: check the part value.`});
+ for(const h of circuit.review_hotspots||[]){
+  if(h.reviewed||h.stale||!(h.source_width>0&&h.source_height>0))continue;
+  const at=[(h.bbox[0]+h.bbox[2])/2/h.source_width*100,(h.bbox[1]+h.bbox[3])/2/h.source_height*100];
+  add(`h${h.id}`,{ref:h.ref,pin:h.pin,at,text:`${h.reason}${h.ref?` (${h.ref}${h.pin?'.'+h.pin:''})`:''}`});
+ }
+ return items.sort((a,b)=>a.at[1]-b.at[1]||a.at[0]-b.at[0]);
+}

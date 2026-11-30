@@ -123,3 +123,29 @@ NEXT: determinism (partial), then Phase 1b bisect.
   workers (my processes only). Under the overnight rule, the unfinished determinism check blocks Phases 1b, 4, 5.
 - Queue script for restarting: D:/DeCad-main/overnight/queue.sh (steps: replay | determinism | bisect).
 - Bisect worktree prepared: D:/DeCad-main/bisect-wt (detached at 581c236, model + catalog hashes verified). Not yet run.
+
+## Competition sprint (2026-11-30) — live-judging hardening + steps 1–9
+
+### Step 2 — Wiring metric review and merge
+
+```
+PHASE: Sprint step 2 — wiring metric (Phase 3 metric part)
+STATUS: DONE (merged unchanged, 62accd8)
+BEFORE: no wiring metric on repair/main-plan
+AFTER:  tools/eval/wiring_metric.py merged; its 5 tests pass
+        (command: backend/.venv/Scripts/python.exe -m pytest tools/eval/test_wiring_metric.py)
+REGRESSIONS: none (eval-only files)
+FILES CHANGED: tools/eval/wiring_metric.py, tools/eval/test_wiring_metric.py, tools/eval/WIRING_METRIC_DRAFT.md
+WHAT I DID NOT DO / RISKS:
+  - Scoring in plain words: every net is turned into all its pin pairs ("U1.3 is wired to R2.1").
+    Precision = share of the pairs we drew that really exist; recall = share of the real pairs we
+    found; F1 = their balance. "Exact nets" counts nets whose pin set matches truth exactly.
+    Raw uses pin numbers as read; swap-tolerant also accepts R/C/L drawn with ends swapped.
+  - Big nets weigh more (a 20-pin net has 190 pairs, a 2-pin net has 1), so a single wrong merge
+    of two large nets costs a lot. Exact-net counts are reported next to F1 for that reason.
+  - Known leak, NOT changed (scoring changes need your approval): in full mode a recognized pin that
+    is not in the truth (misread pin number, invented part) is silently dropped instead of counted as
+    a wrong pair, which can flatter precision. tools/eval/wiring_diagnose.py reports these pins
+    separately ("pins_outside_truth") so the number is visible.
+NEXT: step 3 ground truth
+```
