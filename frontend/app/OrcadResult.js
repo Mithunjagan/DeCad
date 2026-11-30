@@ -1,20 +1,33 @@
 'use client';
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import WorkbenchDialog from './WorkbenchDialog';
 import OrcadNetlist from './OrcadNetlist';
 import {VerificationRibbon,ComparisonView,useCadProof} from './EngineeringProof';
 // Generated OrCAD design: the saved .DSN read back from Capture's database and drawn, with its verification record.
 export default function OrcadResult({pid,api,request,onDownload,onClose}){
  const [info,setInfo]=useState(null),[error,setError]=useState(''),[note,setNote]=useState(''),[stamp]=useState(()=>Date.now());
+ const [nativeNetlist,setNativeNetlist]=useState(null),[action,setAction]=useState('');
+ const nativeViewer=useRef(null);
+ useEffect(()=>{if(nativeNetlist)nativeViewer.current?.scrollIntoView({block:'nearest'});},[nativeNetlist]);
  useEffect(()=>{let active=true;request(`/projects/${pid}/orcad`).then(r=>r.json()).then(j=>{if(active)setInfo(j);}).catch(e=>{if(active)setError(e.message);});return ()=>{active=false;};},[pid,request]);
- const open=async()=>{try{setNote('');const j=await (await request(`/projects/${pid}/orcad/open`,{method:'POST'})).json();setNote(`${j.status}: ${j.path}`);}catch(e){setError(e.message);}};
+ const runAction=async(name,route,onResult)=>{
+  setAction(name);setNote('');setError('');
+  try{onResult(await (await request(`/projects/${pid}/orcad/${route}`,{method:'POST'})).json());}
+  catch(e){setError(e.message);}
+  finally{setAction('');}
+ };
+ const open=()=>runAction('open','open',result=>setNote(`${result.status}: ${result.path}`));
+ const generateNetlist=()=>{
+  setNativeNetlist(null);
+  return runAction('netlist','netlist/generate',setNativeNetlist);
+ };
  const d=info?.design;
  const proof=useCadProof(request,pid,false);
  const [original,setOriginal]=useState(null);
  useEffect(()=>{let active=true,url;const source=proof?.graph?.image_metadata?.review_source;if(!source?.path)return;
   request(source.path).then(r=>r.blob()).then(blob=>{if(!active)return;url=URL.createObjectURL(blob);setOriginal(url);}).catch(()=>{});
   return()=>{active=false;if(url)URL.revokeObjectURL(url);};},[request,proof?.graph]);
- return <WorkbenchDialog title="OrCAD Capture design" onClose={onClose}>
+ return <WorkbenchDialog title="OrCAD Capture design" onClose={onClose} busy={!!action}>
   {d?<>
    <VerificationRibbon circuit={proof?.graph} design={d}/>
    <ComparisonView sourceUrl={original} generatedUrl={proof?.url} label={proof?.label}/>
@@ -25,6 +38,17 @@ export default function OrcadResult({pid,api,request,onDownload,onClose}){
     <div><strong>{d.nets}</strong><span>nets</span></div>
    </div>
    <p>{d.design} ({Math.round((d.size||0)/1024)} KB){d.generated_symbols?.length?` · ${d.generated_symbols.length} generated symbol(s) shipped in DECAD_GENERATED.OLB`:''}</p>
+   <div className="modal-actions orcad-design-actions">
+    {info.capture&&<button className="btn-primary" disabled={!!action} onClick={open}>{action==='open'?'Opening Capture…':'Open in OrCAD Capture'}</button>}
+    {info.available&&<button disabled={!!action} onClick={generateNetlist}>{action==='netlist'?'Generating netlist…':'Generate netlist'}</button>}
+    <button disabled={!!action} onClick={onDownload}>Download design (.zip)</button>
+   </div>
+   {note&&<p className="orcad-note" role="status">{note}</p>}
+   {error&&<div role="alert" className="workflow-error">{error}</div>}
+   {nativeNetlist&&<section ref={nativeViewer} className="orcad-netlist" aria-label="Generated Capture PCB netlist">
+    <div className="orcad-netlist-head"><h3>Generated Capture PCB netlist</h3><span>{nativeNetlist.filename} · {nativeNetlist.seconds} s</span></div>
+    <pre className="orcad-native-netlist" tabIndex={0} aria-label={nativeNetlist.filename}>{nativeNetlist.text}</pre>
+   </section>}
    {d.footprints&&<p className="orcad-footprints"><strong>PCB footprints: {d.footprints.assigned}/{d.footprints.total} parts</strong>{d.footprints.placed!==undefined?` (${d.footprints.placed} confirmed in the reopened design)`:''}{Object.keys(d.footprints.sources||{}).length?' · '+Object.entries(d.footprints.sources).map(([k,v])=>`${v} from ${k}`).join(', '):''}{d.footprints.without?.length?` · no footprint: ${d.footprints.without.join(', ')} (add them in Libraries & footprints)`:''}{d.footprints.placeholder?.length?` · placeholder header, review: ${d.footprints.placeholder.join(', ')}`:''}</p>}
    {!!(d.pcb_readiness?.missing?.length||d.netlist?.without_footprint?.length)&&<div role="alert" className="workflow-error"><strong>PCB netlisting blocked: missing footprint properties.</strong> Assign the correct packages in Libraries &amp; footprints, then regenerate the design. Schematic connectivity verification does not certify PCB readiness.</div>}
    {!!d.pcb_readiness?.needs_review?.length&&<p className="orcad-footprints"><strong>PCB package review required:</strong> {d.pcb_readiness.needs_review.join(', ')} use automatically suggested footprints. Confirm their package, pin count and pad numbering before PCB layout.</p>}
@@ -45,13 +69,11 @@ export default function OrcadResult({pid,api,request,onDownload,onClose}){
     <ol>
      <li>Click <strong>Open in OrCAD Capture</strong>. Capture opens the project; the schematic is not shown until you open its page.</li>
      <li>In the project tree on the left: expand <strong>{d.design.toLowerCase()}</strong> → <strong>SCHEMATIC1</strong>, then double-click <strong>PAGE1</strong>. Press <strong>Zoom All</strong> to fit.</li>
-     <li>Capture's own netlist: select <strong>{d.design.toLowerCase()}</strong> in the tree → <strong>Tools → Create Netlist → PCB</strong>. {d.footprints?.without?.length?`Give ${d.footprints.without.join(', ')} a PCB Footprint first (Libraries & footprints), or Capture stops with ORNET-1193.`:'PCB netlisting additionally requires valid package footprints. Electrical comparison is included in verification.json.'}</li>
+     <li>Return to this dialog and click <strong>Generate netlist</strong> to run Capture's PCB netlister on the saved design. PCB netlisting requires valid package footprints.</li>
      <li>OrCAD PCB Editor: <strong>File → Import → Logic/Netlist → Other</strong> and choose the downloaded <strong>.net</strong> file.</li>
     </ol>
    </details>
-  </>:<p>{error?'':'Loading the saved design…'}</p>}
-  {note&&<p className="orcad-note">{note}</p>}
-  {error&&<div role="alert" className="workflow-error">{error}</div>}
-  <div className="modal-actions"><button onClick={onClose}>Close</button><button onClick={onDownload}>Download design (.zip)</button>{info?.capture&&<button className="btn-primary" onClick={open}>Open in OrCAD Capture</button>}</div>
+  </>:error?<div role="alert" className="workflow-error">{error}</div>:<p>Loading the saved design…</p>}
+  <div className="modal-actions"><button disabled={!!action} onClick={onClose}>Close</button></div>
  </WorkbenchDialog>;
 }

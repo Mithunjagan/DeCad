@@ -622,6 +622,19 @@ def orcad_netlist(pid:str,u:dict=Depends(user)):
     if not (out/'netlist.json').is_file():raise HTTPException(404,'Generate the OrCAD design again to create its physical netlist.')
     return json.loads((out/'netlist.json').read_text(encoding='utf-8'))
 
+@app.post('/projects/{pid}/orcad/netlist/generate')
+def generate_orcad_netlist(pid:str,u:dict=Depends(user)):
+    from .orcad_pcb_netlist import generate
+    out=pdir(u,pid)/'orcad'
+    with ORCAD_LOCK:
+        status=orcad_module().project_status(out.parent)
+        name=status.get('design') if status else None
+        dsn=out/name if name and Path(name).name==name else None
+        if dsn is None or not dsn.is_file():
+            raise HTTPException(404,'Generate the OrCAD design first.')
+        return generate(dsn)
+
+
 @app.get('/projects/{pid}/orcad/file')
 def orcad_file(pid:str,name:str,u:dict=Depends(user)):
     out=(pdir(u,pid)/'orcad').resolve();path=(out/name).resolve()

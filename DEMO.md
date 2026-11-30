@@ -43,24 +43,36 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start-native.ps1
 
 ## Upload-to-review timing
 
-Two real app uploads per sheet for S1 and S4. The clock starts at file selection and stops when **Review circuit** is visible. [Timing log](evidence/demo-timing-20261130/run.log) · [Timing and slowest stages](evidence/demo-timing-20261130/summary.md)
+Two real uploads per sheet, measured from file selection until **Review circuit** appeared. From the repository root, run `pwsh -NoProfile -File evidence/demo-timing-20261130/run.ps1`.
+
+| Sheet | Run 1 | Run 2 |
+|---|---:|---:|
+| S1 | 232.57 s | 216.70 s |
+| S4 | 220.41 s | 313.62 s |
+
+All four exceeded 90 s. Wiring recognition and worker finalization dominated at **161.36–251.81 s per upload**, followed by OCR/token extraction at **25.41–30.34 s per upload**. [Stage timings](evidence/demo-timing-20261130/summary.md)
 
 ## Known weak inputs
 
 Low-resolution whole sheets, phone photos, blurred scans, and 200 dpi scans can lose pin labels or be refused. Clean analog and mixed-symbol drawings can also be incomplete when references and part numbers are unclear. A proposal can look plausible with missing parts or wiring. Use the source comparison and review notes before approving export.
 
-## Five-minute walkthrough
+## Live judging: image to Capture PCB netlist
 
-| Time | Action |
-|---|---|
-| 0:00–1:45 | Attach the clean OrCAD sheet `samples/orcad/Sample 4.jpg.jpeg` and open the **Review circuit** proposal. If live timing exceeds this slot, do the upload during preflight and open the saved proposal onstage. Say which path was used. |
-| 1:45–2:45 | Select **Compare source** and make sure **Show ICs** is on. Hover **U31** to show the magnifier, observed pin map and highlighted traces. Click the body or a pin dot to demonstrate navigation. |
-| 2:45–4:10 | Open **Fix on sheet**. Compare U31 with the original label, correct `AM291C` to `AM2910`, and save the review. |
-| 4:10–5:00 | Attach `tools/eval/stress/web/web02.jpg` after the clean upload has finished. Show the refusal and read the message below. |
+1. Attach the judge's digital schematic to the assistant. DeCad uploads and recognizes the sheet automatically and opens **Review circuit**.
+2. Use **Compare source → Show ICs** to inspect a part and its observed pins. Correct source-supported errors in **Components** or **Fix on sheet**, then save the review.
+3. Select **OrCAD · exact pins + wires**, confirm the review, and click **Generate & verify OrCAD .DSN**. Show the Capture readback result and any routing or footprint warnings.
+4. Click **Open in OrCAD Capture**. In the Capture project tree, expand the design and **SCHEMATIC1**, then open **PAGE1** to show the schematic.
+5. Return to the result dialog and click **Generate netlist**. DeCad runs Capture's native `pstswp.exe` flow on the saved .DSN. Show the generated `pstxnet.dat` in the app; the design ZIP includes all three native PCB netlist files. A Capture netlist can describe the saved design while still reflecting recognition or footprint errors in that design.
 
-> This does not look like a schematic: no readable labels and very little wiring were found. Upload a schematic drawing with readable reference designators.
+With a strict five-minute slot, disclose the live recognition time and agree on the format up front. Keep a saved review ready to demonstrate the review and export steps if the judge chooses to skip the wait. Use the refused `tools/eval/stress/web/web02.jpg` only if there is time after showing the native netlist. [Recorded refusal and message](evidence/stress-20261130-fallback/web02.jpg.json)
 
-[Recorded bad-input receipt](evidence/stress-20261130-fallback/web02.jpg.json)
+### Sample 2 rehearsal
+
+Sample 2 has count-only annotations. This rehearsal checks the live workflow and native outputs. It does not establish recognition or wiring accuracy.
+
+<!-- sample2-timing:start -->
+Sample 2 timing pending.
+<!-- sample2-timing:end -->
 
 ## Symbol detector (stage 2)
 
