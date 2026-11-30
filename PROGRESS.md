@@ -470,3 +470,18 @@ Commands (from D:/DeCad-main/fix-digital):
 Open items, in your order: speed target (warm worker / batched crop reads — decision needed); Capture part-alias
 export (TODO above, only when no Capture/OCR process runs); full-sheet wiring for S3/S4/S5 needs real netlists;
 switches need symbol geometry; detector branch detector/train awaits best.onnx.
+
+### feat/capture-aliases — Capture package aliases (2026-12-01, overnight)
+```
+STATUS: BLOCKED — prepared, NOT RUN. A Capture process (not started by this session; Netlist-QA-S4.opj, open since 30 Nov 18:30)
+        stayed open all night, and the rule is to export only when no Capture process runs.
+READY: backend/app/orcad_alias_index.tcl (DboLib NewPackageAliasesIter -> library/package/alias TSV; orcad_index.tcl untouched),
+       tools/build_alias_catalog.py (copies the existing snapshot to a NEW path, adds aliases as names of their own packages),
+       recognition_catalog.snap_marking(substitutions=True) (opt-in, unique fitting name only; default off, no caller),
+       tools/eval/value_snap_dryrun.py (RIGHT/WRONG per IC value against ground truth).
+DRY RUN with the CURRENT catalog on the demo-v0.4 replay: 0 snaps in both modes.
+TO RUN (no Capture open):
+  backend/.venv/Scripts/python.exe tools/build_alias_catalog.py --base backend/.state/recognition-catalog.sqlite --output backend/.state/recognition-catalog-aliases.sqlite
+  backend/.venv/Scripts/python.exe tools/eval/value_snap_dryrun.py --catalog backend/.state/recognition-catalog-aliases.sqlite --runs <replay dir> S1 S3 S4 S5
+  must show 0 WRONG; then point S2SDN_COMPONENT_CATALOG at the new snapshot for the replay gate.
+```
