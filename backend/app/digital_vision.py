@@ -1688,6 +1688,15 @@ def reread_token(page, t, ch):
     return best if best and best[0] else None
 
 
+RESISTANCE_CODE_RE = re.compile(r'\d+(?:\.\d+)?[RK]\d*')
+
+
+def value_fits_reference(ref, value):
+    """A resistance code (2K, 10K, 2R50) is no value for a capacitor, diode or crystal: such a pairing is an IC pin
+    name (D1, C4, Y5) next to misread text, not a part."""
+    return not (ref[:1] in 'CDYX' and RESISTANCE_CODE_RE.fullmatch(value.upper()))
+
+
 def part_prefix(text):
     """Manufacturer prefix read with letter slips on clear sheets too: Idf7210L -> IDT7210L.
     Only the three prefix letters change, and only ahead of a part-number shaped tail."""
@@ -1945,7 +1954,7 @@ def recognize(page, toks):
         near = sorted(fits, key=lambda p: min(_box_dist(p, t.cx, t.cy), math.hypot(p.cx - t.cx, p.cy - t.cy) - 1.5 * ch)
                       + (2 * ch if p.vertical != t.vertical and not re.search(r'[A-Z]', p.text.upper()) else 0))
         value = ''
-        if near and (_box_dist(near[0], t.cx, t.cy) < 2.5 * ch or math.hypot(near[0].cx - t.cx, near[0].cy - t.cy) < 4 * ch):
+        if near and (_box_dist(near[0], t.cx, t.cy) < 2.5 * ch or math.hypot(near[0].cx - t.cx, near[0].cy - t.cy) < 4 * ch)                 and value_fits_reference(r, near[0].text):
             value = near[0].text.upper()
             taken.add(id(near[0]))
         if not value and box is not None and re.fullmatch(r'U\d{1,3}', r) and                 not any(_inside(box, a[1], a[2]) for a in anchors):

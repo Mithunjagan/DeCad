@@ -208,3 +208,10 @@ def test_tiny_sheet_geometry_falls_back_to_cubic_without_the_model(tmp_path, mon
     monkeypatch.setenv('S2SDN_LOWRES_GEOMETRY', 'cubic')
     old = dv.prepare(path)
     assert (old.binary == page.binary).all()                                 # same path as before when SR is missing
+
+
+def test_resistance_codes_are_no_value_for_capacitors_diodes_or_crystals():
+    assert not dv.value_fits_reference('D2', '2K') and not dv.value_fits_reference('C4', '2K')
+    assert not dv.value_fits_reference('Y5', '2R50') and not dv.value_fits_reference('C33', '198R888')
+    assert dv.value_fits_reference('R5', '1K00') and dv.value_fits_reference('C1', '100N')
+    assert dv.value_fits_reference('D3', '1N4148') and dv.value_fits_reference('Y1', '8M')
