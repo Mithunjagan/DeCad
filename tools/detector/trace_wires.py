@@ -1,0 +1,264 @@
+"""Stage-2 wiring: schematic image + symbol boxes -> netlist in the app's Circuit schema (CPU only).
+
+Steps: binarise; keep only long horizontal/vertical strokes (wires; text strokes are short);
+blank the inside of every symbol box; turn the wire mask into straight segments; join segments that
+touch (T, L, end-to-end); a crossing joins only where a junction dot (detected box or a filled dot
+outside symbols) sits on it. Pins are the wire ends that reach a symbol box: two-terminal classes
+are numbered 1/2 along their long axis, others counter-clockwise from the top-left (DIP order).
+Ground symbols join one GND net; power symbols with the same text join one named net.
+
+Boxes: [{'cls', 'bbox': [x0,y0,x1,y1] px, optional 'ref', 'text', 'pins': [{'number','xy'}]}].
+If a box carries true pin points (oracle runs), a wire end takes the nearest true pin number.
+Confidence is capped at 0.5: this is a geometry proposal for review.
+
+  python tools/detector/trace_wires.py <image> <boxes.json> [--out circuit.json]
+"""
+import argparse
+import json
+import math
+import re
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+
+TWO_TERMINAL = {'resistor', 'capacitor', 'inductor', 'diode', 'led'}
+RAILS = {'ground', 'power'}
+PREFIX = {'resistor': 'R', 'capacitor': 'C', 'inductor': 'L', 'diode': 'D', 'led': 'D', 'bjt': 'Q', 'mosfet': 'Q',
+          'opamp': 'U', 'ic': 'U', 'switch': 'SW', 'connector': 'J'}
+CONFIDENCE = 0.5
+
+
+class DSU:
+    def __init__(self, n):
+        self.p = list(range(n))
+
+    def find(self, i):
+        while self.p[i] != i:
+            self.p[i] = self.p[self.p[i]]
+            i = self.p[i]
+        return i
+
+    def union(self, a, b):
+        self.p[self.find(a)] = self.find(b)
+
+
+def binarise(gray):
+    import cv2
+    _, ink = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+    return ink
+
+
+def stroke_width(ink):
+    import cv2
+    dist = cv2.distanceTransform((ink > 0).astype(np.uint8), cv2.DIST_L2, 3)
+    values = dist[dist > 0]
+    return max(1.0, float(np.median(values)) * 2) if values.size else 2.0
+
+
+def segments(mask, horizontal):
+    """Connected runs of a 1-D-opened mask as straight segments (x0, y0, x1, y1)."""
+    import cv2
+    n, labels, stats, _ = cv2.connectedComponentsWithStats((mask > 0).astype(np.uint8), 8)
+    out = []
+    for i in range(1, n):
+        x, y, w, h, area = stats[i]
+        if horizontal:
+            out.append((float(x), y + h / 2, float(x + w - 1), y + h / 2))
+        else:
+            out.append((x + w / 2, float(y), x + w / 2, float(y + h - 1)))
+    return out
+
+
+def junction_dots(ink, boxes, stroke):
+    """Centres of filled round dots outside symbol boxes (KiCad junctions are ~1 mm discs)."""
+    import cv2
+    dist = cv2.distanceTransform((ink > 0).astype(np.uint8), cv2.DIST_L2, 5)
+    core = (dist >= max(2.5, 1.6 * stroke)).astype(np.uint8)
+    n, _, stats, centroids = cv2.connectedComponentsWithStats(core, 8)
+    dots = []
+    for i in range(1, n):
+        x, y, w, h, area = stats[i]
+        if w > 6 * stroke or h > 6 * stroke or abs(w - h) > 0.6 * max(w, h):
+            continue
+        cx, cy = centroids[i]
+        if any(b['cls'] not in ('junction',) and b['bbox'][0] < cx < b['bbox'][2] and b['bbox'][1] < cy < b['bbox'][3] for b in boxes):
+            continue
+        dots.append((float(cx), float(cy)))
+    return dots
+
+
+def point_on(p, s, tol):
+    (x, y), (x0, y0, x1, y1) = p, s
+    if y0 == y1:      # horizontal
+        return min(x0, x1) - tol <= x <= max(x0, x1) + tol and abs(y - y0) <= tol
+    return min(y0, y1) - tol <= y <= max(y0, y1) + tol and abs(x - x0) <= tol
+
+
+def trace(gray, boxes, *, px_per_mm=None, ocr_tokens=()):
+    import cv2
+    h, w = gray.shape
+    px_per_mm = px_per_mm or w / 297.0
+    ink = binarise(gray)
+    stroke = stroke_width(ink)
+    tol = max(3.0, 1.5 * stroke + 2)
+    run = max(8, int(round(1.8 * px_per_mm)))          # shortest wire kept; text strokes are shorter
+    parts = [b for b in boxes if b['cls'] != 'junction']
+    wires = ink.copy()
+    for b in parts:
+        x0, y0, x1, y1 = (int(round(v)) for v in b['bbox'])
+        wires[max(0, y0 + 1):max(0, y1 - 1), max(0, x0 + 1):max(0, x1 - 1)] = 0
+    hmask = cv2.morphologyEx(wires, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (run, 1)))
+    vmask = cv2.morphologyEx(wires, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (1, run)))
+    segs = segments(hmask, True) + segments(vmask, False)
+    dots = [((b['bbox'][0] + b['bbox'][2]) / 2, (b['bbox'][1] + b['bbox'][3]) / 2) for b in boxes if b['cls'] == 'junction']
+    dots += junction_dots(ink, boxes, stroke)
+    dsu = DSU(len(segs))
+    cell, grid = 64, defaultdict(list)                       # only nearby segments are compared
+    for i, s in enumerate(segs):
+        for gx in range(int((min(s[0], s[2]) - tol) // cell), int((max(s[0], s[2]) + tol) // cell) + 1):
+            for gy in range(int((min(s[1], s[3]) - tol) // cell), int((max(s[1], s[3]) + tol) // cell) + 1):
+                grid[gx, gy].append(i)
+    pairs = {(i, j) for members in grid.values() for i in members for j in members if i < j}
+    for i, j in sorted(pairs):
+        a, b = segs[i], segs[j]
+        ends_a, ends_b = [(a[0], a[1]), (a[2], a[3])], [(b[0], b[1]), (b[2], b[3])]
+        if any(point_on(p, b, tol) for p in ends_a) or any(point_on(p, a, tol) for p in ends_b):
+            dsu.union(i, j)                              # T, L or end-to-end contact
+            continue
+        ha, hb = a[1] == a[3], b[1] == b[3]
+        if ha != hb:                                     # interior crossing: joined only at a dot
+            hs, vs = (a, b) if ha else (b, a)
+            cross = (vs[0], hs[1])
+            if point_on(cross, hs, tol) and point_on(cross, vs, tol) and \
+                    any(math.hypot(d[0] - cross[0], d[1] - cross[1]) <= 3 * tol for d in dots):
+                dsu.union(i, j)
+    # Wire ends that reach a symbol box are its pins.
+    attach = defaultdict(list)                              # box index -> [(x, y, segment)]
+    for k, s in enumerate(segs):
+        for x, y in ((s[0], s[1]), (s[2], s[3])):
+            for bi, b in enumerate(parts):
+                x0, y0, x1, y1 = b['bbox']
+                if x0 - tol <= x <= x1 + tol and y0 - tol <= y <= y1 + tol:
+                    attach[bi].append((x, y, k))
+    names, refs = {}, assign_refs(parts, ocr_tokens)
+    rail_roots = defaultdict(set)
+    nodes = defaultdict(list)                               # root -> [(ref, pin)]
+    for bi, b in enumerate(parts):
+        points = dedupe(attach.get(bi, []), tol * 2)
+        if b['cls'] in RAILS:
+            key = 'GND' if b['cls'] == 'ground' else (b.get('text') or f'PWR_{bi}')
+            for x, y, k in points:
+                rail_roots[key].add(dsu.find(k))
+            continue
+        for number, (x, y, k) in number_pins(b, points):
+            nodes[dsu.find(k)].append((refs[bi], number))
+    for key, roots in rail_roots.items():
+        roots = list(roots)
+        for r in roots[1:]:
+            dsu.union(r, roots[0])
+        if roots:
+            names[dsu.find(roots[0])] = key
+    merged = defaultdict(list)
+    for root, members in nodes.items():
+        merged[dsu.find(root)].extend(members)
+    for key, roots in rail_roots.items():
+        for r in roots:
+            merged.setdefault(dsu.find(r), [])
+    nets, seen_pins = [], set()
+    for i, (root, members) in enumerate(sorted(merged.items())):
+        unique = []
+        for ref, pin in members:
+            if (ref, pin) not in seen_pins:
+                seen_pins.add((ref, pin))
+                unique.append({'ref': ref, 'pin': pin, 'confidence': CONFIDENCE, 'source': 'wire_trace'})
+        if unique:
+            nets.append({'name': names.get(root, f'N{i + 1}'), 'nodes': unique, 'confidence': CONFIDENCE, 'source': 'wire_trace'})
+    names_used = set()
+    for net in nets:                                        # rail names can repeat after merging; keep unique
+        base, n = net['name'], 1
+        while net['name'] in names_used:
+            n += 1
+            net['name'] = f'{base}_{n}'
+        names_used.add(net['name'])
+    components = [{'ref': refs[bi], 'value': b.get('text') or b['cls'].upper(), 'x': round(((b['bbox'][0] + b['bbox'][2]) / 2) / w, 4),
+                   'y': round(((b['bbox'][1] + b['bbox'][3]) / 2) / h, 4)} for bi, b in enumerate(parts) if b['cls'] not in RAILS]
+    return {'components': components, 'nets': nets, 'sheet_aspect': round(w / h, 4),
+            'warnings': ['Stage-2 geometry trace: symbol boxes + wire skeleton; pin numbers are inferred from position. '
+                         'Confidence capped at 0.5; review every connection.'],
+            'image_metadata': {'recognizer': 'stage2_trace', 'segments': len(segs), 'junction_dots': len(dots),
+                               'stroke_px': round(stroke, 2)}}
+
+
+def dedupe(points, radius):
+    out = []
+    for p in points:
+        if all(math.hypot(p[0] - q[0], p[1] - q[1]) > radius for q in out):
+            out.append(p)
+    return out
+
+
+def number_pins(box, points):
+    """[(pin number, point)] for one symbol box."""
+    if not points:
+        return []
+    if box.get('pins'):                                     # oracle: nearest true pin point
+        out = []
+        for x, y, k in points:
+            best = min(box['pins'], key=lambda p: math.hypot(p['xy'][0] - x, p['xy'][1] - y))
+            out.append((str(best['number']), (x, y, k)))
+        return out
+    x0, y0, x1, y1 = box['bbox']
+    if box['cls'] in TWO_TERMINAL:
+        axis = 0 if (x1 - x0) >= (y1 - y0) else 1
+        ordered = sorted(points, key=lambda p: p[axis])
+        return [('1', ordered[0]), ('2', ordered[-1])] if len(ordered) > 1 else [('1', ordered[0])]
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+
+    def side(p):
+        d = {'left': abs(p[0] - x0), 'bottom': abs(p[1] - y1), 'right': abs(p[0] - x1), 'top': abs(p[1] - y0)}
+        return min(d, key=d.get)
+    order = {'left': 0, 'bottom': 1, 'right': 2, 'top': 3}
+    key = {'left': lambda p: p[1], 'bottom': lambda p: p[0], 'right': lambda p: -p[1], 'top': lambda p: -p[0]}
+    ordered = sorted(points, key=lambda p: (order[side(p)], key[side(p)](p)))
+    return [(str(i + 1), p) for i, p in enumerate(ordered)]
+
+
+def assign_refs(parts, ocr_tokens):
+    """Reference per box: given ref, else nearest OCR designator text, else PREFIX_n (schema-valid placeholder)."""
+    refs, used, counters = {}, set(), defaultdict(int)
+    for bi, b in enumerate(parts):
+        ref = b.get('ref')
+        if not ref and ocr_tokens:
+            x0, y0, x1, y1 = b['bbox']
+            cx, cy, reach = (x0 + x1) / 2, (y0 + y1) / 2, 1.5 * math.hypot(x1 - x0, y1 - y0)
+            options = [(math.hypot((t['bbox'][0] + t['bbox'][2]) / 2 - cx, (t['bbox'][1] + t['bbox'][3]) / 2 - cy), t['text'].upper())
+                       for t in ocr_tokens if re.fullmatch(r'[A-Z]{1,3}\d{1,4}', t['text'].upper())]
+            options = [o for o in options if o[0] <= reach and o[1] not in used]
+            ref = min(options)[1] if options else None
+        if not ref or not re.fullmatch(r'[A-Z][A-Z0-9_]*\d+', ref) or ref in used:
+            prefix = PREFIX.get(b['cls'], 'X')
+            counters[prefix] += 1
+            while f'{prefix}_{counters[prefix]}' in used:
+                counters[prefix] += 1
+            ref = f'{prefix}_{counters[prefix]}'
+        used.add(ref)
+        refs[bi] = ref
+    return refs
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('image', type=Path)
+    ap.add_argument('boxes', type=Path)
+    ap.add_argument('--out', type=Path)
+    args = ap.parse_args()
+    import cv2
+    gray = cv2.imread(str(args.image), cv2.IMREAD_GRAYSCALE)
+    circuit = trace(gray, json.loads(args.boxes.read_text(encoding='utf-8')))
+    text = json.dumps(circuit, indent=1)
+    (args.out.write_text(text, encoding='utf-8') if args.out else print(text))
+
+
+if __name__ == '__main__':
+    main()
