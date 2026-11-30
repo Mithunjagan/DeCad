@@ -367,3 +367,9 @@ NEXT: Read backend.log, frontend.log, replay.log and run.log after the serialize
 ### Gemini demo decision
 
 Gemini fallback: 0/22 accepted circuits, 77–98 s/image, frequent 429/503 → disabled for the demo.
+
+### Review circuit component overlay
+
+- Compare source now has independent Show ICs and Review regions toggles. Recognized bodies use stored source coordinates. Hover shows a magnified crop and the observed pin-to-net map. The body opens its component row, and a pin dot opens its net. Unmatched geometry is skipped.
+- Frontend tests passed 33/33 with `npm test` from frontend. Browser verified both saved sample reviews, Sample 1 U10 and Sample 4 U31, with `node evidence/ic-overlay-20261130/verify-browser.cjs`. Verified each overlay toggle, hover crop, traced wires, pin navigation, and component row focus and scroll. Screenshots and browser receipts are under `evidence/ic-overlay-20261130/`.
+- The browser test used saved recognition outputs. No backend files changed.

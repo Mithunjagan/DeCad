@@ -63,7 +63,7 @@
 
 .imageFrame{position:relative;width:100%;line-height:0;flex:none}
 .sourceViewport .imageFrame img{display:block;width:100%;height:auto;max-width:none}
-.hotspotOverlay{position:absolute;inset:0;pointer-events:none}
+.hotspotOverlay{z-index:2;position:absolute;inset:0;pointer-events:none}
 .dialog .hotspot{position:absolute;pointer-events:auto;min-height:8px;min-width:8px;padding:0;border:1px solid #ad6400;border-radius:2px;background:#ffb52e55;box-shadow:0 0 0 1px #ffe2a5aa;cursor:pointer}
 .dialog .hotspot:hover:not(:disabled),.dialog .hotspot:focus-visible{background:#ffb52e99;outline:2px solid #935000;outline-offset:2px}
 .dialog .hotspotReviewed{background:#37b77833;border-color:#207b4b;box-shadow:none}
@@ -84,7 +84,7 @@
 .netEditor{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .netHeading{display:flex;gap:10px;align-items:flex-end}.netHeading>.field{flex:1}.netHeading>button{flex-shrink:0}
 .pinRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,.6fr) 65px;gap:8px;align-items:end;margin-bottom:12px}
-.source{min-width:0;min-height:0;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--panel2)}
+.source{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--panel2)}
 .body:not(.comparing)>.source{border-right:0}
 .sourceHeading,.zoom,.zoomControls{display:flex;align-items:center;gap:6px}
 .sourceHeading{flex-wrap:wrap;padding:6px 10px;border-bottom:1px solid var(--line);font-size:12px}
@@ -198,3 +198,51 @@
 @media(max-width:900px){.quickBody{grid-template-columns:1fr}.quickNetlist{max-height:30vh}}
 .quickActions{display:flex;gap:6px;flex-wrap:wrap}.quickActions kbd{font-size:10px;opacity:.7;margin-left:4px}
 .quickPinRow{display:grid!important;grid-template-columns:70px 1fr auto;align-items:end;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+
+/* Source inspection uses the same percentage coordinates as the schematic image. */
+.bodyOverlay,.partPinOverlay,.partWires{position:absolute;inset:0;pointer-events:none}
+.bodyOverlay{z-index:1}
+.partPinOverlay{z-index:3}
+.partWires{width:100%;height:100%;stroke:#0092eb;stroke-width:2;stroke-linecap:round;opacity:.85}
+.dialog .icBody{
+  position:absolute;display:block;min-width:0;min-height:0;padding:0;pointer-events:auto;
+  border:1.5px solid #216cb4;border-radius:2px;background:transparent;color:#134d83;cursor:pointer
+}
+.icBody>span{
+  position:absolute;top:0;left:0;transform:translateY(-100%);padding:1px 3px;border-radius:2px 2px 0 0;
+  background:#e4f1fc;font-size:9px;font-weight:700;line-height:1.1;white-space:nowrap
+}
+.dialog .icBody[data-active=true],.dialog .icBody:hover,.dialog .icBody:focus-visible{
+  border-color:#0069bf;background:#0092eb18;outline:1px solid #67bbf4;outline-offset:1px
+}
+.dialog .icBody[data-active=true]>span{background:#1166ac;color:white}
+.dialog .partPin,.unassignedPartPin{
+  position:absolute;display:block;transform:translate(-50%,-50%);width:6px;height:6px;min-height:0;
+  padding:0;border:1px solid white;border-radius:50%;background:#057cd0;box-shadow:0 0 0 1px #155383
+}
+.dialog .partPin{pointer-events:auto;cursor:pointer}
+.dialog .partPin:hover,.dialog .partPin:focus-visible{background:#093b70;outline:2px solid #83d6ff;outline-offset:1px}
+.unassignedPartPin{background:#f2f8fe}
+.dialog .showICs[aria-pressed=true]{color:light-dark(#175888,#68b9ff);border-color:#366898;background:#2380d41a}
+.sourceDetail{
+  position:absolute;z-index:4;right:12px;bottom:12px;width:min(310px,calc(100% - 24px));
+  max-height:calc(100% - 88px);overflow:auto;padding:9px;border:1px solid #447daf;
+  border-radius:9px;background:var(--panel);box-shadow:0 4px 18px #0004;color:var(--text);font-size:11px
+}
+.sourceDetail[data-left=true]{right:auto;left:12px}
+.sourceDetail[data-overlay=region]{border-color:#ad6400}
+.sourceCrop{display:block;width:100%;height:clamp(64px,16vh,130px);background:white;border-radius:4px;color:#1166ac}
+.sourceDetail[data-overlay=region] .sourceCrop{color:#ad6400}
+.sourceDetailTitle{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:7px;line-height:1.35}
+.sourceDetailTitle strong{font-size:13px;color:var(--accent)}
+.sourceDetailTitle>span:last-child{margin-left:auto;color:var(--muted)}
+.sourcePinMap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 9px;margin:6px 0 0}
+.sourcePinMap>div{display:flex;gap:4px;min-width:0;line-height:1.25}
+.sourcePinMap dt{min-width:2.1em;color:var(--muted);font-variant-numeric:tabular-nums}
+.sourcePinMap dd{margin:0;overflow-wrap:anywhere}
+.dialog .sourcePinMap button{
+  min-height:0;padding:0;border:0;border-radius:0;background:none;color:inherit;text-align:left;
+  font:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer
+}
+.dialog .sourcePinMap button:hover{background:none;color:var(--accent)}
+.componentRow[data-selected=true]{background:var(--accent-dim);box-shadow:inset 3px 0 var(--accent);padding-inline:8px}

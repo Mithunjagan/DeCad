@@ -2,7 +2,8 @@
 import {useEffect,useId,useMemo,useRef,useState} from 'react';
 import WorkbenchDialog from './WorkbenchDialog';
 import {renameComponent,removeComponent,circuitErrors,editNetEvidence,confirmHotspot,evidenceText,mergeNets,splitPin,electricalWarnings} from './review-model.mjs';
-import {netGeometry} from './source-net.mjs';
+import {componentGeometry,netGeometry,tracedNetGeometry} from './source-net.mjs';
+import SourceInspection,{sourceBoxStyle} from './SourceInspection';
 import styles from './CircuitReview.module.css';
 import QuickFixSheet from './QuickFixSheet';
 import {VerificationRibbon,ComparisonImages,useCadProof} from './EngineeringProof';
@@ -14,7 +15,9 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
  const [tab,setTab]=useState(()=>source&&(initial.image_metadata?.pin_anchors?.length||initial.image_metadata?.pages?.length)?'sheet':'components'),[query,setQuery]=useState(''),[activeNet,setActiveNet]=useState(0);
  const [showSource,setShowSource]=useState(false),[zoom,setZoom]=useState(1),[target,setTarget]=useState(projectId?'faculty-xml':'kicad');
  const [sourceFocused,setSourceFocused]=useState(false),[compareGenerated,setCompareGenerated]=useState(false);
- const [showRegions,setShowRegions]=useState(true),[imageSize,setImageSize]=useState(null),[viewportSize,setViewportSize]=useState(null);
+ const [showRegions,setShowRegions]=useState(true),[showICs,setShowICs]=useState(true);
+ const [imageSize,setImageSize]=useState(null),[viewportSize,setViewportSize]=useState(null);
+ const [sourceDetail,setSourceDetail]=useState(null),[selectedComponent,setSelectedComponent]=useState(null);
  const [raw,setRaw]=useState(''),[rawDirty,setRawDirty]=useState(false),[history,setHistory]=useState([]);
  const [sourcePage,setSourcePage]=useState(1),[rasterPreview,setRasterPreview]=useState(null),[hotspotLimit,setHotspotLimit]=useState(50);
  const [revision,setRevision]=useState(initialRevision||null),[saving,setSaving]=useState(false),[savedMessage,setSavedMessage]=useState('');
@@ -25,7 +28,13 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
  const hotspots=circuit.review_hotspots||[],sourceFrames=circuit.image_metadata?.source_frames||[];
  const sourcePages=[...new Set([...sourceFrames.map(f=>f.page),...hotspots.map(h=>h.page||1)])].sort((a,b)=>a-b);
  if(!sourcePages.length)sourcePages.push(1);
- const panel=useRef(null),sourceViewport=useRef(null),id=useId();
+ const panel=useRef(null),sourceViewport=useRef(null),componentRow=useRef(null),detailTimer=useRef(null),id=useId();
+ useEffect(()=>()=>clearTimeout(detailTimer.current),[]);
+ useEffect(()=>{
+  if(tab!=='components'||!selectedComponent)return;
+  componentRow.current?.scrollIntoView({block:'nearest'});
+  componentRow.current?.focus({preventScroll:true});
+ },[tab,selectedComponent]);
  useEffect(()=>{
   setPreview(null);setSourceError('');
   if(!source)return;let active=true,url;
@@ -109,8 +118,22 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
  const imageRatio=imageSize?.url===sourceUrl?imageSize?.ratio:null;
  const fitWidth=imageRatio&&viewportSize?Math.max(1,Math.floor(Math.min(viewportSize.width,viewportSize.height*imageRatio))):null;
  const fitSource=()=>{setZoom(1);sourceViewport.current?.scrollTo(0,0);};
- const toggleSource=()=>{setShowSource(!sourceVisible);setSourceFocused(false);setCompareGenerated(false);};
+ const toggleSource=()=>{if(tab==='sheet')selectTab('components');setShowSource(!sourceVisible);setSourceFocused(false);setCompareGenerated(false);};
  const pageHotspots=hotspots.filter(h=>(h.page||1)===sourcePage&&!h.stale);
+ const sourceParts=useMemo(()=>sourceVisible?componentGeometry(circuit,sourcePage):[],[circuit,sourcePage,sourceVisible]);
+ const detailOnPage=sourceDetail?.page===sourcePage;
+ const activePart=showICs&&detailOnPage&&sourceDetail.kind==='part'?sourceParts.find(part=>part.id===sourceDetail.id):null;
+ const activeRegion=showRegions&&detailOnPage&&sourceDetail.kind==='region'?pageHotspots.find(region=>region.id===sourceDetail.id):null;
+ const partWires=activePart?tracedNetGeometry(circuit,[...new Set(activePart.pins.map(pin=>pin.net).filter(Boolean))],sourcePage).segments:[];
+ const cancelDetailHide=()=>clearTimeout(detailTimer.current);
+ const hideDetail=()=>{cancelDetailHide();detailTimer.current=setTimeout(()=>setSourceDetail(null),350);};
+ const inspectionEvents=(kind,key)=>{
+  const inspect=()=>{cancelDetailHide();setSourceDetail({kind,id:key,page:sourcePage});};
+  return {onPointerEnter:inspect,onPointerLeave:hideDetail,onFocus:inspect,onBlur:hideDetail};
+ };
+ const selectComponent=ref=>{selectTab('components');setSelectedComponent({ref});};
+ const selectConnection=index=>{selectTab('connections');setHoverNet(null);setActiveNet(index);};
+ const tooltipId=id+'-source-inspection';
  const toggleHotspot=id=>update(confirmHotspot(circuit,id));
  return <WorkbenchDialog title="Review circuit" onClose={onClose} busy={busy} className={styles.dialog}>
   <div className={styles.scorecard}><VerificationRibbon circuit={circuit} design={currentProof?.design}/></div>
@@ -145,7 +168,8 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
       <span title="Magnification relative to Fit">{Math.round(zoom*100)}%</span>
      </div>
      {sourcePages.length>1&&<label>Page <select aria-label="Source page" value={sourcePage} onChange={e=>{fitSource();setSourcePage(+e.target.value);}}>{sourcePages.map(p=><option key={p} value={p}>{p}</option>)}</select></label>}
-     {!!pageHotspots.length&&<button className={styles.regions} aria-pressed={showRegions} title="Amber regions need review. Select a region to mark it checked." onClick={()=>setShowRegions(v=>!v)}>Review regions</button>}
+     {!!pageHotspots.length&&<button className={styles.regions} aria-pressed={showRegions} title="Amber regions need review. Select a region to mark it checked." onClick={()=>{setSourceDetail(null);setShowRegions(v=>!v);}}>Review regions</button>}
+     {!!sourceParts.length&&<button type="button" className={styles.showICs} aria-pressed={showICs} onClick={()=>{setSourceDetail(null);setShowICs(v=>!v);}}>Show ICs</button>}
     </div>}
     <div ref={sourceViewport} className={styles.sourceViewport} tabIndex={0} role="region" aria-label="Schematic canvas">{sourceError?<p role="alert">Source preview unavailable: {sourceError}</p>:!preview||(['application/pdf','image/tiff'].includes(preview.type)&&!sourceUrl)?<p>Loading source.</p>:sourceUrl?<div className={styles.sourceStage}>
      <div className={styles.imageFrame} style={fitWidth?{width:Math.round(fitWidth*zoom)}:undefined}>
@@ -154,9 +178,30 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
        {geometry.segments.map(w=><line key={w.id} x1={w.a[0]} y1={w.a[1]} x2={w.b[0]} y2={w.b[1]} stroke="#00a3ff" strokeWidth=".35"/>)}
        {geometry.pins.map(p=><circle key={`${p.ref}:${p.pin}`} cx={p.at[0]} cy={p.at[1]} r=".65" fill="#00ffbd" stroke="#123" strokeWidth=".15"><title>{p.ref}:{p.pin}</title></circle>)}
       </svg>}
-      {showRegions&&<div className={styles.hotspotOverlay} aria-label="Source review regions">{pageHotspots.map(h=><button key={h.id} type="button" aria-label={`Review ${h.ref||'source'}${h.pin?` pin ${h.pin}`:''}: ${h.reason}`} aria-pressed={h.reviewed} title={`${h.reason} · ${evidenceText(h)}`} disabled={busy||rawDirty} className={`${styles.hotspot} ${h.reviewed?styles.hotspotReviewed:''}`} onClick={()=>toggleHotspot(h.id)} style={{left:`${100*h.bbox[0]/h.source_width}%`,top:`${100*h.bbox[1]/h.source_height}%`,width:`${100*(h.bbox[2]-h.bbox[0])/h.source_width}%`,height:`${100*(h.bbox[3]-h.bbox[1])/h.source_height}%`}}/>)}</div>}
+      {!!partWires.length&&<svg className={styles.partWires} viewBox="0 0 100 100" preserveAspectRatio="none" aria-label={`Traced connections for ${activePart.component.ref}`}>
+       {partWires.map((wire,index)=><line key={index} x1={wire.a[0]} y1={wire.a[1]} x2={wire.b[0]} y2={wire.b[1]} vectorEffect="non-scaling-stroke"/>)}
+      </svg>}
+      {showICs&&!!sourceParts.length&&<div className={styles.bodyOverlay} aria-label="Recognized component bodies">
+       {sourceParts.map(part=><button key={part.id} type="button" aria-label={`Select component ${part.component.ref}`}
+        aria-describedby={activePart===part?tooltipId:undefined} data-active={activePart===part} className={styles.icBody}
+        style={sourceBoxStyle(part.bounds)} {...inspectionEvents('part',part.id)} onClick={()=>selectComponent(part.component.ref)}>
+        <span>{part.component.ref}</span>
+       </button>)}
+      </div>}
+      {showRegions&&<div className={styles.hotspotOverlay} aria-label="Source review regions">{pageHotspots.map(h=><button key={h.id} type="button" aria-label={`Review ${h.ref||'source'}${h.pin?` pin ${h.pin}`:''}: ${h.reason}`} aria-pressed={h.reviewed} title={`${h.reason} · ${evidenceText(h)}`} disabled={busy||rawDirty} className={`${styles.hotspot} ${h.reviewed?styles.hotspotReviewed:''}`} onClick={()=>toggleHotspot(h.id)} {...inspectionEvents('region',h.id)} aria-describedby={activeRegion===h?tooltipId:undefined} style={{left:`${100*h.bbox[0]/h.source_width}%`,top:`${100*h.bbox[1]/h.source_height}%`,width:`${100*(h.bbox[2]-h.bbox[0])/h.source_width}%`,height:`${100*(h.bbox[3]-h.bbox[1])/h.source_height}%`}}/>)}</div>}
+      {activePart&&<div className={styles.partPinOverlay} aria-label={`${activePart.component.ref} pin anchors`}>
+       {activePart.pins.filter(pin=>pin.at).map(pin=>{
+        const ref=activePart.component.ref, label=`${ref} pin ${pin.pin} → ${pin.net?(pin.net.name||'Unnamed net'):'Unassigned'}`;
+        const position={left:pin.at[0]+'%',top:pin.at[1]+'%'};
+        return pin.net?<button key={pin.pin} type="button" className={styles.partPin} style={position}
+          aria-label={label} title={label} {...inspectionEvents('part',activePart.id)} onClick={()=>selectConnection(pin.index)}/>:
+          <span key={pin.pin} className={styles.unassignedPartPin} style={position} title={label}/>;
+       })}
+      </div>}
      </div>
     </div>:<p>Use Open original to view this source file.</p>}</div>
+    {sourceVisible&&<SourceInspection sourceUrl={sourceUrl} imageRatio={imageRatio} part={activePart} region={activeRegion}
+     tooltipId={tooltipId} onPointerEnter={cancelDetailHide} onPointerLeave={hideDetail} onSelectPin={selectConnection}/>}
    </aside>}
    <div ref={panel} className={`${styles.panel} ${tab==='connections'?styles.connectionPanel:''}`} hidden={focusSource||inComparison} id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-${tab}`}>
     {tab==='sheet'&&<QuickFixSheet circuit={circuit} update={update} undo={undo} canUndo={!!history.length&&!rawDirty} sourceUrl={sourceUrl} busy={busy||rawDirty} request={request} page={sourcePage}/>}
@@ -165,7 +210,8 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
      <p className={styles.hint}>{components.length} of {circuit.components.length} shown. Changing a reference also updates its connections.</p>
      <div className={styles.componentRows}>
       <div className={styles.componentLabels} aria-hidden="true"><span>Reference</span><span>Part / value</span><span>KiCad library symbol</span><span/></div>
-      {components.map(({c,i})=><div className={styles.componentRow} key={i}>
+      {components.map(({c,i})=><div className={styles.componentRow} key={i} data-selected={selectedComponent?.ref===c.ref}
+       ref={selectedComponent?.ref===c.ref?componentRow:undefined} tabIndex={-1}>
        <label className={styles.field}><span>Reference</span><input disabled={busy||rawDirty} aria-label={`Component ${i+1} reference`} value={c.ref} onChange={e=>update(renameComponent(circuit,i,e.target.value.toUpperCase()))}/></label>
        <label className={styles.field}><span>Part / value</span><input disabled={busy||rawDirty} aria-label={`${c.ref||'Component '+(i+1)} value`} value={c.value} onChange={e=>editComponent(i,'value',e.target.value)}/></label>
        <label className={styles.field}><span>KiCad library symbol</span><input disabled={busy||rawDirty} aria-label={`${c.ref||'Component '+(i+1)} KiCad symbol`} placeholder="Library:Symbol or resolve by value" value={c.library||''} onChange={e=>editComponent(i,'library',e.target.value||null)}/></label>
