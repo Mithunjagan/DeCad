@@ -33,7 +33,12 @@ def main():
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     for index, source in enumerate(args.sources):
-        image = Image.open(source).convert('RGB')
+        image = Image.open(source)
+        if image.mode in ('RGBA', 'LA', 'PA') or 'transparency' in image.info:
+            # Transparent renders: put the drawing on white paper, not on black.
+            rgba = image.convert('RGBA')
+            image = Image.alpha_composite(Image.new('RGBA', rgba.size, 'white'), rgba)
+        image = image.convert('RGB')
         stem = source.parent.name if source.stem.startswith('raster') else source.stem
         if index % 2 == 0:
             phone_photo(image, 100 + index, angle=(-1) ** index * (4 + index), tilt=0.1 + 0.03 * index,

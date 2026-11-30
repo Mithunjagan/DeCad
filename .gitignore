@@ -25,3 +25,4 @@ tools/eval/fuzz/cases/
 tools/eval/stress/cases/
 tools/eval/wiring_gt/cases/
 tools/eval/stress/web/
+tools/eval/stress/web-fixed/
