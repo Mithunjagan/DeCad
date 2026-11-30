@@ -473,7 +473,7 @@ switches need symbol geometry; detector branch detector/train awaits best.onnx.
 
 ### exp/missed-parts — root causes of the missed parts (2026-12-01, overnight)
 ```
-STATUS: KEPT — suite 535 passed, 6 skipped at 51d9531 (re-run for 848a144: see HANDOFF)
+STATUS: KEPT — full backend suite 535 passed, 6 skipped at 51d9531; 536 passed, 6 skipped at 848a144
 ROOT CAUSES (24 Oct replay tokens + crops):
   S4 R17: reference read ">r" (number lost);  S4 R15: value line fused into the reference's OCR box ("MiKoO");
   S4 R14: reference read "P14" (fine-tuned reader R14 at 0.61; accepted only with its value beside it);
