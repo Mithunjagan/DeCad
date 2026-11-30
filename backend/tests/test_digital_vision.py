@@ -220,3 +220,15 @@ def test_switch_terminals_are_aligned_rings_larger_than_glyph_holes():
     assert dv.switch_terminals(page, dv.Token('S4', 0.9, 280, 290, 310, 310), 30) == []
     page.soft = page.gray
     assert dv.switch_terminals(page, near, 30) == []          # clear sheets only
+
+
+def test_resistor_reference_read_as_p_needs_its_value_and_the_fine_tuned_reading(monkeypatch):
+    page = _clear_page()
+    monkeypatch.setattr(dv, 'read_text_model', lambda page, *a, **k: ('R14', 0.61))
+    toks = [dv.Token('P14', 0.9, 100, 100, 160, 130), dv.Token('!koo', 0.77, 104, 135, 170, 165)]
+    assert dv.passive_rereads(page, toks, 30) == ['P14->R14'] and toks[0].text == 'R14'
+    toks = [dv.Token('P14', 0.9, 100, 100, 160, 130)]                         # no value beside it: a connector
+    assert dv.passive_rereads(page, toks, 30) == [] and toks[0].text == 'P14'
+    monkeypatch.setattr(dv, 'read_text_model', lambda page, *a, **k: ('P14', 0.9))
+    toks = [dv.Token('P14', 0.9, 100, 100, 160, 130), dv.Token('!koo', 0.77, 104, 135, 170, 165)]
+    assert dv.passive_rereads(page, toks, 30) == []

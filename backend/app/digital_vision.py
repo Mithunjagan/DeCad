@@ -1679,6 +1679,15 @@ def passive_rereads(page, toks, ch):
                 t.text, t.conf = r, second[1]
                 seen.add(r)
             continue
+        slip = re.fullmatch(r'[PB](\d{1,3})', t.text.upper())
+        if slip and near_value(t) and 'R' + slip.group(1) not in seen:
+            # R read as P/B with the resistor's value right beside it: the fine-tuned reader must give R + the same digits.
+            second = read_text_model(page, t.x0, t.y0, t.x1, t.y1, t.vertical)
+            if second and second[1] >= 0.5 and normalize_ref(second[0]) == 'R' + slip.group(1):
+                notes.append(f'{t.text}->R{slip.group(1)}')
+                t.text, t.conf = 'R' + slip.group(1), second[1]
+                seen.add(t.text)
+            continue
         r = normalize_ref(t.text)
         if not r or not re.fullmatch(r'[RCL]\d{1,3}', r) or t.vertical or near_value(t):
             continue
