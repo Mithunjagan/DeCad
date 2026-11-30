@@ -1650,6 +1650,83 @@ def reread_token(page, t, ch):
     return best if best and best[0] else None
 
 
+def _is_passive_value(text):
+    v = passive_value(text)
+    return bool(PART_RE.match(v) and re.search(r'\d', v) and re.search(r'[KMRUNP]', v))
+
+
+def passive_rereads(page, toks, ch):
+    """Passive references beside their value, read again where the general reader lost a glyph:
+    - a reference letter with its number lost (">r" for R17) next to a legible value: the fine-tuned
+      reader's reading of the same pixels, only at confidence >= 0.99 and only a reference of the same letter;
+    - a passive reference with no value beside it, its value line fused into another box: the line just
+      below it, read by both readers; the fine-tuned reading (>= 0.95) must be a valid value that extends
+      the general reader's reading.
+    Clear sheets only. Returns notes of what changed."""
+    if page.soft is not None or page.vector is not None:
+        return []
+    seen = {normalize_ref(t.text) for t in toks} - {None}
+    values = [t for t in toks if _is_passive_value(t.text)]
+    near_value = lambda t: [v for v in values if v is not t and _box_dist(v, t.cx, t.cy) < 2.5 * ch]
+    notes = []
+    for t in list(toks):
+        bare = re.fullmatch(r'[^A-Z0-9]*([RCL])[^A-Z0-9]*', t.text.upper())
+        if bare and near_value(t):
+            second = read_text_model(page, t.x0, t.y0, t.x1, t.y1, t.vertical)
+            r = normalize_ref(second[0]) if second and second[1] >= 0.99 else None
+            if r and r[0] == bare.group(1) and re.fullmatch(r'[RCL]\d{1,3}', r) and r not in seen:
+                notes.append(f'{t.text}->{r}')
+                t.text, t.conf = r, second[1]
+                seen.add(r)
+            continue
+        r = normalize_ref(t.text)
+        if not r or not re.fullmatch(r'[RCL]\d{1,3}', r) or t.vertical or near_value(t):
+            continue
+        H, W = page.text.shape
+        win = (t.x0, min(H - 1, t.y1 + 2), min(W, t.x0 + int(4.5 * ch)), min(H, t.y1 + int(1.4 * ch)))
+        if win[3] - win[1] < 0.6 * ch:
+            continue
+        first = _ocr_box(page, *win, False)
+        second = read_text_model(page, *win, False)
+        if not first or not second or second[1] < 0.95 or not _is_passive_value(second[0]):
+            continue
+        value, partial = passive_value(second[0]), passive_value(first.text)
+        if len(partial) >= 2 and value.startswith(partial):
+            toks.append(Token(value, second[1], first.x0, first.y0, first.x1, first.y1))
+            notes.append(f'{r} value {value}')
+    return notes
+
+
+SWITCH_REF_RE = re.compile(r'\d?(SW?\d{1,2})')
+
+
+def switch_terminals(page, t, ch):
+    """Centres of the open terminal circles of a switch symbol beside reference token t: rings of
+    0.5-0.9 character heights (glyph holes are smaller), at least two of similar size on one line,
+    0.8-2.5 character heights apart, within three character heights of the reference."""
+    if page.soft is not None or page.vector is not None:
+        return []
+    H, W = page.binary.shape
+    pad = int(3 * ch)
+    x0, y0, x1, y1 = max(0, t.x0 - pad), max(0, t.y0 - pad), min(W, t.x1 + pad), min(H, t.y1 + pad)
+    contours, hierarchy = cv2.findContours(np.ascontiguousarray(page.binary[y0:y1, x0:x1]), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
+    rings = []
+    for c, h in zip(contours, hierarchy[0] if hierarchy is not None else []):
+        if h[3] < 0:
+            continue                                  # only holes: the inside of a closed stroke
+        x, y, w, hh = cv2.boundingRect(c)
+        if 0.5 * ch <= w <= 0.9 * ch and 0.5 * ch <= hh <= 0.9 * ch and cv2.contourArea(c) > 0.5 * w * hh:
+            rings.append((x0 + x + w / 2, y0 + y + hh / 2, max(w, hh)))
+    for axis in (0, 1):
+        for a in rings:
+            row = sorted((r for r in rings if abs(r[1 - axis] - a[1 - axis]) <= 0.3 * ch and 0.7 < r[2] / a[2] < 1.4),
+                         key=lambda r: r[axis])
+            steps = [b[axis] - c[axis] for c, b in zip(row, row[1:])]
+            if len(row) >= 2 and all(0.8 * ch <= s <= 2.5 * ch for s in steps):
+                return [(x, y) for x, y, _ in row]
+    return []
+
+
 def part_prefix(text):
     """Manufacturer prefix read with letter slips on clear sheets too: Idf7210L -> IDT7210L.
     Only the three prefix letters change, and only ahead of a part-number shaped tail."""
@@ -1809,6 +1886,9 @@ def recognize(page, toks):
     if reread:
         warnings.append('Part labels confirmed by two second-reader crops and matching symbols: ' +
                         ', '.join(f'{old}->{new}' for old, new in reread) + '. Check them.')
+    passives = passive_rereads(page, toks, ch)
+    if passives:
+        warnings.append('Passive references and values read again by the fine-tuned reader: ' + ', '.join(passives) + '. Check them.')
     # Rectangles closed by crossing wires are not IC bodies: a body holds its reference or part number.
     named = [t for t in toks if normalize_ref(t.text) or PART_RE.match(t.text.upper()) and re.search(r'[A-Z]', t.text.upper())]
     bxs = [b for b in bxs if any(_inside(b, t.cx, t.cy) for t in named)]
@@ -1844,6 +1924,9 @@ def recognize(page, toks):
     for t in toks:
         t.text = same_family(part_prefix(t.text), printed)
         r = normalize_ref(t.text)
+        switch = SWITCH_REF_RE.fullmatch(t.text.upper())
+        if switch and (r or t.text[:1].isdigit()) and switch_terminals(page, t, ch):
+            r = t.text = switch.group(1)          # a switch reference, its pin number fused in front ("2S3")
         if r and re.fullmatch(r'U\d{1,3}', r) and t.conf < 0.75 and page.soft is None and any(_inside(b, t.cx, t.cy) for b in bxs):
             again = reread_token(page, t, ch)   # a doubtful IC reference: read its own pixels again, enlarged
             r2 = normalize_ref(again[0]) if again and again[1] >= max(0.85, t.conf + 0.1) else None
@@ -1906,6 +1989,8 @@ def recognize(page, toks):
         if near and (_box_dist(near[0], t.cx, t.cy) < 2.5 * ch or math.hypot(near[0].cx - t.cx, near[0].cy - t.cy) < 4 * ch):
             value = near[0].text.upper()
             taken.add(id(near[0]))
+        if re.fullmatch(r'SW?\d{1,2}', r) and switch_terminals(page, t, ch):
+            value = 'SWITCH'              # a switch carries no part number; its open terminal circles identify it
         if not value and box is not None and re.fullmatch(r'U\d{1,3}', r) and                 not any(_inside(box, a[1], a[2]) for a in anchors):
             value = 'UNKNOWN'             # an IC body with its reference but no printed part number (PROMs)
         if not value:

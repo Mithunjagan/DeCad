@@ -181,3 +181,42 @@ def test_low_dpi_scan_pages_are_detected_and_missing_sr_model_falls_back(tmp_pat
     dv._SR.clear(); dv.SR_NOTES.clear()
     out = dv.upsample(np.zeros((10, 12), np.uint8), 2.0, 'realesrgan')
     assert out.shape == (20, 24) and dv.SR_NOTES and 'cubic' in dv.SR_NOTES[0]
+
+
+def _clear_page(h=400, w=400):
+    blank = np.zeros((h, w), np.uint8)
+    return dv.Page(gray=255 - blank, binary=blank, hlines=blank, vlines=blank, text=blank)
+
+
+def test_passive_reference_and_value_rereads(monkeypatch):
+    page = _clear_page()
+    monkeypatch.setattr(dv, 'read_text_model', lambda page, *a, **k: ('R17', 0.997))
+    toks = [dv.Token('>r', 0.87, 100, 100, 150, 130), dv.Token('iKOO', 0.42, 100, 135, 170, 165)]
+    assert dv.passive_rereads(page, toks, 30) == ['>r->R17'] and toks[0].text == 'R17'
+    monkeypatch.setattr(dv, 'read_text_model', lambda page, *a, **k: ('R17', 0.9))
+    toks = [dv.Token('>r', 0.87, 100, 100, 150, 130), dv.Token('iKOO', 0.42, 100, 135, 170, 165)]
+    assert dv.passive_rereads(page, toks, 30) == []                                   # not confident enough
+    # value line fused into another box: read below the reference, both readers must agree
+    monkeypatch.setattr(dv, 'read_text_model', lambda page, *a, **k: ('1K00', 0.97))
+    monkeypatch.setattr(dv, '_ocr_box', lambda page, x0, y0, x1, y1, rotate: dv.Token('1Ko', 0.54, x0, y0, x1, y1))
+    toks = [dv.Token('>R15', 0.93, 100, 100, 160, 130)]
+    assert dv.passive_rereads(page, toks, 30) == ['R15 value 1K00'] and toks[-1].text == '1K00'
+    monkeypatch.setattr(dv, '_ocr_box', lambda page, x0, y0, x1, y1, rotate: dv.Token('4K7', 0.54, x0, y0, x1, y1))
+    toks = [dv.Token('>R15', 0.93, 100, 100, 160, 130)]
+    assert dv.passive_rereads(page, toks, 30) == []                                   # readings disagree
+    page.soft = page.gray
+    assert dv.passive_rereads(page, [dv.Token('>r', 0.87, 100, 100, 150, 130)], 30) == []   # never on blurred input
+
+
+def test_switch_terminals_are_aligned_rings_larger_than_glyph_holes():
+    import cv2
+    binary = np.zeros((400, 400), np.uint8)
+    for y in (100, 145, 190):                                  # three open terminal circles, ~0.6 ch
+        cv2.circle(binary, (200, y), 10, 255, 3)
+    cv2.circle(binary, (300, 300), 5, 255, 2)                  # a glyph-sized hole: ignored
+    page = dv.Page(gray=255 - binary, binary=binary, hlines=binary * 0, vlines=binary * 0, text=binary)
+    near = dv.Token('S3', 0.9, 225, 90, 260, 115)
+    assert len(dv.switch_terminals(page, near, 30)) == 3
+    assert dv.switch_terminals(page, dv.Token('S4', 0.9, 280, 290, 310, 310), 30) == []
+    page.soft = page.gray
+    assert dv.switch_terminals(page, near, 30) == []          # clear sheets only
