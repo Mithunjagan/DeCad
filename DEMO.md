@@ -115,6 +115,8 @@ For Sample 2, use the original rehearsal times for steps 1–3 and the passing s
 
 Both retests generated 3/3 native files. The open timer ends when the native window and DSN lock are visible. The viewer timer starts after the netlist response. Capture identified the two open projects as read-only. Both projects stayed open through the viewer check and both saved DSN hashes matched before and after netlisting.
 
+The overnight audit found that the archived S4 output had six reviewed single-pin nets in Capture's open-pin `NC` bucket. The archived S2 output matched 121/121 reviewed nets and 145/145 pin assignments. Treat the S4 numbers above as stage timings. Check the current native comparison before presenting a new S4 export. [Overnight audit](evidence/overnight-codex/REPORT.md#export-audit-before-and-after)
+
 Command from the repository root `node evidence/capture-snapshot-rehearsal-20261130/verify-live.cjs`. [Stage receipts](evidence/capture-snapshot-rehearsal-20261130/stages.json)
 
 ## Symbol detector (stage 2)

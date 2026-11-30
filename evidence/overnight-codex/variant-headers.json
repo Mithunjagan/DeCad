@@ -1,0 +1,128 @@
+[
+  {
+    "sample": "S1",
+    "file": "variants/S1/half-left.jpg",
+    "bytes": 2837041,
+    "sha256": "78f776b41a94a67b6d2f981a21a65893522c4096d4bec0b799c8be1e3c9cbcfd",
+    "type": "jpeg",
+    "pixels": [
+      4958,
+      7016
+    ]
+  },
+  {
+    "sample": "S1",
+    "file": "variants/S1/image-300dpi.pdf",
+    "bytes": 4585062,
+    "sha256": "5762c9da1ca269f0a30a9a1168ed79f71aef819d970216e78dd246d7126f1796",
+    "type": "pdf",
+    "pages": 1
+  },
+  {
+    "sample": "S1",
+    "file": "variants/S1/jpeg-q40.jpg",
+    "bytes": 2610844,
+    "sha256": "e3153d882c0246ddc5810573ff2fb2271948482e498bb3a6c76204dcc70f0240",
+    "type": "jpeg",
+    "pixels": [
+      9917,
+      7016
+    ]
+  },
+  {
+    "sample": "S1",
+    "file": "variants/S1/phone-style.jpg",
+    "bytes": 226282,
+    "sha256": "4ee7118d8f60c4a8d6eff553c5464ea3781944edf19e17670c030e85231b2e88",
+    "type": "jpeg",
+    "pixels": [
+      2160,
+      1540
+    ]
+  },
+  {
+    "sample": "S1",
+    "file": "variants/S1/rotate-90.jpg",
+    "bytes": 4874881,
+    "sha256": "d9dadecbaf86e699bed6a35c5b52da0b5d5a53b5e4283e3bb08e29f7dee2a60e",
+    "type": "jpeg",
+    "pixels": [
+      7016,
+      9917
+    ]
+  },
+  {
+    "sample": "S1",
+    "file": "variants/S1/skew-2.jpg",
+    "bytes": 5282552,
+    "sha256": "29dd43e0fe01bc9651b052da5f084286a6b8127341e589522035d1dc20c493c4",
+    "type": "jpeg",
+    "pixels": [
+      10157,
+      7358
+    ]
+  },
+  {
+    "sample": "S4",
+    "file": "variants/S4/half-left.jpg",
+    "bytes": 3786652,
+    "sha256": "20eee4cb1f0774c6a374696ae3c35ee4e48e3911fb620e050fdc615553fa7e2f",
+    "type": "jpeg",
+    "pixels": [
+      4958,
+      7016
+    ]
+  },
+  {
+    "sample": "S4",
+    "file": "variants/S4/image-300dpi.pdf",
+    "bytes": 5824940,
+    "sha256": "d22148be9d1aabd3038791d02d7a6342ee822d970899126f0b2d70276f3d2872",
+    "type": "pdf",
+    "pages": 1
+  },
+  {
+    "sample": "S4",
+    "file": "variants/S4/jpeg-q40.jpg",
+    "bytes": 3174654,
+    "sha256": "5f9570621c8ef45f99827620396ae52f8d4e416e3277ba066e196902f2aeda21",
+    "type": "jpeg",
+    "pixels": [
+      9917,
+      7016
+    ]
+  },
+  {
+    "sample": "S4",
+    "file": "variants/S4/phone-style.jpg",
+    "bytes": 284922,
+    "sha256": "a5b759dde7ba98c3d806b8bd79786e78fa50a8d16ecb39e258c24cc8c8f2641b",
+    "type": "jpeg",
+    "pixels": [
+      2160,
+      1540
+    ]
+  },
+  {
+    "sample": "S4",
+    "file": "variants/S4/rotate-90.jpg",
+    "bytes": 6128865,
+    "sha256": "acb1ca7774713ffe287cf7e3ba9f2ea851d53a9644817e4bc4a665e517cd1b5d",
+    "type": "jpeg",
+    "pixels": [
+      7016,
+      9917
+    ]
+  },
+  {
+    "sample": "S4",
+    "file": "variants/S4/skew-2.jpg",
+    "bytes": 6752173,
+    "sha256": "d24432b15d8a9c0aaec6b597d59819bc8c94d402768f906e1380403f6573a65b",
+    "type": "jpeg",
+    "pixels": [
+      10157,
+      7358
+    ]
+  }
+]
