@@ -181,3 +181,21 @@ def test_low_dpi_scan_pages_are_detected_and_missing_sr_model_falls_back(tmp_pat
     dv._SR.clear(); dv.SR_NOTES.clear()
     out = dv.upsample(np.zeros((10, 12), np.uint8), 2.0, 'realesrgan')
     assert out.shape == (20, 24) and dv.SR_NOTES and 'cubic' in dv.SR_NOTES[0]
+
+
+def test_resistor_hints_are_off_by_default_and_never_near_a_recognized_passive(monkeypatch):
+    from app import detector_proposals as dp
+    blank = np.zeros((2000, 2000), np.uint8)
+    page = dv.Page(gray=255 - blank, binary=blank, hlines=blank, vlines=blank, text=blank)
+    monkeypatch.setattr(dp, 'detect', lambda gray: [
+        {'cls': 'resistor', 'score': 0.9, 'bbox': [100, 100, 140, 260]},     # a recognized R sits beside it
+        {'cls': 'resistor', 'score': 0.85, 'bbox': [1000, 1000, 1040, 1160]}, # nothing recognized nearby: hint
+        {'cls': 'resistor', 'score': 0.6, 'bbox': [1500, 100, 1540, 260]},    # below the score threshold
+        {'cls': 'ic', 'score': 0.9, 'bbox': [1500, 1500, 1800, 1800]}])
+    passives = [(170, 180)]
+    assert dv.resistor_hints(page, passives) == []
+    monkeypatch.setenv('S2SDN_RESISTOR_HINTS', 'on')
+    hints = dv.resistor_hints(page, passives)
+    assert [h['bbox'] for h in hints] == [[1000, 1000, 1040, 1160]]
+    assert hints[0]['reason'].startswith('Possible missed part — confirm?') and 'ref' not in hints[0]
+    assert hints[0]['confidence'] <= 0.4
