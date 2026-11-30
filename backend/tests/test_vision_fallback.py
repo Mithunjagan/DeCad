@@ -63,6 +63,19 @@ def mock_provider(monkeypatch, calls, content=None, *, timeout=False):
     )
 
 
+@pytest.mark.parametrize('base, expected', [
+    ('https://provider.example', 'https://provider.example/v1'),
+    ('https://generativelanguage.googleapis.com/v1beta/openai/',
+     'https://generativelanguage.googleapis.com/v1beta/openai'),
+])
+def test_hosted_provider_keeps_explicit_base_path(readers, base, expected):
+    _, env, _ = readers
+    env.write_text(f'VISION_FALLBACK_URL={base}\nVISION_FALLBACK_MODEL=vision\n'
+                   'VISION_FALLBACK_API_KEY=test-key\n', encoding='utf-8')
+    endpoint, model, _ = model_runtime.vision_fallback_provider()
+    assert (endpoint, model) == (expected, 'vision')
+
+
 def analog_proposal(count):
     return ingestion.Circuit(
         components=[{'ref': 'R1', 'value': '10k'}],

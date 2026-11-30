@@ -118,7 +118,8 @@ def vision_fallback_provider():
         raise OperationError(error) from exc
     if url.scheme not in ('http', 'https') or not url.host or url.userinfo or url.query or url.fragment or not model:
         raise OperationError(error)
-    return (base_url if base_url.endswith('/v1') else base_url+'/v1', model, key)
+    endpoint = base_url+'/v1' if url.path == '/' else base_url
+    return endpoint, model, key
 
 
 async def _openai_vision(client, endpoint, model, key, prompt, images, timeout, max_tokens, schema, *, json_mode=False):
