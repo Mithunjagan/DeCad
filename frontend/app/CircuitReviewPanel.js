@@ -27,6 +27,8 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
  const busy=externalBusy||saving;
  const proof=useCadProof(request,projectId,busy,target==='kicad'||target==='kicad-observed'?'kicad':'orcad');
  const currentProof=proof?.signature===circuitSignature(circuit)?proof:null;
+ const sourceSize=circuit.image_metadata?.intake?.source_size;
+ const portraitUpload=source?.canRotate&&sourceSize?.[1]>sourceSize?.[0];
  const [hoverNet,setHoverNet]=useState(null);
  const hotspots=circuit.review_hotspots||[],sourceFrames=circuit.image_metadata?.source_frames||[];
  const sourcePages=[...new Set([...sourceFrames.map(f=>f.page),...hotspots.map(h=>h.page||1)])].sort((a,b)=>a-b);
@@ -155,6 +157,7 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
  const toggleHotspot=id=>update(confirmHotspot(circuit,id));
  return <WorkbenchDialog title="Review circuit" onClose={onClose} busy={busy} className={styles.dialog}>
   <div className={styles.scorecard}><VerificationRibbon circuit={circuit} design={currentProof?.design}/></div>
+  {portraitUpload&&<p className={`${styles.hint} ${styles.orientationHint}`}>This upload is in portrait orientation. If the drawing is sideways, close the review and select <strong>Rotate 90° and re-run</strong> on the uploaded sheet before exporting.</p>}
   <div className={styles.toolbar}>
    <div className={styles.summary}>
     <span className={errors.length?styles.attention:styles.valid}>{errors.length?`${errors.length} issues to fix`:'Structure checked'}</span>

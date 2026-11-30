@@ -63,6 +63,8 @@ The later speed branch recorded one real S4 upload at **117.7 s** before its mer
 
 Low-resolution whole sheets, phone photos, blurred scans, and 200 dpi scans can lose pin labels or be refused. Clean analog and mixed-symbol drawings can also be incomplete when references and part numbers are unclear. A proposal can look plausible with missing parts or wiring. Use the source comparison and review notes before approving export.
 
+On the S1/S4 judge-input run, both phone-style images returned a GPU-memory refusal with a straight-on-scan suggestion. Both sideways images returned partial proposals with zero exact pin checkpoints. Close a sideways review and use **Rotate 90° and re-run** on the uploaded sheet. The upright retries recovered 54/56 S1 and 69/72 S4 checkpoints. [Judge-input results](evidence/overnight-codex/REPORT.md#judge-input-robustness)
+
 ## Live judging: image to Capture PCB netlist
 
 1. Attach the judge's digital schematic to the assistant. During recognition, show the current stage, elapsed time, and running part, pin, and net counts. DeCad opens **Review circuit** when the proposal is ready.

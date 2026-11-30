@@ -29,7 +29,7 @@
 
 ## If a step stalls or fails
 
-- **Recognition is slow or refuses the file.** “This input needs a clearer view or more time. I’ll show the review and export steps from the saved recognition for another sheet.” Use **Load saved recognition**, choose the saved JSON and matching source, then **Open review**. For a sideways image, use **Rotate 90° and retry**.
+- **Recognition is slow or refuses the file.** “This input needs a clearer view or more time. I’ll show the review and export steps from the saved recognition for another sheet.” Use **Load saved recognition**, choose the saved JSON and matching source, then **Open review**. For a sideways sheet, close the review and choose **Rotate 90° and re-run** on the upload. Both tested sideways sheets recovered their clean-sheet checkpoint scores after rotation.
 - **Capture or the PCB check fails.** “The export check flagged this step. Here is the exact warning and the review it used.” Show the warning. Use the preflight-verified fallback if available, and identify it as a separate sheet.
 
 [Demo walkthrough](DEMO.md) · [Overnight validation](evidence/overnight-codex/REPORT.md)

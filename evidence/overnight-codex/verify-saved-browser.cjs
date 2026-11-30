@@ -168,12 +168,52 @@ async function runCase(browser, client, sample, ref,receipt) {
  } finally {await context.close();}
 }
 
+async function verifyPortrait(browser,client,fixture) {
+ const pid='Overnight-Portrait';
+ const proposal=JSON.parse(fs.readFileSync(fixture,'utf8'));
+ assert(proposal.image_metadata.intake.source_size[1]>proposal.image_metadata.intake.source_size[0]);
+ assert.equal((await client.request('POST','/projects',Buffer.from(JSON.stringify({name:pid})),{'content-type':'application/json'})).status,200);
+ const page=await browser.newPage({viewport:{width:1500,height:950}});
+ const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ try{
+  await page.route('**/*',async route=>{
+   const request=route.request(),url=new URL(request.url()),p=url.pathname;
+   if(url.origin!==origin||p.endsWith('/events'))return route.abort();
+   if(p==='/api/vision/status')return route.fulfill({json:{ready:false}});
+   if(p==='/api/ai/chat')return route.fulfill({json:{proposal,reply:'Review the recognized circuit.'}});
+   if(p.startsWith('/api/')){
+    const type=request.headers()['content-type'];
+    return route.fulfill(await client.request(request.method(),p.slice(4)+url.search,request.postDataBuffer(),type?{'content-type':type}:{}));
+   }
+   const file=staticFile(p);
+   if(fs.statSync(file,{throwIfNoEntry:false})?.isFile())return route.fulfill({path:file,contentType:mime[path.extname(file)]});
+   return route.fulfill({status:404});
+  });
+  await page.goto(origin,{waitUntil:'domcontentloaded'});
+  await page.locator('.project-item-card').filter({hasText:pid}).locator('.project-select').click();
+  await page.locator('input[type=file][multiple]').setInputFiles(path.join(__dirname,'variants/S1/rotate-90.jpg'));
+  const review=page.getByRole('dialog',{name:'Review circuit',exact:true});
+  await review.getByText(/This upload is in portrait orientation/).waitFor({timeout:45000});
+  await review.getByRole('button',{name:'Close dialog'}).click();
+  await page.getByRole('button',{name:'Rotate 90° and re-run',exact:true}).waitFor();
+  assert.deepEqual(errors,[]);
+  return {portraitNotice:true,rotateActionVisible:true,replayedProposal:true,pageErrors:errors};
+ }finally{await page.context().close();}
+}
+
 (async()=>{
  const client=appClient();
  let browser;
  try{
   assert(fs.existsSync(path.join(build,'server/app/index.html')),'Run npm run build in frontend first.');
   browser=await chromium.launch({channel:'msedge',headless:true,args:['--disable-gpu','--disable-extensions','--renderer-process-limit=1']});
+  if(process.argv[2]==='--portrait-fixture'){
+   const result=await verifyPortrait(browser,client,process.argv[3]);
+   fs.writeFileSync(path.join(__dirname,'portrait-browser.json'),JSON.stringify(result,null,2)+'\n');
+   console.log(JSON.stringify(result));
+   return;
+  }
   for(const [sample,ref] of cases){
    const receipt={sample:`S${sample}`,ref,passed:false};
    try{await runCase(browser,client,sample,ref,receipt);}

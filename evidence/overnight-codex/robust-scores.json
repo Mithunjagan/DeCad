@@ -1,0 +1,98 @@
+{
+  "S1/half-left.jpg": {
+    "parts_gt": 28,
+    "parts_found": 17,
+    "parts_spurious": 0,
+    "values_ok": 17,
+    "pins_gt": 56,
+    "pins_exact": 18
+  },
+  "S1/image-300dpi.pdf": {
+    "parts_gt": 28,
+    "parts_found": 25,
+    "parts_spurious": 0,
+    "values_ok": 23,
+    "pins_gt": 56,
+    "pins_exact": 47
+  },
+  "S1/jpeg-q40.jpg": {
+    "parts_gt": 28,
+    "parts_found": 25,
+    "parts_spurious": 0,
+    "values_ok": 25,
+    "pins_gt": 56,
+    "pins_exact": 54
+  },
+  "S1/rotate-90.jpg": {
+    "parts_gt": 28,
+    "parts_found": 11,
+    "parts_spurious": 1,
+    "values_ok": 11,
+    "pins_gt": 56,
+    "pins_exact": 0
+  },
+  "S1/skew-2.jpg": {
+    "parts_gt": 28,
+    "parts_found": 24,
+    "parts_spurious": 2,
+    "values_ok": 24,
+    "pins_gt": 56,
+    "pins_exact": 52
+  },
+  "S4/half-left.jpg": {
+    "parts_gt": 30,
+    "parts_found": 19,
+    "parts_spurious": 0,
+    "values_ok": 18,
+    "pins_gt": 72,
+    "pins_exact": 47
+  },
+  "S4/image-300dpi.pdf": {
+    "parts_gt": 30,
+    "parts_found": 24,
+    "parts_spurious": 1,
+    "values_ok": 23,
+    "pins_gt": 72,
+    "pins_exact": 54
+  },
+  "S4/jpeg-q40.jpg": {
+    "parts_gt": 30,
+    "parts_found": 25,
+    "parts_spurious": 0,
+    "values_ok": 24,
+    "pins_gt": 72,
+    "pins_exact": 69
+  },
+  "S4/rotate-90.jpg": {
+    "parts_gt": 30,
+    "parts_found": 21,
+    "parts_spurious": 1,
+    "values_ok": 20,
+    "pins_gt": 72,
+    "pins_exact": 0
+  },
+  "S4/skew-2.jpg": {
+    "parts_gt": 30,
+    "parts_found": 27,
+    "parts_spurious": 1,
+    "values_ok": 25,
+    "pins_gt": 72,
+    "pins_exact": 59
+  },
+  "S1/rotate-90.jpg (rotated upright)": {
+    "parts_gt": 28,
+    "parts_found": 25,
+    "parts_spurious": 0,
+    "values_ok": 25,
+    "pins_gt": 56,
+    "pins_exact": 54
+  },
+  "S4/rotate-90.jpg (rotated upright)": {
+    "parts_gt": 30,
+    "parts_found": 25,
+    "parts_spurious": 0,
+    "values_ok": 24,
+    "pins_gt": 72,
+    "pins_exact": 69
+  }
+}

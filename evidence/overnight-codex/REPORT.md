@@ -7,7 +7,7 @@ Branch `repair/main-plan`, started at `demo-v0.4` (`90b99fb`) on 30 November 202
 | 1. Saved recognition | Partial | Added JSON + matching sheet import. The sheet opens locally, while project backup and source validation run in the background. Autosave and explicit save use the resulting revision. Fixed a Windows SQLite session-file lock found during teardown. | Edge used the real review endpoints in-process. S1 0.56 s, S4 0.65 s and S2 0.47 s from **Open review** to the dialog. Images decoded by 0.71 s across all three runs. IC hover, Quick Fix and reopen passed 3/3. Capture open and netlist button checks used fixtures. |
 | 2. Export fidelity audit | Done | The exact exporter preserves reviewed pin IDs and groups. Each reviewed singleton has a labeled stub. Native generation withholds mismatched PCB artifacts. | The licensed rerun matched **802/802 nets and 1,367/1,367 pin assignments** across S1, S3, S4 and S5. DSN export and readback took 20.04–90.27 s per sheet. PCB netlist and comparison took 0.71–1.45 s. [Stage receipts](audit-stages.json) |
 | 3. Fresh live soak | Done | All four real app flows completed. The runner closed its own Capture process before netlisting. S1 and S4 required a force-close of the verified session after the normal close timed out. | 4/4 fresh CUDA OCR, 4/4 DSN readbacks, 4/4 native opens and verified closes, and 4/4 PCB comparisons. The PCB files matched 803/803 nets and 1,369/1,369 pin assignments. [Stage receipts](soak-stages.json) |
-| 4. Judge-input robustness | Partial | Generated the six specified copies for each of S1 and S4. The robustness runner retains any returned proposal at the review step. | 12/12 S1/S4 copies passed file-header and format checks. The two source hashes match `demo-v0.4`. Fresh recognition stayed at 0/12. [Variant receipts](variant-headers.json) |
+| 4. Judge-input robustness | Done | Portrait reviews point to the app's rotation action before export. The two phone-style inputs received actionable GPU-memory refusals. | 12/12 fresh requests completed, 10 returned reviews, 2 refused, 0 crashed or timed out, and 0 applied or exported a variant. Both sideways sheets recovered their clean-sheet checkpoint scores after one clockwise retry. [Variant receipts](variant-headers.json) · [Recognition receipts](robust-stages.json) |
 | 5. Netlist viewer | Done for the viewer and downloads | Search by net, reference or `ref.pin`, show net and pin counts, show native warnings, download exact `pstxnet.dat` bytes and connectivity as KiCad XML. The design archive includes netlists for the current DSN revision. | Edge passed the viewer and both fixture-backed downloads on 3/3 flows. KiCad XML reproduced 121/121 connected nets and 145/145 pins from the old S2 native file, and 162/162 and 287/287 from the old S4 native file. These are XML fidelity checks against native files. |
 | 6. Demo docs | Done | Updated the walkthrough and added a one-page judge cheat sheet. Licensed preflight checks running Capture and OCR jobs before probing. | [Demo](../../DEMO.md) · [Judge cheat sheet](../../JUDGE_CHEATSHEET.md) |
 
@@ -39,6 +39,21 @@ The four fresh proposals scored **228/245 exact pin checkpoints**, **102/117 ann
 
 In a separate fresh S3 rehearsal, the visible source label established U83 as `74BCT2244`. The review correction from `74BCI2244` took 0.97 s through the review API. The corrected value appeared in the licensed DSN readback and in KiCad XML derived from the native PCB files. The run preserved 295/295 nets and 520/520 assigned pins. The Capture process opened and closed before netlisting. [Source crop](S3-U83-review.jpg) · [Review correction receipts](soak-review-fix-stages.json)
 
+## Judge-input robustness
+
+Each cell gives annotated parts found, exact pin checkpoints and fresh recognition time. The crop rows are scored against the full original sheet to show how much information the crop retained. Refusals use the actual app response. [Scores](robust-scores.json) · [All timings and notices](robust-stages.json)
+
+| Variant | S1 | S4 |
+| --- | --- | --- |
+| Left-half crop | 17/28 parts, 18/56 pins, 77.60 s | 19/30 parts, 47/72 pins, 71.73 s |
+| 300 dpi image PDF | 25/28 parts, 47/56 pins, 101.61 s | 24/30 parts, 54/72 pins, 104.12 s |
+| JPEG quality 40 | 25/28 parts, 54/56 pins, 97.14 s | 25/30 parts, 69/72 pins, 92.68 s |
+| Phone-style photo | HTTP 422, 24.15 s | HTTP 422, 39.60 s |
+| Sideways 90° | 11/28 parts, 0/56 pins, 71.85 s | 21/30 parts, 0/72 pins, 96.14 s |
+| 2° skew | 24/28 parts, 52/56 pins, 88.27 s | 27/30 parts, 59/72 pins, 99.30 s |
+
+The sideways proposals had no exact scored pin checkpoints. On the existing **Rotate 90° and re-run** path, the API wrote a clockwise copy and fresh OCR recovered **54/56** S1 checkpoints in 95.40 s and **69/72** S4 checkpoints in 93.63 s. Both used CUDA. Edge verified the portrait review notice and the existing rotation action using the recorded S1 proposal. On the two phone-style inputs, the app reported GPU memory pressure and suggested a straight-on scan or closing other GPU programs. [Rotation receipts](rotate-retry-stages.json) · [Browser check](portrait-browser.json)
+
 ## Verification and reproduction
 
 - Backend targeted gate, 33 passed and 1 native test deselected. Run from `backend` with KiCad CLI on `PATH`.
@@ -48,11 +63,15 @@ In a separate fresh S3 rehearsal, the visible source label established U83 as `7
   ```
 
 - Frontend, 35/35 unit tests, production build, and browser receipts. Run `npm test` and `npm run build` from `frontend`, then `node evidence/overnight-codex/verify-saved-browser.cjs` from the root. This harness intercepts requests to the built site and runs the real review API through FastAPI TestClient. Capture responses are fixtures. [Browser timings and checks](saved-browser.json)
+- The final Edge regression passed the saved-review flow again on S1, S4 and S2, with all three dialogs opening within 0.63 s. The portrait check uses `verify-saved-browser.cjs --portrait-fixture <S1-rotate-90.review.json>` with the raw proposal saved by the robustness runner. [Final saved-review receipts](saved-browser-resumed.json)
+- The native commands run from the repository root with `backend/.venv/Scripts/python.exe evidence/overnight-codex/native-rehearsal.py audit|soak|robust --until <IST deadline>`. The additional correction uses `soak --case S3 --value-fix U83=74BCT2244`. The two upright retries use `robust --case S1/rotate-90.jpg --case S4/rotate-90.jpg --rotate-retry`. Each mode runs its cases serially.
 - To re-audit the retained native files and plan the new singleton stubs, run `backend/.venv/Scripts/python.exe evidence/overnight-codex/audit-receipts.py --plan-routing` from the root. The pre-existing local artifact paths are recorded in `audit-before.json`.
-- After the machine is idle, run `backend/.venv/Scripts/python.exe evidence/overnight-codex/native-rehearsal.py saved --until 2026-12-01T07:00:00+05:30`. The same runner accepts `audit`, `soak`, and `robust`. Before `robust`, run `backend/.venv/Scripts/python.exe evidence/overnight-codex/make-variants.py` to prepare the copies under this evidence folder.
+- Before `robust`, run `backend/.venv/Scripts/python.exe evidence/overnight-codex/make-variants.py` to prepare the generated copies under this evidence folder.
 
 ## Shared machine
 
 `Capture.exe` PID 74832 was present at the initial 23:17 check and pointed to a prior S4 netlist QA project. The automated guard saw it active in all 130 polls from 23:40:05 to 00:46:44 IST. Separate recognition jobs and native Tcl readers appeared during retries. The first session reached its 00:47 cutoff with zero new licensed Capture or OCR rehearsal jobs started. [Process checks](busy-checks.jsonl)
 
 The first session finished at 00:55 IST. At 03:48 the host still showed PID 74832 with the same start time and prior S4 QA command, no parent, and no main window. The archived DSN hash matched its known netlist revision. I ended that verified orphan and resumed after a fresh process check. The licensed audit finished by 04:02 IST. `demo-v0.4` resolves to `90b99fb`.
+
+All five Capture sessions launched during the resumed soak and correction were closed and checked before netlisting. Two required an exact-PID force-close after the normal close timed out. The runner and browser sessions exited. The resumed work finished before 07:00 IST.

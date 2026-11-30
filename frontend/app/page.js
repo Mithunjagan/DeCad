@@ -26,7 +26,7 @@ const isRasterName = name => /\.(png|jpe?g|webp|bmp|tiff?)$/i.test(name || '');
 const reviewSource = (pid, name, proposal) => {
   if (!name) return null;
   const file = proposal?.image_metadata?.prepared_source || name;
-  return { name: file, path: `/projects/${pid}/file?name=${encodeURIComponent('references/' + file)}` };
+  return { name: file, path: `/projects/${pid}/file?name=${encodeURIComponent('references/' + file)}`, canRotate: isRasterName(name) };
 };
 
 const f = async (path, opts = {}) => {

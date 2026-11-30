@@ -33,12 +33,12 @@ def active():
     return json.loads(subprocess.check_output([*PS,'-Command',PROCESSES],encoding='utf-8',timeout=20))
 
 
-def idle(deadline,owned=()):
+def idle(deadline):
     while True:
         now=datetime.now(deadline.tzinfo)
         if now>=deadline:
             raise TimeoutError('Machine stayed busy until the rehearsal deadline.')
-        blockers=[p for p in active() if p['ProcessId'] not in owned]
+        blockers=active()
         if not blockers:return
         print(json.dumps({'blocked_at':now.isoformat(),'processes':[(p['ProcessId'],p['Name']) for p in blockers]}),flush=True)
         time.sleep(min(15,max(0,(deadline-now).total_seconds())))
@@ -82,7 +82,7 @@ class RecognizerRefusal(RuntimeError):
     pass
 
 
-def run_case(client,mode,sample,source,deadline,rows,workspace,value_fix=None):
+def run_case(client,mode,sample,source,deadline,rows,workspace,value_fix=None,rotate_retry=False):
     pid=f'{mode}-{source.stem.replace(" ","-")[:39]}-{sample}-{time.time_ns()}'
     base=f'/projects/{pid}'
     project_path=None
@@ -135,6 +135,11 @@ def run_case(client,mode,sample,source,deadline,rows,workspace,value_fix=None):
 
     payload(client.post('/projects',json={'name':pid}))
     attached=step('upload',upload)
+    if rotate_retry:
+        def rotate_source():
+            target=payload(client.post(base+'/attachments/rotate',json={'path':attached,'quarter_turns':1}))['path']
+            return target,{'file':Path(target).name,'clockwise_quarter_turns':1}
+        attached=step('rotate source clockwise',rotate_source)
     try:
         if mode in ('soak','robust'):
             idle(deadline)
@@ -225,6 +230,7 @@ def main():
     parser.add_argument('--until',required=True,help='ISO finish time with offset, e.g. 2026-12-01T07:00:00+05:30')
     parser.add_argument('--case',action='append',help='Run only a named case, e.g. S3 or S4/phone-style.jpg.')
     parser.add_argument('--value-fix',help='Apply a source-checked REF=VALUE correction to a single soak review.')
+    parser.add_argument('--rotate-retry',action='store_true',help='Use the app’s rotation action before recognizing the sideways variants.')
     args=parser.parse_args()
     deadline=datetime.fromisoformat(args.until)
     if deadline.tzinfo is None:deadline=deadline.replace(tzinfo=ZoneInfo('Asia/Kolkata'))
@@ -252,10 +258,12 @@ def main():
         by_name={(f'S{n}/{source.name}' if args.mode=='robust' else f'S{n}'):(n,source) for n,source in cases}
         if unknown:=set(args.case)-by_name.keys():parser.error('Unknown case(s): '+', '.join(sorted(unknown)))
         cases=[by_name[name] for name in dict.fromkeys(args.case)]
+    if args.rotate_retry and (args.mode!='robust' or any(source.name!='rotate-90.jpg' for _,source in cases)):
+        parser.error('--rotate-retry requires explicit robust rotation cases.')
     with TestClient(app) as client:
         payload(client.get('/auth/dev'))
         for sample,source in cases:
-            try:run_case(client,args.mode,sample,source,deadline,rows,workspace,value_fix)
+            try:run_case(client,args.mode,sample,source,deadline,rows,workspace,value_fix,args.rotate_retry)
             except RecognizerRefusal:continue
             except (RuntimeError,subprocess.SubprocessError) as error:
                 print(f'{args.mode} {source.name}: {error}',file=sys.stderr,flush=True);failures+=1
