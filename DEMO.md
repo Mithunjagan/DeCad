@@ -33,12 +33,13 @@ backend/.venv/Scripts/python.exe tools/eval/wiring_metric.py tools/eval/ground_t
 ## Startup
 
 1. Use the [native setup guide](docs/SETUP.md) to configure KiCad, the CUDA OCR Python, and OrCAD Capture if showing native export. Keep `VISION_FALLBACK_API_KEY=` blank in `backend/.env` for the demo.
-2. From the repository root, run the setup check and launcher. In the workbench at [localhost:3100](http://localhost:3100/), choose **Open local workspace** and create a demo project.
-3. Check the configured CUDA worker and confirm an upload reports CUDA verification. Keep OCR runs serial. Save a reviewed S4 proposal in a separate demo project for the walkthrough.
+2. From the repository root, run the setup check and launcher. Restart the local servers if switching from an earlier build. Open the local workspace and create a demo project. [Workbench](http://localhost:3100)
+3. Run **Demo preflight** once the servers are up. It checks both services, NVIDIA visibility, more than 3 GB free RAM, the OrCAD licence by opening and closing a test DSN through Capture's licensed reader, KiCad CLI, and idle OCR. A failed check produces exit code `1`. Keep a reviewed S4 proposal in a separate demo project for the walkthrough.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\check_setup.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start-native.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\demo_preflight.ps1
 ```
 
 ## Upload-to-review timing
@@ -58,7 +59,7 @@ Low-resolution whole sheets, phone photos, blurred scans, and 200 dpi scans can 
 
 ## Live judging: image to Capture PCB netlist
 
-1. Attach the judge's digital schematic to the assistant. DeCad uploads and recognizes the sheet automatically and opens **Review circuit**.
+1. Attach the judge's digital schematic to the assistant. During recognition, show the current stage, elapsed time, and running part, pin, and net counts. DeCad opens **Review circuit** when the proposal is ready.
 2. Use **Compare source → Show ICs** to inspect a part and its observed pins. Correct source-supported errors in **Components** or **Fix on sheet**, then save the review.
 3. Select **OrCAD · exact pins + wires**, confirm the review, and click **Generate & verify OrCAD .DSN**. Show the Capture readback result and any routing or footprint warnings.
 4. Click **Open in OrCAD Capture**. In the Capture project tree, expand the design and **SCHEMATIC1**, then open **PAGE1** to show the schematic.
@@ -85,14 +86,20 @@ A failed stage does not establish the downstream result.
 [Complete step receipts](evidence/demo-s2-capture-20261130/stages.json) · [Run log](evidence/demo-s2-capture-20261130/run.log) · [Error log](evidence/demo-s2-capture-20261130/error.log)
 <!-- sample2-timing:end -->
 
-### Netlist retest with Capture open
+### Working flow timings
 
-One run per saved design through the app's **Saved OrCAD design** dialog. The timer for **Open in OrCAD Capture** ends when the native window and DSN lock are visible. The viewer timing starts after the netlist response. Both copies stayed open through the viewer check and both DSN hashes matched before and after netlisting. Capture displayed the projects as read-only during this retest.
+For Sample 2, use the original rehearsal times for steps 1–3 and the passing snapshot retest for steps 4–6. The Sample 4 column covers its saved-design retest. Each timing is from one run of the listed step.
 
-| Saved design | Open in Capture | Generate native netlist | Show `pstxnet.dat` in app | Native files |
-|---|---:|---:|---:|---:|
-| Sample 2 rehearsal export | 15.785 s | 0.818 s | 0.076 s | 3/3 |
-| Sample 4 verified export | 20.021 s | 1.461 s | 0.077 s | 3/3 |
+| Step | Sample 2 | Sample 4 saved design |
+|---|---:|---:|
+| Upload → Review circuit | 299.422 s | — |
+| Review and fix | 3.451 s | — |
+| Generate and verify .DSN | 35.988 s | — |
+| Open in Capture | 15.785 s | 20.021 s |
+| Generate native netlist | 0.818 s | 1.461 s |
+| Show `pstxnet.dat` in app | 0.076 s | 0.077 s |
+
+Both retests generated 3/3 native files. The open timer ends when the native window and DSN lock are visible. The viewer timer starts after the netlist response. Capture identified the two open projects as read-only. Both projects stayed open through the viewer check and both saved DSN hashes matched before and after netlisting.
 
 Command from the repository root `node evidence/capture-snapshot-rehearsal-20261130/verify-live.cjs`. [Stage receipts](evidence/capture-snapshot-rehearsal-20261130/stages.json)
 
