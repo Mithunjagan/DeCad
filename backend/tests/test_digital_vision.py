@@ -148,3 +148,15 @@ def test_split_pin_digit_requires_agreeing_readers_duplicate_number_and_row_fami
                    {4:('17',['OUT0'])}, {4:('2',['OUT0'])}):
         reads=original();reads.update(change)
         assert dv.recover_split_pin_digits(rows,reads)==[]
+
+
+def test_passive_value_slips_and_punctuated_references():
+    from app.digital_vision import passive_value, normalize_ref
+    assert passive_value('!x00') == '1K00' and passive_value('1K0C') == '1K00' and passive_value('IKOO') == '1K00'
+    assert passive_value('330R') == '330R' and passive_value('74F244') == '74F244'
+    assert normalize_ref('>R15') == 'R15' and normalize_ref('DD1') is None
+
+
+def test_wide_value_slips_only_make_standard_values():
+    from app.digital_vision import passive_value
+    assert passive_value('!4R15') == '!4R15' and passive_value('1K0D') == '1K00'

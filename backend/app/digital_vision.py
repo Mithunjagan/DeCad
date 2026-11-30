@@ -865,6 +865,7 @@ def _is_outline(s, bxs, tol):
 
 
 def normalize_ref(text):
+    text = re.sub(r'^[^A-Za-z0-9]+|[^A-Za-z0-9]+$', '', text)   # '>R15': a label arrow fused to the reference
     t = text.upper().replace('O', '0') if text[:1].upper() in 'UR' else text.upper()
     t = re.sub(r'^(U|R|C|J|P)[\-_.]?', r'\1', t)
     return t if REF_RE.match(t) else None
@@ -1437,11 +1438,19 @@ def resolve_strip_rows(observations, vocab, ch):
 
 
 def passive_value(text):
-    """Resistor/capacitor values read with letter-for-digit slips: IKOO -> 1K00, 33OR -> 330R."""
+    """Resistor/capacitor values read with letter-for-digit slips: IKOO -> 1K00, 33OR -> 330R,
+    !x00 -> 1K00, 1K0C -> 1K00. Only inside the value grammar (digits, one multiplier, digits)."""
     t = text.upper()
-    if re.fullmatch(r'[0-9IOL]{1,4}[KMRUNP][0-9IOL]{0,3}', t) and re.search(r'\d', t.replace('O', '0').replace('I', '1')):
-        head = re.match(r'[0-9IOL]+', t).group(0)
-        return head.replace('O', '0').replace('I', '1').replace('L', '1') + t[len(head)] +             t[len(head) + 1:].replace('O', '0').replace('I', '1').replace('L', '1')
+    m = re.fullmatch(r'([0-9IOL!|]{1,4})([KMRUNPX])([0-9IOL!|CDQ]{0,3})', t)
+    slips = re.search(r'[!|X]', t) or re.search(r'[CDQ]', m.group(3)) if m else None
+    # The wider slips (! | for 1, C D Q for 0, X for K) only yield standard values: at most three
+    # significant digits (1K00, 4K7, 330R). A pin-name caption such as !4R15 stays unread.
+    if m and slips and len(m.group(1)) + len(m.group(3)) > 3:
+        return t
+    if m and re.search(r'\d', t.replace('O', '0').replace('I', '1')):
+        one = str.maketrans({'O': '0', 'I': '1', 'L': '1', '!': '1', '|': '1'})
+        tail = m.group(3).translate(one).translate(str.maketrans({'C': '0', 'D': '0', 'Q': '0'}))
+        return m.group(1).translate(one) + ('K' if m.group(2) == 'X' else m.group(2)) + tail
     return t
 
 

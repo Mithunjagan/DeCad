@@ -373,3 +373,16 @@ Gemini fallback: 0/22 accepted circuits, 77–98 s/image, frequent 429/503 → d
 - Compare source now has independent Show ICs and Review regions toggles. Recognized bodies use stored source coordinates. Hover shows a magnified crop and the observed pin-to-net map. The body opens its component row, and a pin dot opens its net. Unmatched geometry is skipped.
 - Frontend tests passed 33/33 with `npm test` from frontend. Browser verified both saved sample reviews, Sample 1 U10 and Sample 4 U31, with `node evidence/ic-overlay-20261130/verify-browser.cjs`. Verified each overlay toggle, hover crop, traced wires, pin navigation, and component row focus and scroll. Screenshots and browser receipts are under `evidence/ic-overlay-20261130/`.
 - The browser test used saved recognition outputs. No backend files changed.
+
+## TODO if time allows — Capture part aliases in the recognition catalog
+
+Found 2026-11-30: `backend/app/orcad_index.tcl` exports only package names, so part aliases stored inside
+Capture packages never reach `recognition-catalog.sqlite`. Examples: 74F161 / 74F163 (aliases beside 74F161A/74F163A
+in Counter.olb), 74BCT2244 (alias in BusDriverTransceiver.olb). Not in any .olb at all: TC514100 (needs a custom
+library). AM2910 and IDT7210 exist only as AM2910A / IDT7210L.
+Plan:
+1. New script (do not change orcad_index.tcl): per package also walk `DboPackageAliasesIter` and emit alias rows.
+2. Build a NEW catalog snapshot (builder refuses to overwrite); point only the test worktree at it via
+   `S2SDN_COMPONENT_CATALOG`.
+3. Re-run the value-snap dry run on S1–S5 (must be 0 wrong snaps), then the replay gate (>= 54/63/69/42) and full suite.
+Run only when no Capture/OCR process is running (Codex owns the Capture export path).

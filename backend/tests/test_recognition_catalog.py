@@ -34,3 +34,21 @@ def test_pin_inheritance_preserves_numbers_and_does_not_choose_packages(tmp_path
         connection.execute("UPDATE metadata SET value='0'")
     assert not pin_tables('Child',path)
     assert correct_literal('Ch1ld',path)=='Ch1ld'
+
+
+def test_marking_snap_removes_one_extra_character_only_when_unique_and_package_fits(tmp_path):
+    from app.recognition_catalog import snap_marking
+    path = tmp_path / 'catalog.sqlite'
+    with sqlite3.connect(path) as connection:
+        connection.executescript('CREATE TABLE metadata(key TEXT,value TEXT);'
+                                 "INSERT INTO metadata VALUES('complete','1');"
+                                 'CREATE TABLE names(normalized TEXT,package INTEGER);'
+                                 'CREATE TABLE packages(id INTEGER,source TEXT,name TEXT,pins TEXT,parent TEXT);')
+        pins14 = json.dumps({str(i): ['x'] for i in range(1, 15)})
+        connection.execute("INSERT INTO packages VALUES(1,'lib','74F10',?,NULL)", (pins14,))
+        connection.execute("INSERT INTO packages VALUES(2,'lib','74F181',?,NULL)", (json.dumps({str(i): ['x'] for i in range(1, 25)}),))
+        connection.executemany('INSERT INTO names VALUES(?,?)', [('74F10', 1), ('74F181', 2)])
+    assert snap_marking('74F103', 6, path) == '74F10'          # extra digit removed
+    assert snap_marking('74F103', 20, path) is None            # 14-pin package cannot hold pin 20
+    assert snap_marking('74F161', 16, path) is None            # substitution (161 -> 181) is never made
+    assert snap_marking('74F10', 6, path) is None              # exact names stay

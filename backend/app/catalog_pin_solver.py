@@ -45,6 +45,16 @@ def normalize_graph(graph, *, tokens=None):
         if len(options)==1:component['value']=options.pop();claimed.add(component['value'])
     # Graph-only observations still carry package evidence; pixel crops are optional.
     occupied={(p['ref'],str(p['pin'])) for n in graph['nets'] for p in n['nodes']}
+    from .recognition_catalog import snap_marking
+    for component in graph['components']:
+        ref=component['ref']
+        if not re.fullmatch(r'(?:U|IC)[A-Za-z0-9_]*',ref,re.I) or component.get('value','').upper() in ('','UNKNOWN'):continue
+        numbers=[int(p) for r,p in occupied if r==ref and p.isdigit()]
+        snapped=snap_marking(component['value'],max(numbers) if numbers else None)
+        if snapped:
+            meta.setdefault('value_snaps',{})[ref]={'read':component['value'],'catalog':snapped}
+            graph.setdefault('warnings',[]).append(f"{ref}: read '{component['value']}', corrected to catalog part {snapped} (one extra character; package fits the pins read).")
+            component['value']=snapped
     replacements={};ceilings={}
     for component in graph['components']:
         ref=component['ref']
