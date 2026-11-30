@@ -29,10 +29,12 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'backend'))
-from app.sexpr import parse  # noqa: E402
+from app.sexpr import Atom, TOKEN, dump  # noqa: E402
 
-CLASSES = ['resistor', 'capacitor', 'inductor', 'diode', 'led', 'npn', 'pnp', 'nmos', 'pmos', 'opamp', 'ic',
+# npn+pnp -> bjt and nmos+pmos -> mosfet: same pin geometry; polarity can come from the text later.
+CLASSES = ['resistor', 'capacitor', 'inductor', 'diode', 'led', 'bjt', 'mosfet', 'opamp', 'ic',
            'switch', 'connector', 'ground', 'power', 'junction']
+MERGE = {'npn': 'bjt', 'pnp': 'bjt', 'nmos': 'mosfet', 'pmos': 'mosfet'}
 PAPER = {'A5': (210, 148), 'A4': (297, 210), 'A3': (420, 297), 'A2': (594, 420), 'A1': (841, 594), 'A0': (1189, 841),
          'A': (279.4, 215.9), 'B': (431.8, 279.4), 'C': (558.8, 431.8), 'D': (863.6, 558.8), 'E': (1117.6, 863.6),
          'USLetter': (279.4, 215.9), 'USLegal': (355.6, 215.9), 'USLedger': (431.8, 279.4)}
@@ -42,6 +44,22 @@ DPI = 300
 
 
 # ------------------------------------------------------------------ s-expression helpers
+def parse(text):
+    """app.sexpr.parse, but tolerant of raw control characters inside quoted strings."""
+    stack, roots = [], []
+    for match in TOKEN.finditer(text):
+        token = match.group(1)
+        if token == '(':
+            node = []
+            (stack[-1] if stack else roots).append(node)
+            stack.append(node)
+        elif token == ')':
+            stack.pop()
+        else:
+            stack[-1].append(json.loads(token, strict=False) if token.startswith('"') else Atom(token))
+    return roots[0]
+
+
 def kids(node, name):
     return [n for n in node if isinstance(n, list) and n and n[0] == name]
 
@@ -179,9 +197,14 @@ def transform(points, at, mirror):
     return out
 
 
-def sheet_items(path):
-    """(paper mm, [(class, box_mm, pins_mm, lib_id)]) for one schematic file."""
-    tree = parse(path.read_text(encoding='utf-8'))
+def zigzag(symbol):
+    """A resistor drawn as a zigzag polyline (no rectangle body)."""
+    graphics = [i for sub in kids(symbol, 'symbol') for i in sub if isinstance(i, list) and i and i[0] in ('rectangle', 'polyline')]
+    return not any(g[0] == 'rectangle' for g in graphics) and any(len(kids(kid(g, 'pts') or [], 'xy')) >= 5 for g in graphics)
+
+
+def sheet_items(tree):
+    """(paper mm, [(class, box_mm, pins_mm, lib_id, ref, style)]) for one parsed schematic."""
     paper = kid(tree, 'paper')
     size = PAPER.get(str(paper[1]) if paper else 'A4', (297, 210))
     if paper and str(paper[1]) == 'User':
@@ -196,6 +219,7 @@ def sheet_items(path):
         if symbol is None:
             continue
         cls = classify(lib_id, symbol)
+        cls = MERGE.get(cls, cls)
         unit = int(num(kid(inst, 'unit'), 1, 1))
         style = int(num(kid(inst, 'convert') or kid(inst, 'body_style'), 1, 1))
         at = kid(inst, 'at')
@@ -209,12 +233,48 @@ def sheet_items(path):
         pad = 0.4
         box = (min(xs) - pad, min(ys) - pad, max(xs) + pad, max(ys) + pad)
         pin_xy = [{**p, 'xy': transform([p['xy']], where, str(mirror[1]) if mirror else None)[0]} for p in pins]
-        items.append((cls, box, pin_xy, lib_id, prop(inst, 'Reference')))
+        style_tag = 'zigzag' if cls == 'resistor' and zigzag(symbol) else ''
+        items.append((cls, box, pin_xy, lib_id, prop(inst, 'Reference'), style_tag))
     for j in kids(tree, 'junction'):
         at = kid(j, 'at')
         x, y = num(at), num(at, 2)
-        items.append(('junction', (x - 0.8, y - 0.8, x + 0.8, y + 0.8), [], 'junction', ''))
+        items.append(('junction', (x - 0.8, y - 0.8, x + 0.8, y + 0.8), [], 'junction', '', ''))
     return size, items
+
+
+# ------------------------------------------------------------------ US-style variant
+_US = {}
+
+
+def us_library():
+    """R_US and C_Polarized_US graphics from KiCad's Device library (same pin positions as R / C_Polarized)."""
+    if not _US:
+        lib = parse((Path(kicad_cli()).parents[1] / 'share/kicad/symbols/Device.kicad_sym').read_text(encoding='utf-8'))
+        for sym in kids(lib, 'symbol'):
+            if str(sym[1]) in ('R_US', 'C_Polarized_US'):
+                _US[str(sym[1])] = sym
+    return _US
+
+
+def pin_spots(symbol):
+    return sorted((round(num(kid(pin, 'at')), 2), round(num(kid(pin, 'at'), 2), 2))
+                  for sub in kids(symbol, 'symbol') for pin in kids(sub, 'pin'))
+
+
+def us_style(tree):
+    """Swap box resistors / box polarised capacitors for US zigzag / curved-plate graphics. Returns count swapped."""
+    library, swapped = us_library(), 0
+    for symbol in kids(kid(tree, 'lib_symbols') or [], 'symbol'):
+        name = str(symbol[1]).split(':', 1)[-1].upper()
+        cls = classify(str(symbol[1]), symbol)
+        target = 'R_US' if cls == 'resistor' and not name.endswith('_US') and 'POT' not in name else                  'C_Polarized_US' if cls == 'capacitor' and ('POLARI' in name or name.startswith('CP')) and not name.endswith('_US') else None
+        if not target or target not in library or pin_spots(symbol) != pin_spots(library[target]):
+            continue
+        base = str(symbol[1]).split(':', 1)[-1]
+        subs = [[sub[0], str(sub[1]).replace(target, base, 1), *sub[2:]] for sub in kids(library[target], 'symbol')]
+        symbol[:] = [n for n in symbol if not (isinstance(n, list) and n and n[0] == 'symbol')] + subs
+        swapped += 1
+    return swapped
 
 
 # ------------------------------------------------------------------ rendering + augmentation
@@ -279,7 +339,7 @@ def augment(gray, boxes, rng):
     if rng.random() < 0.3:                                     # yellowed paper / faded ink
         img = 40 + img * rng.uniform(0.7, 0.85); tags.append('faded')
     img = np.clip(img, 0, 255).astype(np.uint8)
-    quality = int(rng.choice([95, 85, 70, 55]))
+    quality = int(rng.choice([85, 75, 60]))
     tags.append(f'jpeg{quality}')
     return img, b, quality, tags
 
@@ -317,13 +377,13 @@ def write_example(out, split, name, img, boxes, classes, quality, meta):
 
 
 def crop_boxes(boxes, classes, pins, x, y, size, w, h):
-    """Boxes inside a tile window (kept if >= 60% visible), clipped and shifted; pins likewise."""
+    """Boxes inside a tile window (kept, clipped, if >= 30% visible), shifted; pins likewise."""
     kb, kc, kp = [], [], []
     for (x0, y0, x1, y1), c, p in zip(boxes, classes, pins):
         cx0, cy0, cx1, cy1 = max(x0, x), max(y0, y), min(x1, x + size), min(y1, y + size)
         if cx1 <= cx0 or cy1 <= cy0:
             continue
-        if (cx1 - cx0) * (cy1 - cy0) < 0.6 * (x1 - x0) * (y1 - y0):
+        if (cx1 - cx0) * (cy1 - cy0) < 0.3 * (x1 - x0) * (y1 - y0):
             continue
         kb.append([cx0 - x, cy0 - y, cx1 - x, cy1 - y]); kc.append(c)
         kp.append([{**q, 'xy': [q['xy'][0] - x, q['xy'][1] - y]} for q in p])
@@ -339,87 +399,167 @@ def heldout_projects():
     return {c['project'] for c in cases if c['group'] in ('heldout', 'separate')}
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--out', type=Path, required=True)
-    ap.add_argument('--sources', type=Path, nargs='*', default=None, help='folders searched for .kicad_sch (default: KiCad demos)')
-    ap.add_argument('--variants', type=int, default=4, help='augmented copies per sheet')
-    ap.add_argument('--val-projects', type=int, default=4)
-    ap.add_argument('--limit', type=int, default=0, help='debug: only this many sheets')
-    args = ap.parse_args()
-    demos = Path(kicad_cli()).parents[1] / 'share' / 'kicad' / 'demos'
-    sources = args.sources or [demos]
+def prune(out, budget, counts, images, zigzag_boxes):
+    """Drop random augmented TRAIN images (never clean, val or test) until the dataset fits the budget."""
+    files = [f for f in out.rglob('*') if f.is_file()]
+    total = sum(f.stat().st_size for f in files)
+    candidates = sorted((out / 'images' / 'train').glob('*_v[1-9]_t*.jpg'))
+    random.Random(SEED).shuffle(candidates)
+    dropped = 0
+    for image in candidates:
+        if total <= budget:
+            break
+        label, meta = out / 'labels' / 'train' / f'{image.stem}.txt', out / 'meta' / 'train' / f'{image.stem}.json'
+        info = json.loads(meta.read_text(encoding='utf-8'))
+        counts['train'].subtract(info['classes'])
+        zigzag_boxes['train'] -= sum(1 for c, z in zip(info['classes'], info.get('styles', [])) if c == 'resistor' and z == 'zigzag')
+        for f in (image, label, meta):
+            total -= f.stat().st_size
+            f.unlink()
+        images['train'] -= 1
+        dropped += 1
+    return dropped
+
+
+def find_sheets(sources, demos):
     sheets = []
     for src in sources:
         for sch in sorted(src.rglob('*.kicad_sch')):
             project = next((p for p in sch.parents if list(p.glob('*.kicad_pro'))), sch.parent)
-            rel = project.relative_to(demos).as_posix() if demos in project.parents or project == demos else f'{src.name}/{project.relative_to(src).as_posix()}'
-            sheets.append((sch, rel))
-    test = heldout_projects()
-    others = sorted({p for _, p in sheets if p not in test}, key=lambda p: hashlib.sha256((SEED + p).encode()).hexdigest())
-    val = set(others[:args.val_projects])
-    split_of = lambda p: 'test' if p in test else 'val' if p in val else 'train'
+            if src == demos:
+                rel, origin = project.relative_to(demos).as_posix(), 'demos'
+            else:
+                rel, origin = f'{src.name}/{project.relative_to(src).as_posix()}'.rstrip('/.'), src.name
+            sheets.append((sch, rel, origin))
+    return sheets
+
+
+def choose_val(sheets, parsed, test, new_origins, share=0.18):
+    """Val = projects from the new repos, greedily covering every class, about `share` of new sheets."""
+    classes_of, size_of = defaultdict(set), Counter()
+    for (sch, project, origin), (_, items) in zip(sheets, parsed):
+        if origin in new_origins and project not in test and items:
+            classes_of[project] |= {i[0] for i in items if i[0]}
+            size_of[project] += 1
+    budget, val, covered = max(1, int(share * sum(size_of.values()))), set(), set()
+    while True:
+        used = sum(size_of[v] for v in val)
+        options = [p for p in classes_of if p not in val and size_of[p] <= budget - used]
+        best = max(options, key=lambda p: (len(classes_of[p] - covered), -size_of[p]), default=None)
+        if best is None or not classes_of[best] - covered:
+            break
+        val.add(best)
+        covered |= classes_of[best]
+    return val
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--repos', type=Path, default=None, help='folder of cloned KiCad repos (each a subfolder)')
+    ap.add_argument('--variants', type=int, default=3, help='augmented copies per train/val sheet')
+    ap.add_argument('--test-variants', type=int, default=1, help='augmented copies per test sheet')
+    ap.add_argument('--us-variants', type=int, default=2, help='augmented copies of each US-style sheet copy')
+    ap.add_argument('--limit', type=int, default=0, help='debug: only this many sheets')
+    ap.add_argument('--max-mb', type=float, default=570, help='size budget; extra augmented train images are dropped')
+    args = ap.parse_args()
+    demos = Path(kicad_cli()).parents[1] / 'share' / 'kicad' / 'demos'
+    repo_dirs = sorted(d for d in args.repos.iterdir() if d.is_dir()) if args.repos else []
+    sheets = find_sheets([demos] + repo_dirs, demos)
     if args.limit:
         sheets = sheets[:args.limit]
+    parsed = []
+    for sch, project, origin in sheets:
+        try:
+            tree = parse(sch.read_text(encoding='utf-8'))
+            parsed.append((tree, sheet_items(tree)[1]))
+        except Exception as exc:
+            parsed.append((None, []))
+            print('skip parse', sch, type(exc).__name__, flush=True)
+    test = heldout_projects()
+    val = choose_val(sheets, parsed, test, {d.name for d in repo_dirs})
+    split_of = lambda p: 'test' if p in test else 'val' if p in val else 'train'
     rng = np.random.default_rng(7)
-    counts, images, skipped = defaultdict(Counter), Counter(), Counter()
+    counts, images, skipped, zigzag_boxes = defaultdict(Counter), Counter(), Counter(), Counter()
     args.out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='detector-') as td:
-        for index, (sch, project) in enumerate(sheets):
+        for index, ((sch, project, origin), (tree, items)) in enumerate(zip(sheets, parsed)):
+            if tree is None:
+                skipped['parse'] += 1
+                continue
             split = split_of(project)
-            try:
-                size_mm, items = sheet_items(sch)
-            except Exception as exc:
-                skipped['parse'] += 1; print('skip parse', sch.name, type(exc).__name__, flush=True); continue
             labelled = [i for i in items if i[0]]
             skipped['unlabelled_symbols'] += sum(1 for i in items if not i[0])
             if len([i for i in labelled if i[0] != 'junction']) < 2:
-                skipped['few_symbols'] += 1; continue
-            colour = index % 3 == 0
-            local = Path(td) / f'{index}.png'
-            shutil.copytree(sch.parent, Path(td) / f'p{index}', dirs_exist_ok=True,
-                            ignore=shutil.ignore_patterns('*.kicad_pcb', '*.step', '*.wrl', '*.zip', '3d*', '*-backups', '*.pdf'))
-            rendered = render(Path(td) / f'p{index}' / sch.name, local, colour)
-            if rendered is None:
-                skipped['render'] += 1; print('skip render', sch.name, flush=True); continue
-            gray, width_mm = rendered
-            px = gray.shape[1] / width_mm                       # pixels per mm on this page
-            boxes = np.array([[v * px for v in i[1]] for i in labelled], np.float32)
-            classes = [i[0] for i in labelled]
-            pins = [[{'number': p['number'], 'name': p['name'], 'xy': [p['xy'][0] * px, p['xy'][1] * px]} for p in i[2]] for i in labelled]
-            stem = re.sub(r'[^A-Za-z0-9]+', '_', f'{project}_{sch.stem}')[:80]
-            for v in range(args.variants + 1):
-                if v == 0:
-                    img, b, quality, tags = gray, boxes.copy(), 92, ['clean']
-                else:
-                    img, b, quality, tags = augment(gray, boxes, rng)
-                h, w = img.shape
-                factor = img.shape[1] / gray.shape[1]
-                vpins = [[{**q, 'xy': [q['xy'][0] * factor, q['xy'][1] * factor]} for q in p] for p in pins]
-                windows = tiles(w, h, TILE)
-                if v == 0 or rng.random() < 0.5:
-                    windows = windows + [None]                  # whole page, letterboxed by YOLO
-                for t, window in enumerate(windows):
-                    if window is None:
-                        kb, kc, kp, crop = b.tolist(), classes, vpins, img
+                skipped['few_symbols'] += 1
+                continue
+            work = Path(td) / f'p{index}'
+            shutil.copytree(sch.parent, work, dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns('*.kicad_pcb', '*.step', '*.wrl', '*.zip', '3d*', '*-backups',
+                                                          '*.pdf', '*.png', '*.jpg', '.git'))
+            styles = [('default', tree, args.test_variants if split == 'test' else args.variants)]
+            if split != 'test':
+                us_tree = parse(dump(tree))
+                if us_style(us_tree):
+                    styles.append(('us', us_tree, args.us_variants))
+            for style, sheet_tree, variants in styles:
+                target = work / sch.name
+                if style == 'us':
+                    target.write_text(dump(sheet_tree), encoding='utf-8')
+                sheet = [i for i in sheet_items(sheet_tree)[1] if i[0]]
+                rendered = render(target, Path(td) / f'{index}_{style}.png', colour=index % 3 == 0)
+                if rendered is None:
+                    skipped['render'] += 1
+                    print('skip render', sch.name, style, flush=True)
+                    continue
+                gray, width_mm = rendered
+                px = gray.shape[1] / width_mm                   # pixels per mm on this page
+                boxes = np.array([[v * px for v in i[1]] for i in sheet], np.float32)
+                classes = [i[0] for i in sheet]
+                tags_of = [i[5] for i in sheet]
+                pins = [[{'number': p['number'], 'name': p['name'], 'xy': [p['xy'][0] * px, p['xy'][1] * px]} for p in i[2]]
+                        for i in sheet]
+                stem = re.sub(r'[^A-Za-z0-9]+', '_', f'{project}_{sch.stem}_{style}')[:90]
+                for v in range(variants + 1):
+                    if v == 0:
+                        img, b, quality, tags = gray, boxes.copy(), 85, ['clean']
                     else:
-                        x, y = window
-                        kb, kc, kp = crop_boxes(b, classes, vpins, x, y, TILE, w, h)
-                        crop = img[y:y + TILE, x:x + TILE]
-                        if not kb and rng.random() > 0.1:
-                            continue
-                    name = f'{stem}_v{v}_t{t}'
-                    write_example(args.out, split, name, crop, kb, kc, quality,
-                                  {'source': project, 'sheet': sch.name, 'aug': tags, 'pins': kp, 'classes': kc})
-                    images[split] += 1
-                    counts[split].update(kc)
-            print(f'[{index + 1}/{len(sheets)}] {split:5s} {project}/{sch.name}: {len(labelled)} boxes, images so far {sum(images.values())}', flush=True)
+                        img, b, quality, tags = augment(gray, boxes, rng)
+                    tags = tags + ([style] if style != 'default' else [])
+                    h, w = img.shape
+                    factor = img.shape[1] / gray.shape[1]
+                    vpins = [[{**q, 'xy': [q['xy'][0] * factor, q['xy'][1] * factor]} for q in p] for p in pins]
+                    windows = tiles(w, h, TILE) + ([None] if v == 0 else [])
+                    for t, window in enumerate(windows):
+                        if window is None:
+                            kb, kc, kp, kt, crop = b.tolist(), classes, vpins, tags_of, img
+                        else:
+                            x, y = window
+                            kb, keep, kp = crop_boxes(b, list(range(len(classes))), vpins, x, y, TILE, w, h)
+                            kc, kt = [classes[i] for i in keep], [tags_of[i] for i in keep]
+                            crop = img[y:y + TILE, x:x + TILE]
+                            if not kb and rng.random() > 0.05:
+                                continue
+                        name = f'{stem}_v{v}_t{t}'
+                        write_example(args.out, split, name, crop, kb, kc, quality,
+                                      {'source': project, 'origin': origin, 'sheet': sch.name, 'aug': tags, 'pins': kp,
+                                       'classes': kc, 'styles': kt})
+                        images[split] += 1
+                        counts[split].update(kc)
+                        zigzag_boxes[split] += sum(1 for c, z in zip(kc, kt) if c == 'resistor' and z == 'zigzag')
+            print(f'[{index + 1}/{len(sheets)}] {split:5s} {project}/{sch.name}: {len(labelled)} boxes, '
+                  f'styles {[s[0] for s in styles]}, images so far {sum(images.values())}', flush=True)
+    pruned = prune(args.out, args.max_mb * 1024 * 1024, counts, images, zigzag_boxes)
     (args.out / 'data.yaml').write_text('path: .\ntrain: images/train\nval: images/val\ntest: images/test\n'
                                         f'names: {json.dumps(CLASSES)}\n', encoding='utf-8')
-    stats = {'images': dict(images), 'instances': {s: dict(c) for s, c in counts.items()}, 'skipped': dict(skipped),
-             'test_projects': sorted(test), 'val_projects': sorted(val), 'classes': CLASSES, 'tile': TILE, 'dpi': DPI}
+    licences = {d.name: next((f.name for f in d.iterdir() if f.name.upper().startswith(('LICENSE', 'LICENCE'))), None)
+                for d in repo_dirs}
+    stats = {'images': dict(images), 'instances': {s: dict(c) for s, c in counts.items()},
+             'zigzag_resistor_boxes': dict(zigzag_boxes), 'skipped': dict(skipped),
+             'test_projects': sorted(test), 'val_projects': sorted(val), 'repos': licences,
+             'classes': CLASSES, 'tile': TILE, 'dpi': DPI, 'pruned_augmented_train_images': pruned}
     (args.out / 'stats.json').write_text(json.dumps(stats, indent=1), encoding='utf-8')
-    print(json.dumps(stats['images']), json.dumps(stats['skipped']))
+    print(json.dumps(stats['images']), json.dumps(stats['zigzag_resistor_boxes']), json.dumps(stats['skipped']))
 
 
 if __name__ == '__main__':

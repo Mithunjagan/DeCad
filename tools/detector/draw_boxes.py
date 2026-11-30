@@ -19,24 +19,34 @@ def main():
     ap.add_argument('--n', type=int, default=10)
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--seed', type=int, default=3)
+    ap.add_argument('--want', default='zigzag:3,bjt:2,opamp:2', help='minimum images showing these classes/styles')
     args = ap.parse_args()
     names = json.loads((args.dataset / 'data.yaml').read_text().split('names:', 1)[1].strip())
     images = sorted((args.dataset / 'images').rglob('*.jpg'))
     random.Random(args.seed).shuffle(images)
     labelled = [p for p in images if (args.dataset / 'labels' / p.parent.name / f'{p.stem}.txt').read_text().strip()]
+    def tags(p):
+        meta = json.loads((args.dataset / 'meta' / p.parent.name / f'{p.stem}.json').read_text())
+        return set(meta['classes']) | set(meta.get('styles', []))
+    chosen = []
+    for item in filter(None, args.want.split(',')):
+        key, n = item.split(':')
+        chosen += [p for p in labelled if key in tags(p) and p not in chosen][:int(n)]
+    labelled = chosen + [p for p in labelled if p not in chosen]
     args.out.mkdir(parents=True, exist_ok=True)
     for i, path in enumerate(labelled[:args.n]):
         image = Image.open(path).convert('RGB')
         w, h = image.size
         draw = ImageDraw.Draw(image)
-        for line in (args.dataset / 'labels' / path.parent.name / f'{path.stem}.txt').read_text().split('\n'):
-            if not line.strip():
-                continue
+        meta = json.loads((args.dataset / 'meta' / path.parent.name / f'{path.stem}.json').read_text())
+        styles = meta.get('styles', [])
+        lines = [l for l in (args.dataset / 'labels' / path.parent.name / f'{path.stem}.txt').read_text().split('\n') if l.strip()]
+        for k, line in enumerate(lines):
             c, x, y, bw, bh = line.split()
             c, x, y, bw, bh = int(c), float(x) * w, float(y) * h, float(bw) * w, float(bh) * h
             draw.rectangle([x - bw / 2, y - bh / 2, x + bw / 2, y + bh / 2], outline=COLOURS[c], width=3)
-            draw.text((x - bw / 2 + 2, y - bh / 2 - 11), names[c], fill=COLOURS[c])
-        meta = json.loads((args.dataset / 'meta' / path.parent.name / f'{path.stem}.json').read_text())
+            label = names[c] + (' (zigzag)' if k < len(styles) and styles[k] == 'zigzag' else '')
+            draw.text((x - bw / 2 + 2, y - bh / 2 - 11), label, fill=COLOURS[c])
         for pins in meta['pins']:
             for p in pins:
                 px, py = p['xy']
