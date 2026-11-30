@@ -62,7 +62,8 @@ Low-resolution whole sheets, phone photos, blurred scans, and 200 dpi scans can 
 2. Use **Compare source → Show ICs** to inspect a part and its observed pins. Correct source-supported errors in **Components** or **Fix on sheet**, then save the review.
 3. Select **OrCAD · exact pins + wires**, confirm the review, and click **Generate & verify OrCAD .DSN**. Show the Capture readback result and any routing or footprint warnings.
 4. Click **Open in OrCAD Capture**. In the Capture project tree, expand the design and **SCHEMATIC1**, then open **PAGE1** to show the schematic.
-5. Return to the result dialog and click **Generate netlist**. DeCad runs Capture's native `pstswp.exe` flow on the saved .DSN. Show the generated `pstxnet.dat` in the app; the design ZIP includes all three native PCB netlist files. A Capture netlist can describe the saved design while still reflecting recognition or footprint errors in that design.
+5. Keep the design open in Capture. Save any edits you want included, return to the result dialog, and click **Generate netlist**. DeCad runs Capture's native `pstswp.exe` on a private copy of the saved .DSN.
+6. Show `pstxnet.dat` in the result dialog. The design ZIP includes all three native PCB netlist files. A Capture netlist can describe the saved design while still reflecting recognition or footprint errors in that design. Use **Saved OrCAD design** to reopen the result dialog from the project toolbar.
 
 With a strict five-minute slot, disclose the live recognition time and agree on the format up front. Keep a saved review ready to demonstrate the review and export steps if the judge chooses to skip the wait. Use the refused `tools/eval/stress/web/web02.jpg` only if there is time after showing the native netlist. [Recorded refusal and message](evidence/stress-20261130-fallback/web02.jpg.json)
 
@@ -83,6 +84,17 @@ A failed stage does not establish the downstream result.
 
 [Complete step receipts](evidence/demo-s2-capture-20261130/stages.json) · [Run log](evidence/demo-s2-capture-20261130/run.log) · [Error log](evidence/demo-s2-capture-20261130/error.log)
 <!-- sample2-timing:end -->
+
+### Netlist retest with Capture open
+
+One run per saved design through the app's **Saved OrCAD design** dialog. The timer for **Open in OrCAD Capture** ends when the native window and DSN lock are visible. The viewer timing starts after the netlist response. Both copies stayed open through the viewer check and both DSN hashes matched before and after netlisting. Capture displayed the projects as read-only during this retest.
+
+| Saved design | Open in Capture | Generate native netlist | Show `pstxnet.dat` in app | Native files |
+|---|---:|---:|---:|---:|
+| Sample 2 rehearsal export | 15.785 s | 0.818 s | 0.076 s | 3/3 |
+| Sample 4 verified export | 20.021 s | 1.461 s | 0.077 s | 3/3 |
+
+Command from the repository root `node evidence/capture-snapshot-rehearsal-20261130/verify-live.cjs`. [Stage receipts](evidence/capture-snapshot-rehearsal-20261130/stages.json)
 
 ## Symbol detector (stage 2)
 

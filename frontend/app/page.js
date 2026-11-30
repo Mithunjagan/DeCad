@@ -234,6 +234,7 @@ export default function Page() {
   const [labelPreview,setLabelPreview]=useState(null);
   const [labelError,setLabelError]=useState('');
   const hasLabelPreview=files.some(name=>name.replaceAll('\\','/')==='orcad-labels/preview.svg');
+  const hasOrcadDesign=files.some(name=>/^orcad\/[^/]+\.dsn$/i.test(name.replaceAll('\\','/')));
   useEffect(()=>{
     if(editorMode!=='net-labels'||!pid||!hasLabelPreview)return;
     let active=true,url;
@@ -1194,6 +1195,7 @@ export default function Page() {
           {/* Secondary schematic controls toolbar with SVG icons */}
           <div className={`schematic-secondary-toolbar ${editorMode==='native'?'has-native-editor':''}`} style={tab!=='schematic'?{display:'none'}:undefined}>
             <button disabled={!pid||busy} onClick={reopenReview}>Saved review</button>
+            {pid&&hasOrcadDesign&&<button disabled={busy} onClick={()=>setOrcadResult(true)}>Saved OrCAD design</button>}
             <div className="toolbar-button-group">
               <button className="tool-btn" title="New file" onClick={openNewProjectDialog}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6"/></svg>

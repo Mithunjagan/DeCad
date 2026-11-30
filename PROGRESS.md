@@ -379,3 +379,9 @@ Gemini fallback: 0/22 accepted circuits, 77–98 s/image, frequent 429/503 → d
 - The assistant shows the current recognition stage, elapsed time, and provisional counts for parts, pins, and nets. CPU and worker OCR report progress through the existing `/vision/status` response. Recognition decisions and outputs are unchanged.
 - Frontend tests passed 35/35 with `npm test` from `frontend`. The OCR runtime and fallback tests passed 31/31 with `.venv/Scripts/python.exe -m pytest tests/test_ocr_runtime.py tests/test_vision_fallback.py -q -p no:cacheprovider` from `backend`.
 - The browser exercise `node tmp/verify-recognition-progress.cjs` verified 4/4 stages, 3/3 counters, elapsed time, isolation from previous counts, and the handoff to Review circuit. It used mocked recognition and status responses. The sample replay was not run for this change.
+
+### PCB netlisting with Capture open
+
+- Capture's `pstswp` now runs on a private copy of the saved DSN and keys the checked outputs to that copy's starting hash. The **Saved OrCAD design** toolbar action opens the result without regenerating the design.
+- Native and browser rehearsal passed 3/3 steps on each of the two saved designs. S2 opened in 15.785 s, generated 3/3 native files in 0.818 s, and displayed `pstxnet.dat` in 0.076 s. S4 took 20.021 s, 1.461 s for 3/3 files, and 0.077 s. DSN locks remained present and the saved hashes matched before and after for 2/2 designs. The Capture windows identified the projects as read-only. Command from the repository root `node evidence/capture-snapshot-rehearsal-20261130/verify-live.cjs`.
+- Backend netlist tests passed 4/4 with `.venv/Scripts/python.exe -m pytest tests/test_orcad_pcb_netlist.py -q -p no:cacheprovider` from `backend`. Frontend tests passed 35/35 with `npm test` from `frontend`.
