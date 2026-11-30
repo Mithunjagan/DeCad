@@ -216,3 +216,53 @@ FILES CHANGED: backend/app/intake.py, backend/app/ingestion.py, frontend (bc0925
    tools/eval/time_quick_fix.cjs, tools/eval/score_review.py
 NEXT: wiring steps 3–5
 ```
+
+## HANDOFF (2026-11-30, credits ran out)
+
+Branches/tags: `repair/main-plan` @ 7edb42e (steps 1–3, A–D; tags `demo-v0` = bc09253 fallback, `demo-v0.1` = 1556188).
+`wip/fallback-handoff` = repair/main-plan + d5202b7 (WIP below) + this note. Not merged, not tagged.
+
+### Uncommitted / unverified
+- Nothing uncommitted. d5202b7 is **unverified**: multi-unit ref grouping (`ingestion.group_units`), analog fallback
+  (`ingestion._analog_fallback`, CPU circuit_vision, R/C/V only, confidence capped 0.35, `S2SDN_ANALOG_FALLBACK=off`
+  disables), ocr_worker numpy JSON fix (vector PDFs crashed), Next-check top-15 queue, wiring_run selection filter.
+  Unit tests pass (backend intake/routing 64, frontend 31). Still needed before merge: S1–S5 replay = 228/245 with
+  every sample ≥ 24 Oct, full suite green, stress re-run read.
+- Step 4 wiring baseline: stopped after 2 cases (complex_hierarchy-p1 refused; ecc83-pp-p1 4/15 parts, recall 0;
+  both vector PDFs hit the worker JSON bug, fixed in d5202b7). Partial output: evidence/wiring-20261130/baseline/.
+- Steps 5–9 not started. S1–S5 restricted wiring (fresh eval): S3 F1 0.895, S4 0.964, S5 0.897, scan300 0.484, S1 unmeasurable.
+
+### Background job still running (started from Claude Code; finishes on its own)
+One chained job: stress re-run, then S1/S3/S4/S5 replay.
+- stress log: `evidence/stress-20261130-fallback.log`, per-file results `evidence/stress-20261130-fallback/*.json`, `summary.md`
+- replay log: `evidence/fix-20261130/replay-fallback.log`, outputs `evidence/fix-20261130/replay-fallback/`
+- Pass condition: replay S1 54, S3 63, S4 69, S5 42 (= 24 Oct).
+
+### Commands (run from repo root, one heavy job at a time)
+```
+# Stress run (23 unseen images, real upload path)
+PATH="/d/KICAD/bin:$PATH" backend/.venv/Scripts/python.exe -u tools/eval/stress/stress_run.py --cases tools/eval/stress/all --out evidence/stress-20261130-fallback
+#   (tools/eval/stress/all = web/* + web-fixed/textbook-* ; images regenerate via tools/eval/stress/fetch_commons.py + make_variants.py)
+
+# S1–S5 replay of the exact 24 Oct OCR inputs (fast regression check)
+backend/.state/claude-20261018/gpu-venv/Scripts/python.exe tools/eval/profile_eval.py recognition_gate S1 S3 S4 S5 S4-scan300 S4-scan200 S4-blur300 --out evidence/<dir> --replay evidence/upgrade-20261024/final-fresh/original
+# Fresh-OCR confirmation (needs a clean, committed tree)
+backend/.state/claude-20261018/gpu-venv/Scripts/python.exe tools/eval/baseline_run.py --out evidence/<dir>
+
+# Full backend suite (kicad-cli must be on PATH or ~18 tests fail with "KiCad CLI is unavailable")
+cd backend && PATH="/d/KICAD/bin:$PATH" .venv/Scripts/python.exe -m pytest tests ../tools/eval/test_wiring_metric.py -q -p no:cacheprovider
+# Frontend unit tests
+cd frontend && node --test tests/*.test.mjs
+
+# Wiring baseline (step 4): 20 dev + 10 held-out + Sallen-Key, PNG and vector PDF
+PATH="/d/KICAD/bin:$PATH" backend/.venv/Scripts/python.exe -u tools/eval/wiring_run.py --group all --variants raster300 vector --out evidence/wiring-20261130/baseline
+#   then dev degraded copies: --group dev --variants raster200 blur300 ; results.json + summary.md in --out
+#   per-error causes: backend/.venv/Scripts/python.exe tools/eval/wiring_diagnose.py <truth.json> <recognized.json> -v
+#   ground truth images regenerate with: backend/.venv/Scripts/python.exe -I tools/eval/wiring_gt/build_kicad_truth.py --out tools/eval/wiring_gt/cases
+#   then tools/eval/wiring_gt/select_cases.py tools/eval/wiring_gt/cases (fixed subset, already recorded in manifest.json)
+```
+
+### Known open items
+- Library-checked scope S3 59/69 (24 Oct 63): recovered value '4000' on PROM U28 drops real pins; time-boxed fix reverted.
+- Stress weak spots (evidence/stress-20261130/REPORT.md): analog/no-designator drawings, low-res sheets, phone photos read few parts.
+- Fallback reader only handles R/C/V symbols; expect few extra stress images rescued.
