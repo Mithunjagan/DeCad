@@ -1,127 +1,67 @@
-# DeCad demo: schematic image / scanned PDF → native OrCAD Capture .DSN
+# DeCad demo
 
-> Historical workflow notes. Use the [current setup guide](docs/SETUP.md) and
-> [recorded results](docs/RESULTS.md) for the pinned production profile and current published statistics.
-> Older timings and experimental model settings below retain their original scope.
+Show how a clean OrCAD schematic image becomes a circuit proposal that a reviewer can check and correct against the source.
 
-## Before the panel (5 minutes)
+## Measured recognition
 
-1. Close Docker Desktop (not needed; it holds port 3100 and RAM).
-2. Double-click the **DeCad** icon on the Desktop / Start Menu (created once with
-   `powershell -ExecutionPolicy Bypass -File install-desktop-app.ps1`). It starts the backend and frontend
-   if they are not running and opens DeCad in its own app window (no tabs or address bar).
-   Same as `powershell -ExecutionPolicy Bypass -File start-native.ps1`.
-   Check the header badge reads **Automatic recognition** with the CUDA runtime (see [GPU OCR](README.md#gpu-accelerated-ocr)).
-3. Create a project (e.g. `Demo`).
-4. Recognition takes about 1 minute per sheet with GPU OCR (about 2 minutes on CPU). Run each demo input
-   once beforehand so the project already holds a finished design, then repeat one live.
+| Input | Exact pin checkpoints | Parts found / annotated | Value matches / found | Restricted raw wiring F1 |
+|---|---:|---:|---:|---:|
+| S1 | 54/56 | 24/28 | 24/24 | Undefined (0 truth pairs) |
+| S2 | No checkpoints | No reference-level truth | No reference-level truth | Undefined (0 truth pairs) |
+| S3 | 63/69 | 30/34 | 29/30 | 0.8952 (94/105) |
+| S4 | 69/72 | 25/30 | 23/25 | 0.9639 (80/83) |
+| S5 | 42/48 | 22/25 | 21/22 | 0.8966 (26/29) |
+| S4, 300 dpi scan | 44/72 | 25/30 | 23/25 | 0.4839 (30/62) |
+| S4, 200 dpi scan | 0/72 | 18/30 | 17/18 | Undefined (0 predicted, 43 truth pairs) |
+| S4, blurred 300 dpi scan | 0/72 | 12/30 | 12/12 | 0.0000 (0/44) |
 
-Demo inputs:
+The four annotated clear sheets scored **228/245 pin checkpoints**, **101/117 annotated parts**, and **97/101 values among matched parts**. S2 has count-only annotations. The recognizer returned **9/16 TC514100**, **5/8 74F374**, and **2/4 74F244** by value count. Restricted wiring compares co-net pin pairs on annotated checkpoints, using twice the correct pairs divided by predicted plus truth pairs. These results describe the annotated scope. The CAD-library check on S3 retained 59/69 scored pins. [Fresh recognition receipt](evidence/fresh-20261130-step1/baseline-table.md) · [Restricted wiring scorer](tools/eval/wiring_metric.py) · [Replay commands](PROGRESS.md#takeover-step-1--replay-stress-and-release-gate-2026-11-30)
 
-| Input | File | What it shows |
-|---|---|---|
-| Clear scan | `samples/orcad/Sample 4.jpg.jpeg` | standard path |
-| Blurry 1600 px sheet | `samples/orcad/Sample 2.jpg.jpeg` | automatic low-resolution enhancement |
-| Scanned PDF | `tools/eval/degraded/Sample 4-scan300.pdf` | 300 dpi office scan, rotated, noisy, JPEG |
-| Blurred / low-dpi PDF | `tools/eval/degraded/Sample 4-blur300.pdf`, `Sample 4-scan200.pdf` | stress cases |
+| Check | Recorded result |
+|---|---|
+| Stress | **0/23 exportable**, 2/23 partial and useful for review, 21/23 refused. [Stress commands and outcomes](PROGRESS.md#takeover-step-1--replay-stress-and-release-gate-2026-11-30) |
+| Fuzz | **0/34 harness-classified crashes**, 22/34 refused and 12/34 returned proposals. [Fuzz command and results](PROGRESS.md#live-judging-items-ad-2026-11-30) |
+| S4 Quick Fix | **5.1 s scripted, 92.1 s estimated human time** for 10 scripted fixes using 28 actions and 68 typed characters. The script knew the fixes beforehand. The saved review reached 30/30 annotated parts, 30/30 values, and 72/72 pin checkpoints. [Timing receipt](evidence/quickfix-20261130/S4/timing.json) · [Reproduction command](PROGRESS.md#live-judging-items-ad-2026-11-30) |
 
-## Fastest live flow: Libraries & footprints tab (one drop, about 2 minutes)
+Reproduce the recognition table on this machine from the repository root. For restricted F1, score each saved graph against its matching truth JSON. S4 scan variants use S4 truth.
 
-1. Open a project, click the **Libraries & footprints** tab.
-2. Drop the blueprint (image or PDF) on **Blueprint → OrCAD Capture**. A progress bar and timer run while
-   DeCad reads the drawing, matches parts, writes the .DSN and reopens it to verify every pin.
-3. The **OrCAD Capture design** dialog opens by itself: verified badge, parts, pins, nets, **PCB footprints
-   N/M**, and the drawing read back from the saved .DSN.
-4. Scroll down in the dialog: **Physical netlist** (read back from the saved .DSN) lists every net with
-   its `part.pin` connections and every part with its PCB footprint; filter it (`U12`, `U12.5`, a net
-   name) and download **PCB Editor netlist (.net)** or **Netlist (.csv)**.
-5. **Open in OrCAD Capture**: Capture opens the *project* only. To see the schematic, in the project
-   tree expand `<design>.dsn` → `SCHEMATIC1` → double-click **`PAGE1`**, then *View → Zoom → All*.
-   Recognized source coordinates and page orientation are preserved; overlap avoidance can move
-   symbols, and merged body detections still need review. Capture's own netlist: select the `.dsn` in the tree →
-   *Tools → Create Netlist → PCB* (every part has a PCB Footprint). OrCAD PCB Editor: *File → Import →
-   Logic/Netlist → Other* with the downloaded `.net`.
+```powershell
+backend/.state/claude-20261018/gpu-venv/Scripts/python.exe tools/eval/baseline_run.py --out evidence/demo-recognition
+backend/.venv/Scripts/python.exe tools/eval/wiring_metric.py tools/eval/ground_truth/S4.json evidence/demo-recognition/original/S4/recognized.json
+```
 
-### Show "add any design and footprints" (1 minute, already loaded in the `local` workspace)
+## Startup
 
-For the new automatic component flow, enter **Timer:NE555P** in the unified browser,
-choose an unused reference and press **Find component and add to project**. It
-searches KiCad/OrCAD sources, acquires permitted missing assets, validates pin/pad
-mapping, and stores a project-local footprint library. Real local, public-network,
-API and UI acceptance runs passed. Additional providers require authorization;
-unsupported Allegro geometry stays explicit. See [component library details](COMPONENT_LIBRARIES.md).
+1. Use the [native setup guide](docs/SETUP.md) to configure KiCad, the CUDA OCR Python, and OrCAD Capture if showing native export. Keep `VISION_FALLBACK_API_KEY=` blank in `backend/.env` for the demo.
+2. From the repository root, run the setup check and launcher. In the workbench at [localhost:3100](http://localhost:3100/), choose **Open local workspace** and create a demo project.
+3. Check the configured CUDA worker and confirm an upload reports CUDA verification. Keep OCR runs serial. Save a reviewed S4 proposal in a separate demo project for the walkthrough.
 
-- Drop an existing Capture design on **Add to the library**, e.g. Cadence's own sample
-  `D:	ools\capture\samples\PCB-Layout\Bench\BENCH.DSN`. All 65 packages are extracted into
-  `BENCH_parts.olb` with their footprints, a preview of the design appears, and **Open in OrCAD Capture**
-  opens it.
-- Drop footprints: single `.psm/.dra/.pad` files or a `.zip` of a footprint folder (e.g. the BENCH
-  `allegrolib` folder zipped: 76 files). Search the catalog (3,290 footprints) in the tab.
-- Add a mapping row, e.g. `74F174 → soic16`, then convert again: that part now gets `soic16`
-  (source "part map"), and the design zip carries the used footprint files and libraries.
-- Any recognized part number found in a workspace library is placed from it (the result dialog lists
-  "Workspace libraries used").
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\check_setup.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start-native.ps1
+```
 
-If OrCAD Capture says **"projects that were not properly closed"** on start, a previous Capture session
-was killed. Click **Cancel** (nothing is deleted), and close Capture with its window's X button.
+## Upload-to-review timing
 
-## Live flow from the assistant (no settings changed between inputs)
+Two real app uploads per sheet for S1 and S4. The clock starts at file selection and stops when **Review circuit** is visible. [Timing log](evidence/demo-timing-20261130/run.log) · [Timing and slowest stages](evidence/demo-timing-20261130/summary.md)
 
-1. Attach the file in the assistant panel (**+**), type `convert to OrCAD`, send.
-2. The **Review circuit** dialog opens. The yellow notes start with the **Input assessment**, which
-   says what the system measured and what it did automatically. For example:
-   - *clear scan … no enhancement needed*
-   - *low-resolution/blurry sheet … enhanced automatically (6.2x super-sampling, stroke-preserving binarization, grayscale OCR)*
-   - *blurred or greyscale scan (66% soft stroke edges) … enhanced automatically*
-3. Tick the review box, then **Generate verified OrCAD .DSN**.
-4. The **OrCAD Capture design** dialog shows:
-   - **Verified**: the saved .DSN was reopened through Capture's own database and every pin's net was compared with the recognized circuit.
-   - The number of parts, checked pin connections and nets.
-   - Automatic corrections, such as misread pins removed because the part has no such pin.
-   - A drawing rendered from the saved .DSN.
-5. **Open in OrCAD Capture** launches the design in the installed OrCAD X Capture.
-   **Download design (.zip)** gives the `.DSN`, the generated `.OLB`, the `.opj` and the verification record.
+## Known weak inputs
 
-## Answers to the panel's criteria
+Low-resolution whole sheets, phone photos, blurred scans, and 200 dpi scans can lose pin labels or be refused. Clean analog and mixed-symbol drawings can also be incomplete when references and part numbers are unclear. A proposal can look plausible with missing parts or wiring. Use the source comparison and review notes before approving export.
 
-- **Accuracy (validated):** measured against hand-transcribed ground truth, scored from the saved .DSN
-  itself (not from intermediate output). Reproduce with
-  `backend\.venv\Scripts\python.exe tools\eval\run_eval.py 1 2 3 4 5`. The accepted table is in
-  `tools/eval/results/claude-ocr3-gate/report.md` and below.
-- **Automation:** one **Automatic** mode for every input. The system measures resolution, character
-  height, stroke blur and skew, then picks the enhancement and recognizer itself. There is no manual
-  switch between blurry and clear inputs.
-- **Your own libraries and footprints:** any `.OLB`, any existing `.DSN` (its parts are extracted),
-  footprint files and a part map are added in one drop and used by every generated design; each part
-  gets a PCB footprint that is verified in the reopened .DSN.
-- **Scanned / blurry PDFs:** PDFs are rendered at 400 dpi, assessed and enhanced the same way.
-  `tools/eval/make_degraded.py` builds realistic scans (rotation, blur, sensor noise, lamp falloff,
-  JPEG) from a sample so the effect can be measured against the same ground truth.
+## Five-minute walkthrough
 
-## Measured results (2026-10-18)
+| Time | Action |
+|---|---|
+| 0:00–1:45 | Attach the clean OrCAD sheet `samples/orcad/Sample 4.jpg.jpeg` and open the **Review circuit** proposal. If live timing exceeds this slot, do the upload during preflight and open the saved proposal onstage. Say which path was used. |
+| 1:45–2:45 | Select **Compare source** and make sure **Show ICs** is on. Hover **U31** to show the magnifier, observed pin map and highlighted traces. Click the body or a pin dot to demonstrate navigation. |
+| 2:45–4:10 | Open **Fix on sheet**. Compare U31 with the original label, correct `AM291C` to `AM2910`, and save the review. |
+| 4:10–5:00 | Attach `tools/eval/stress/web/web02.jpg` after the clean upload has finished. Show the refusal and read the message below. |
 
-| Input | Parts found (precision) | Values | Labelled pin→net exact | .DSN | Time (GPU) |
-|---|---|---|---|---|---|
-| Sample 1 (clear) | 24/28 = 86% (100%) | 100% | **51/56 = 91%** | verified, 24 parts, 277 pins | 53 s |
-| Sample 3 (clear) | 30/34 = 88% (97%) | 93% | **59/69 = 86%** | verified, 43 parts, 499 pins | 73 s |
-| Sample 4 (clear) | 25/30 = 83% (100%) | 100% | **64/72 = 89%** | verified, 25 parts, 276 pins | 49 s |
-| Sample 5 (clear) | 22/25 = 88% (100%) | 95% | **39/48 = 81%** | verified, 27 parts, 264 pins | 56 s |
-| **Sample 2 (1600 px, ~5 px text)** | TC514100 7/16, 74F374 4/8, 74F244 2/4 | – | not transcribed | verified, 21 parts, 107 pins | 53 s |
-| **Sample 4 scanned PDF, 300 dpi** | 25/30 = 83% (86%) | 100% | 38/72 = 53% | verified, 29 parts, 260 pins | 58 s |
-| **Sample 4 scanned PDF, 200 dpi** | 18/30 = 60% (90%) | 100% | 0/72 | verified, 20 parts, 62 pins | 54 s |
-| **Sample 4 blurred PDF (σ=2 px @300 dpi)** | 12/30 = 40% (80%) | 100% | 0/72 | verified, 15 parts, 45 pins | 55 s |
+> This does not look like a schematic: no readable labels and very little wiring were found. Upload a schematic drawing with readable reference designators.
 
-Clear sheets: **213/245 labelled pins exact (87%)**, up from 158/245 in the previous accepted gate.
-Accepted gate: `tools/eval/results/claude-ocr3-gate/` (fresh GPU OCR on all eight inputs). All eight
-designs verify on reopen and all eight Capture PCB netlists contain zero error entries.
+[Recorded bad-input receipt](evidence/stress-20261130-fallback/web02.jpg.json)
 
-Ground truth: every part on sheets 1 and 4 and the listed parts on 3 and 5, plus 245 explicitly labelled
-pin→net checkpoints, transcribed by hand from the full-resolution scans (`tools/eval/ground_truth`).
-Scores are read back from the saved .DSN. Samples 1 and 3 also supplied text crops to the fine-tuned
-reader; 2, 4 and 5 were held out in this gate. New training on these sheets must
-be reported separately. Measured time was 49–73 seconds per sheet with GPU OCR.
+## Symbol detector (stage 2)
 
-Honest limits: recognition is not complete. Labelled pin→net checkpoints are 81–91% exact on
-the annotated clear sheets and 0–53% on degraded scans. Scan at 300 dpi or better;
-blurred and 200 dpi inputs still require substantial review. Every design should be reviewed before use. The review
-dialog and the verification record list what is uncertain.
+Pending tonight's results.
