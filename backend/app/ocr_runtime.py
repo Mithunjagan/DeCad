@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 import time
 from .engine import OperationError, atomic_text
+from .ocr_progress import track
 
 BASE = Path(__file__).resolve().parents[1]
 
@@ -60,14 +61,16 @@ def extract_digital(path):
             raise OperationError('CUDA OCR is requested, but the backend has no CUDA runtime. Configure S2SDN_OCR_PYTHON with a verified GPU Python executable.')
         record({**base, 'state': 'running', 'device': 'unverified'})
         try:
-            found = dv.extract(path, state_dir())
+            with track(record, {**base, 'device': 'unverified'}) as progress:
+                found = dv.extract(path, state_dir())
             from .ocr_worker import session_providers
             providers = session_providers(dv)
             gpu = bool(providers) and all('CUDAExecutionProvider' in p for p in providers.values())
             if device == 'cuda' and not gpu:
                 raise OperationError('The backend did not confirm CUDA sessions; no circuit was applied.')
             record({**base, 'state': 'completed', 'device': 'cuda' if gpu else 'cpu',
-                    'gpu_verified': gpu, 'providers': providers, 'elapsed_seconds': time.time() - started})
+                    'gpu_verified': gpu, 'providers': providers, 'elapsed_seconds': time.time() - started,
+                    'progress': progress})
             return found
         except Exception as exc:
             record({**base, 'state': 'failed', 'error': str(exc)[:1000]})

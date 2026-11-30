@@ -72,6 +72,19 @@ html, body, button, input, select, textarea {
   padding:10px 17px;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
 .activity-footer>span:last-child {margin-left:auto}
 .activity-dot {width:5px;height:5px;background:var(--accent);border-radius:50%;animation:chip-breathe 2.2s ease-in-out infinite}
+.recognition-activity {padding:14px 16px}
+.recognition-activity-header {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;color:var(--text);font-size:14px}
+.recognition-activity-header>span,.recognition-runtime {color:var(--muted);font-size:11px}
+.recognition-activity time,.recognition-counts dd {font-variant-numeric:tabular-nums}
+.recognition-announcement {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.recognition-steps {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0;padding:0;list-style:none}
+.recognition-steps li {border-top:2px solid var(--line);padding-top:6px;color:var(--muted);font-size:11px;line-height:1.3}
+.recognition-steps li[data-done=true] {border-color:var(--accent-border);color:var(--text)}
+.recognition-steps li[aria-current=step] {border-color:var(--accent);color:var(--accent);font-weight:700}
+.recognition-counts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding-top:10px;border-top:1px solid var(--line)}
+.recognition-counts dt {color:var(--muted);font-size:11px}
+.recognition-counts dd {margin:3px 0 0;font-size:17px;font-weight:600;color:var(--text)}
+.recognition-runtime {margin:9px 0 0}
 .chat-message-bubble {animation:assistant-arrive .18s ease-out}
 .send-arrow-btn {transition:background .15s,transform .15s}
 .send-arrow-btn:hover:not(:disabled) {transform:translateY(-1px)}

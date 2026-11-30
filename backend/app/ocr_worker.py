@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import sys
 import time
+from .ocr_progress import track
 
 
 
@@ -97,18 +98,11 @@ def run(request):
         info = {**base, 'device': 'cuda' if gpu else 'cpu', 'gpu_verified': gpu,
                 'providers': providers, 'onnxruntime': ort.__version__,
                 'workspace_libraries': bool(store)}
-        # Report actual pipeline entry points without changing their results.
-        for name, stage in [('prepare', 'preprocessing'), ('tokens', 'ocr'), ('recognize', 'wiring')]:
-            original = getattr(dv, name)
-            def reporting(*args, _original=original, _stage=stage, **kwargs):
-                runtime.record({**info, 'state': 'running', 'stage': _stage})
-                return _original(*args, **kwargs)
-            setattr(dv, name, reporting)
-        runtime.record({**info, 'state': 'running', 'stage': 'preprocessing'})
         recognizing = True
-        found = dv.extract(Path(request['path']), Path(request['state']))
+        with track(runtime.record, info) as progress:
+            found = dv.extract(Path(request['path']), Path(request['state']))
         recognizing = False
-        info.update(state='completed', elapsed_seconds=time.time() - request['started'])
+        info.update(state='completed', elapsed_seconds=time.time() - request['started'], progress=progress)
         Path(request['result']).write_text(json.dumps({'circuit': found.model_dump(), 'runtime': info}, default=plain_json), encoding='utf-8')
         runtime.record(info)
     except Exception as exc:

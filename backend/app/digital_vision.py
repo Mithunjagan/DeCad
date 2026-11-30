@@ -11,6 +11,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 import cv2
 import numpy as np
+from .ocr_progress import emit as report_progress
 
 _OCR = None
 
@@ -1700,6 +1701,7 @@ def unclaimed_body(part, box, boxes, anchors, pin_ends, ch):
 
 
 def recognize(page, toks):
+    report_progress('finding_parts')
     ch = char_height(page.text) or 40.0
     tol = max(4.0, ch * 0.25)
     warnings = list(page.notes)
@@ -1816,6 +1818,7 @@ def recognize(page, toks):
             continue                      # pin names (D1, Y0, P16...) look like references but carry no part number
         if r not in components or value != 'UNKNOWN' and components[r] in ('', 'UNKNOWN'):
             components[r] = value         # a gate drawn twice: the copy with its part number printed wins
+            report_progress('finding_parts', parts_found=len(components))
         anchors.append((r, t.cx, t.cy, box))
     from .recognition_catalog import recover_marking
     for ref,_,_,box in anchors:
@@ -1887,6 +1890,7 @@ def recognize(page, toks):
             continue
         components[r] = p.text.upper()
         anchors.append((r, ax, ay, box))
+        report_progress('finding_parts', parts_found=len(components))
     if recovered:
         warnings.append('References read again beside their part numbers: ' + ', '.join(recovered) + '. Check them.')
     if unref:
@@ -1939,6 +1943,7 @@ def recognize(page, toks):
             if re.fullmatch(r'(U|IC)\d+[A-H]?',ref) and not catalog_facts.get(ref):
                 warnings.append(f'{ref}: no exact catalog package for {value}; physical pin numbers require source review.')
 
+    report_progress('finding_parts', parts_found=len(components), pins_read=0)
     meaningful = [t for t, _ in refs + numbers + labels] + parts + [t for t, _, _ in conns]
     numbers += _reread_numbers(page, free, numbers, meaningful, ch)
     nodes = {}                             # (ref, pin) -> wire index
@@ -1954,7 +1959,14 @@ def recognize(page, toks):
             a = min(body, key=lambda a: math.hypot(a[1] - x, a[2] - y))
             ref, end_box[k] = a[0], a[3]
             edge_pins.append((k, i, x, y, ux, uy, ref))
-    strip_reads = {k: read_pin_strip(page, x, y, ux, uy, ch) for k, i, x, y, ux, uy, ref in edge_pins}
+    strip_reads = {}
+    read_pins = set()
+    for k, i, x, y, ux, uy, ref in edge_pins:
+        strip_reads[k] = read_pin_strip(page, x, y, ux, uy, ch)
+        number = strip_reads[k][0]
+        if number:
+            read_pins.add((ref, number))
+            report_progress('finding_parts', pins_read=len(read_pins))
     rows = {}                              # one body edge: same body and side, edge position within a character
     for k, i, x, y, ux, uy, ref in sorted(edge_pins, key=lambda e: (e[6], round(e[4]), round(e[5]), e[2] if abs(e[4]) >= abs(e[5]) else e[3])):
         across, along = (x, y) if abs(ux) >= abs(uy) else (y, x)
@@ -2075,6 +2087,7 @@ def recognize(page, toks):
         else:
             warnings.append(f'Connector pin {conn}-{pin} has no wire next to it.')
 
+    report_progress('tracing_wires', parts_found=len(components), pins_read=len(nodes), nets_traced=0)
     # Net labels: text lying on/along a wire names that wire's net.
     names, seg_names, seg_readings = {}, {}, {}
     external_labels=[]
@@ -2186,7 +2199,9 @@ def recognize(page, toks):
         if name.upper() in ('NC','N/C','UNKNOWN','UNCONNECTED'):
             name=f'N{root:05d}_{ref}_{pin}'  # no-connect markers never define a shared net
         nets.setdefault(name, []).append((ref, pin))
+        report_progress('tracing_wires', nets_traced=len(nets))
     nets = {n: sorted(set(m)) for n, m in nets.items()}
+    report_progress('tracing_wires', nets_traced=len(nets), flush=True)
     for ref, value, _ in recovered_captions:
         if not any(r == ref for members in nets.values() for r, _ in members):
             warnings.append(f'{ref}: marking {value} read beside its symbol; pin connections remain unrecognized.')
@@ -2262,6 +2277,7 @@ def extract(path, cache_dir=None):
     import os, tempfile
     from pathlib import Path
     from .ingestion import Circuit
+    report_progress('reading_text', stage='preprocessing')
     path = Path(path)
     vector = None
     with tempfile.TemporaryDirectory() as td:
@@ -2285,9 +2301,11 @@ def extract(path, cache_dir=None):
     if vector is not None:
         page.vector = vector.transformed(page.affine)
         page.notes.append(f'Native PDF fast path: {vector.primitive_count} vector primitives; exact text and geometry transformed into working pixels.')
+    report_progress('reading_text', stage='ocr')
     observed_tokens=tokens(page)
     analog_tokens=[Token(t.text,t.conf,t.x0,t.y0,t.x1,t.y1,t.vertical) for t in observed_tokens]
     result = recognize(page, observed_tokens)
+    report_progress('checking', parts_found=len(result['components']), nets_traced=len(result['nets']))
     graph = {'components': result['components'], 'nets': result['nets'],
              'sheet_aspect': round(page.gray.shape[1] / page.gray.shape[0], 6),
              'image_metadata':result.get('image_metadata',{})}

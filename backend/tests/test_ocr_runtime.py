@@ -85,6 +85,54 @@ def test_cpu_mode_keeps_working_without_worker(configured, monkeypatch):
     assert runtime.runtime_status()['device'] == 'cpu'
 
 
+def test_progress_uses_existing_runtime_status_for_cpu(configured, monkeypatch):
+    from app import digital_vision as dv, ocr_progress, ocr_worker
+    monkeypatch.setenv('S2SDN_OCR_DEVICE', 'cpu')
+    monkeypatch.setattr(ocr_worker, 'session_providers', lambda _: {})
+    clock = iter([0.0, 0.1, 0.2, 0.3, 1.1, 1.2, 1.3, 1.4, 1.5])
+    monkeypatch.setattr(ocr_progress, 'monotonic', lambda: next(clock))
+
+    def extract(*_):
+        ocr_progress.emit('reading_text', stage='preprocessing')
+        assert runtime.runtime_status()['stage'] == 'preprocessing'
+        ocr_progress.emit('reading_text', stage='ocr')
+        assert runtime.runtime_status()['stage'] == 'ocr'
+        ocr_progress.emit('finding_parts', parts_found=2, pins_read=0)
+        assert runtime.runtime_status()['progress']['pins_read'] == 0
+        ocr_progress.emit('finding_parts', pins_read=1)
+        assert runtime.runtime_status()['progress']['pins_read'] == 0
+        ocr_progress.emit('finding_parts', pins_read=4)
+        assert runtime.runtime_status()['progress']['pins_read'] == 4
+        ocr_progress.emit('tracing_wires', nets_traced=0)
+        assert runtime.runtime_status()['progress']['phase'] == 'tracing_wires'
+        ocr_progress.emit('tracing_wires', nets_traced=1)
+        ocr_progress.emit('tracing_wires', nets_traced=1, flush=True)
+        assert runtime.runtime_status()['progress']['nets_traced'] == 1
+        ocr_progress.emit('checking')
+        assert runtime.runtime_status()['stage'] == 'wiring'
+        return ingestion.Circuit(components=[{'ref': 'R1', 'value': '1K'}])
+
+    monkeypatch.setattr(dv, 'extract', extract)
+    assert runtime.extract_digital(configured / 'sheet.png').components[0].ref == 'R1'
+    status = runtime.runtime_status()
+    assert status['state'] == 'completed'
+    assert status['progress'] == {'phase': 'checking', 'parts_found': 2, 'pins_read': 4, 'nets_traced': 1}
+    ocr_progress.emit('finding_parts', pins_read=99)
+    assert runtime.runtime_status() == status
+
+
+def test_progress_write_failure_keeps_recognition_running():
+    from app.ocr_progress import emit, track
+
+    def unavailable(_):
+        raise PermissionError('The status file is temporarily locked.')
+
+    with track(unavailable, {}) as progress:
+        emit('finding_parts', parts_found=1)
+        emit('checking', nets_traced=0)
+    assert progress == {'phase': 'checking', 'parts_found': 1, 'nets_traced': 0}
+
+
 def test_auto_mode_does_not_hide_cuda_failure_with_discrete_cpu_recognizer(configured, monkeypatch):
     def failed(path):raise OperationError('CUDA runtime failed')
     monkeypatch.setattr(runtime, 'extract_digital', failed)

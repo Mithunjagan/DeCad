@@ -76,6 +76,7 @@ export default function Page() {
   const [boardGraph, setBoardGraph] = useState(null);
   const [busy, setBusy] = useState(false);
   const [activity, setActivity] = useState('design');
+  const [recognitionStarted, setRecognitionStarted] = useState(null);
   const [simStep, setSimStep] = useState('10u');
   const [simStop, setSimStop] = useState('10m');
   const waveformInput=useRef(null);
@@ -84,13 +85,19 @@ export default function Page() {
     try {setStatus('Reading simulator waveform...');const r=await f(`/projects/${pid}/waveforms/import?name=${encodeURIComponent(file.name)}`,{method:'POST',body:file,headers:{'Content-Type':'application/octet-stream'}});setSimData(await r.json());setSimError('');setStatus('External waveform imported');}
     catch(e){setSimError(e.message);setStatus(e.message);}finally{event.target.value='';}
   };
-  useEffect(() => { f('/health').then(r => r.json()).then(setHealth).catch(e => setStatus(e.message)); f('/vision/status').then(r=>r.json()).then(setVision).catch(()=>{}); }, []);
+  useEffect(() => { f('/health').then(r => r.json()).then(setHealth).catch(e => setStatus(e.message)); }, []);
   useEffect(()=>{
-    if(!busy||activity!=='recognize')return;
-    let stopped=false;
-    const update=()=>f('/vision/status').then(r=>r.json()).then(data=>{if(!stopped)setVision(data);}).catch(()=>{});
-    update();const timer=setInterval(update,4000);
-    return ()=>{stopped=true;clearInterval(timer);};
+    const controller=new AbortController();
+    let timer;
+    const update=async()=>{
+      try {
+        const data=await (await f('/vision/status',{signal:controller.signal})).json();
+        if(!controller.signal.aborted)setVision(data);
+      } catch {/* Status is supplementary to the recognition request. */}
+      if(!controller.signal.aborted&&busy&&activity==='recognize')timer=setTimeout(update,1500);
+    };
+    update();
+    return ()=>{controller.abort();clearTimeout(timer);};
   },[busy,activity]);
 
   const loadSimulation = async (engine = 'ngspice') => {
@@ -437,7 +444,8 @@ export default function Page() {
     if(!text){setStatus('Enter a circuit request or attach a schematic.');return;}
     if(!pid){setStatus('Create or select a project first.');return;}
     if(submissionLock.current || (uploading && overrideAttachments===null)){setStatus('Your request is still running.');return;}
-    submissionLock.current=true;setActivity(curAttached.length?'recognize':'design');setBusy(true);setInput('');setAttachedFiles([]);
+    submissionLock.current=true;setRecognitionStarted(curAttached.length?Date.now():null);
+    setActivity(curAttached.length?'recognize':'design');setBusy(true);setInput('');setAttachedFiles([]);
     setMsgs(m=>[...m,{me:true,text,attachments:curAttached}]);
     setStatus(curAttached.length?'Recognizing schematic components and connections…':'Creating design…');
     try {
@@ -1568,7 +1576,7 @@ export default function Page() {
                 )}
               </div>
             ))}
-            {(busy||uploading)&&<AssistantActivity phase={activity} runtime={vision.runtime}/>}
+            {(busy||uploading)&&<AssistantActivity phase={activity} runtime={vision.runtime} recognitionStarted={recognitionStarted}/>}
             <div ref={chatEnd} />
           </div>
 

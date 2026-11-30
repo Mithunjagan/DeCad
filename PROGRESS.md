@@ -373,3 +373,9 @@ Gemini fallback: 0/22 accepted circuits, 77–98 s/image, frequent 429/503 → d
 - Compare source now has independent Show ICs and Review regions toggles. Recognized bodies use stored source coordinates. Hover shows a magnified crop and the observed pin-to-net map. The body opens its component row, and a pin dot opens its net. Unmatched geometry is skipped.
 - Frontend tests passed 33/33 with `npm test` from frontend. Browser verified both saved sample reviews, Sample 1 U10 and Sample 4 U31, with `node evidence/ic-overlay-20261130/verify-browser.cjs`. Verified each overlay toggle, hover crop, traced wires, pin navigation, and component row focus and scroll. Screenshots and browser receipts are under `evidence/ic-overlay-20261130/`.
 - The browser test used saved recognition outputs. No backend files changed.
+
+### Live recognition progress
+
+- The assistant shows the current recognition stage, elapsed time, and provisional counts for parts, pins, and nets. CPU and worker OCR report progress through the existing `/vision/status` response. Recognition decisions and outputs are unchanged.
+- Frontend tests passed 35/35 with `npm test` from `frontend`. The OCR runtime and fallback tests passed 31/31 with `.venv/Scripts/python.exe -m pytest tests/test_ocr_runtime.py tests/test_vision_fallback.py -q -p no:cacheprovider` from `backend`.
+- The browser exercise `node tmp/verify-recognition-progress.cjs` verified 4/4 stages, 3/3 counters, elapsed time, isolation from previous counts, and the handoff to Review circuit. It used mocked recognition and status responses. The sample replay was not run for this change.
