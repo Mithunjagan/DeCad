@@ -96,7 +96,7 @@ class Circuit(BaseModel):
         """Repair image observations only; JSON/manual imports remain strict."""
         from .erc import erc_self_heal
         from .confidence import annotate_image_graph
-        return cls.model_validate(annotate_image_graph(erc_self_heal(graph)))
+        return cls.model_validate(annotate_image_graph(erc_self_heal(group_units(graph))))
 
     @model_validator(mode='after')
     def validate_graph(self):
@@ -118,6 +118,57 @@ class Circuit(BaseModel):
                 if key in assigned:raise ValueError(f'Pin {key} appears in more than one net.')
                 assigned[key]=n.name
         return self
+
+
+UNIT_REF=re.compile(r'^([A-Z][A-Z0-9_]*\d+)([A-H])$')
+
+
+def group_units(graph):
+    """Units of one multi-unit part (IC1A, IC1B, U7E) become the part IC1 / U7.
+
+Their pins join under the base reference; the units seen are kept in
+image_metadata['units']. Two units claiming the same physical pin on different
+nets cannot both be right: the later one is renamed PIN/UNIT and flagged.
+"""
+    components=graph.get('components') or []
+    if not any(UNIT_REF.match(str(c.get('ref','')).upper()) for c in components):return graph
+    from copy import deepcopy
+    graph=deepcopy(graph);mapping={};units={};kept={};warnings=graph.setdefault('warnings',[])
+    for c in graph['components']:
+        ref=str(c.get('ref','')).upper();match=UNIT_REF.match(ref)
+        base,unit=(match.group(1),match.group(2)) if match else (ref,None)
+        mapping[c['ref']]=(base,unit)
+        if unit:units.setdefault(base,[]).append(unit)
+        if base not in kept:kept[base]={**c,'ref':base}
+        elif kept[base].get('value') in (None,'','UNKNOWN') and c.get('value') not in (None,'','UNKNOWN'):kept[base]['value']=c['value']
+        elif c.get('value') not in (None,'','UNKNOWN') and c.get('value')!=kept[base].get('value'):
+            warnings.append(f"{ref}: value {c.get('value')} differs from {kept[base].get('value')} on another unit of {base}; check it.")
+    graph['components']=list(kept.values())
+    owner={}
+    for net in graph.get('nets',[]):
+        for node in net.get('nodes',[]):
+            base,unit=mapping.get(node['ref'],(node['ref'],None))
+            pin=str(node['pin']);key=(base,pin)
+            if key in owner and owner[key]!=net.get('name'):
+                pin=f'{pin}/{unit or "X"}'
+                warnings.append(f'{base} pin {node["pin"]} is drawn on two units with different nets; kept as {base}.{pin} for review.')
+            owner[(base,pin)]=net.get('name');node['ref']=base;node['pin']=pin
+    for field in ('physical_pins',):
+        seen=set();items=[]
+        for item in graph.get(field,[]) or []:
+            base,_=mapping.get(item['ref'],(item['ref'],None));key=(base,str(item['pin']))
+            if key in seen:continue
+            seen.add(key);items.append({**item,'ref':base})
+        if field in graph:graph[field]=items
+    for hotspot in graph.get('review_hotspots',[]) or []:
+        if hotspot.get('ref') in mapping:hotspot['ref']=mapping[hotspot['ref']][0]
+    metadata=graph.setdefault('image_metadata',{}) or {}
+    graph['image_metadata']=metadata
+    for anchor in metadata.get('pin_anchors',[]) or []:
+        if anchor.get('ref') in mapping:anchor['ref']=mapping[anchor['ref']][0]
+    metadata['units']={base:sorted(set(u)) for base,u in units.items()}
+    warnings.append('Multi-unit parts grouped: '+', '.join(f"{b} ({'/'.join(sorted(set(u)))})" for b,u in units.items())+'.')
+    return graph
 
 
 def parse_spice(text):
@@ -264,7 +315,13 @@ async def _extract_document(path,mode):
                             with fitz.open() as single:
                                 single.insert_pdf(document,from_page=index,to_page=index)
                                 single.save(page_path)
-                            pages.append((index+1,await asyncio.to_thread(extract_digital,page_path)))
+                            try:read=await asyncio.to_thread(extract_digital,page_path)
+                            except ValueError as e:
+                                if os.getenv('S2SDN_ANALOG_FALLBACK','on')=='off':raise
+                                raster=Path(td)/f'page-{index+1}.png'
+                                page.get_pixmap(dpi=300,colorspace=fitz.csGRAY,alpha=False).save(raster)
+                                read=await _analog_fallback(raster,OperationError(f'Digital schematic recognition failed: {e}'))
+                            pages.append((index+1,read))
                             continue
                         # Preserve small text while bounding memory for oversized pages.
                         target_dpi=108 if (mode or os.getenv('IMAGE_MODE','auto')) in ('circuit','ocr') else 300
@@ -350,6 +407,29 @@ general reader; conflicting graph proposals are reported, never silently merged.
         return finish(found)
     raise OperationError('No circuit could be recovered by the available recognizers. Configure a general vision model for unsupported symbols, or provide a reviewed netlist. '+'; '.join(errors))
 
+FALLBACK_CONFIDENCE=.35
+
+
+async def _analog_fallback(path,refused):
+    """Second reader for drawings the printed-schematic reader refuses (no designators with
+part numbers): the CPU discrete-circuit reader used by automatic mode (R/C/V symbols with
+reference/value pairs). Every result is flagged low-confidence; a failure here keeps the
+original refusal and adds this reader's reason.
+"""
+    from .circuit_vision import extract as discrete
+    try:circuit=await asyncio.to_thread(discrete,path)
+    except (OperationError,ValueError) as e:
+        raise OperationError(f'{refused} The analog/discrete reader could not read it either: {e}') from e
+    for net in circuit.nets:
+        net.confidence=min(net.confidence if net.confidence is not None else 1.,FALLBACK_CONFIDENCE)
+        for node in net.nodes:node.confidence=min(node.confidence if node.confidence is not None else 1.,FALLBACK_CONFIDENCE)
+    circuit.image_metadata['recognizer']='analog_fallback'
+    circuit.warnings.insert(0,'Low confidence: read by the analog/discrete fallback (R, C and source symbols only) because the '
+        'printed-schematic reader found no designators with part numbers. Check every part, value and connection; '
+        'other symbol types on this sheet were not read.')
+    return circuit
+
+
 async def _extract_image(path,mode=None):
     selected=mode or os.getenv('IMAGE_MODE','auto')
     from .pipeline_profile import enabled
@@ -362,7 +442,10 @@ async def _extract_image(path,mode=None):
     if selected in ('digital','hybrid_max_accuracy'):
         from .ocr_runtime import extract_digital as digital
         try:return await asyncio.to_thread(digital,path)
-        except ValueError as e:raise OperationError(f'Digital schematic recognition failed: {e}') from e
+        except ValueError as e:
+            refused=OperationError(f'Digital schematic recognition failed: {e}')
+            if selected!='hybrid_max_accuracy' or os.getenv('S2SDN_ANALOG_FALLBACK','on')=='off':raise refused from e
+            return await _analog_fallback(path,refused)
 
     # Try circuit vision first if requested or as fallback
     if selected in ['ocr','circuit']:

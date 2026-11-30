@@ -2317,7 +2317,8 @@ def extract(path, cache_dir=None):
             words=[{'text':t.text,'conf':t.conf*100,'x':round(t.x0*factor),'y':round(t.y0*factor),
                     'w':max(1,round((t.x1-t.x0)*factor)),'h':max(1,round((t.y1-t.y0)*factor))} for t in observed_tokens]
             simple=recover_discrete(Image.fromarray(view),words)
-            local=Circuit.model_validate(graph) if graph['components'] else None
+            from .ingestion import group_units
+            local=Circuit.model_validate(group_units(graph)) if graph['components'] else None
             if local is None or compare_candidates(local,simple)[1]:
                 simple.sheet_aspect=graph['sheet_aspect']
                 simple.image_metadata=graph['image_metadata']

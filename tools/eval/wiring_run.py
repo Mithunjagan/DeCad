@@ -53,7 +53,7 @@ def main():
     from app.pipeline_profile import configure
     config = configure()
     manifest = json.loads((args.cases / 'manifest.json').read_text(encoding='utf-8'))
-    cases = [c for c in manifest['cases'] if args.group == 'all' or c['group'] == args.group]
+    cases = [c for c in manifest['cases'] if (args.group == 'all' or c['group'] == args.group) and c.get('selected', True)]
     if args.only:
         cases = [c for c in cases if c['id'] in args.only]
     args.out.mkdir(parents=True, exist_ok=True)

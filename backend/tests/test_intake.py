@@ -119,3 +119,36 @@ def test_unexpected_recognizer_errors_become_clear_messages(tmp_path, monkeypatc
     path = save(tmp_path, 'clean.png', schematic())
     with pytest.raises(OperationError, match='Recognition stopped on this file'):
         asyncio.run(ingestion.extract_upload(path))
+
+
+def test_multi_unit_references_become_one_part():
+    graph = {'components': [{'ref': 'IC1A', 'value': '40106'}, {'ref': 'IC1B', 'value': '40106'}, {'ref': 'R1', 'value': '10M'}],
+             'nets': [{'name': 'OSC', 'nodes': [{'ref': 'IC1A', 'pin': '1'}, {'ref': 'R1', 'pin': '1'}]},
+                      {'name': 'OUT', 'nodes': [{'ref': 'IC1B', 'pin': '4'}, {'ref': 'R1', 'pin': '2'}]}],
+             'image_metadata': {'pin_anchors': [{'ref': 'IC1A', 'pin': '1', 'x': 1, 'y': 1}]}}
+    circuit = ingestion.Circuit.from_image_graph(graph)
+    assert [c.ref for c in circuit.components] == ['IC1', 'R1']
+    assert {(n.ref, n.pin) for net in circuit.nets for n in net.nodes} == {('IC1', '1'), ('R1', '1'), ('IC1', '4'), ('R1', '2')}
+    assert circuit.image_metadata['units'] == {'IC1': ['A', 'B']}
+    clash = {**graph, 'nets': [{'name': 'A', 'nodes': [{'ref': 'IC1A', 'pin': '1'}]}, {'name': 'B', 'nodes': [{'ref': 'IC1B', 'pin': '1'}]}]}
+    pins = {(n.ref, n.pin) for net in ingestion.Circuit.from_image_graph(clash).nets for n in net.nodes}
+    assert pins == {('IC1', '1'), ('IC1', '1/B')}
+
+
+def test_hybrid_refusal_falls_back_to_the_discrete_reader_with_low_confidence(monkeypatch, tmp_path):
+    from app import ocr_runtime, circuit_vision
+    def refuse(path):
+        raise ocr_runtime.RecognitionError('no part references with part numbers were readable.')
+    found = ingestion.Circuit(components=[ingestion.Component(ref='R1', value='10k'), ingestion.Component(ref='C1', value='100n')],
+                              nets=[ingestion.Net(name='OUT', nodes=[ingestion.Node(ref='R1', pin='2'), ingestion.Node(ref='C1', pin='1')])])
+    monkeypatch.setattr(ocr_runtime, 'extract_digital', refuse)
+    monkeypatch.setattr(circuit_vision, 'extract', lambda path: found.model_copy(deep=True))
+    circuit = asyncio.run(ingestion._extract_image(tmp_path / 'x.png', 'hybrid_max_accuracy'))
+    assert circuit.image_metadata['recognizer'] == 'analog_fallback'
+    assert circuit.nets[0].confidence == 0.35 and all(n.confidence == 0.35 for n in circuit.nets[0].nodes)
+    assert circuit.warnings[0].startswith('Low confidence')
+    def unreadable(path):
+        raise OperationError('No supported R/C/V symbols and reference/value pairs found.')
+    monkeypatch.setattr(circuit_vision, 'extract', unreadable)
+    with pytest.raises(OperationError, match='no part references.*analog/discrete reader could not read it either'):
+        asyncio.run(ingestion._extract_image(tmp_path / 'x.png', 'hybrid_max_accuracy'))

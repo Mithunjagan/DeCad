@@ -53,3 +53,11 @@ test('move pin joins an existing net or creates a named one; rename to an existi
  const merged=renameNet(base,1,'A');assert.equal(merged.nets.length,1);assert.equal(merged.nets[0].nodes.length,3);assert.deepEqual(circuitErrors(merged),[]);
  assert.equal(renameNet(base,0,'bad"name'),base);
 });
+test('next-check queue keeps only the 15 least-confident items, lowest first',()=>{
+ const many={components:[{ref:'U1',value:'UNKNOWN',x:.5,y:.5}],nets:[],review_hotspots:Array.from({length:40},(_,i)=>({id:`h${i}`,reason:`r${i}`,bbox:[i*10,10,i*10+5,15],source_width:1000,source_height:100,confidence:.9-i*.01}))};
+ const geometry=sheetGeometry({...many,image_metadata:{source_size:[1000,100]}});
+ const queue=reviewQueue(many,{...geometry,parts:[{ref:'U1',at:[50,50]}]},lowConfidence(many),new Map());
+ assert.equal(queue.length,15);assert.equal(queue.total,41);
+ assert.equal(queue[0].ref,'U1');assert.equal(queue[0].confidence,.2);
+ assert.ok(queue.every((q,i)=>i===0||queue[i-1].confidence<=q.confidence));
+});

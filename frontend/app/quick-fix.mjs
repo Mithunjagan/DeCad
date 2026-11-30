@@ -156,20 +156,28 @@ export function lowConfidence(circuit,threshold=.6){
  return {pins,nets,parts,isPin:(ref,pin)=>pins.has(key(ref,pin))};
 }
 
-// Ordered checks for the "Next check" button: weak pins, unconnected recognized pins,
-// weak or unknown parts, then unreviewed source regions. Positions are sheet percent.
-export function reviewQueue(circuit,geometry,weak,netIndex){
+// The "Next check" list: the 15 least-confident items (weak pin connections, unknown or
+// unreadable values, unconnected recognized pins, unreviewed source regions), lowest first.
+// Ties keep sheet order. Showing every flag (hundreds on a large sheet) hides the real errors.
+export const QUEUE_LIMIT=15;
+export function reviewQueue(circuit,geometry,weak,netIndex,limit=QUEUE_LIMIT){
  const items=[],seen=new Set(),add=(id,item)=>{if(!seen.has(id)){seen.add(id);items.push(item);}};
+ const pinScore=new Map();
+ for(const n of circuit.nets)for(const p of n.nodes){const c=p.confidence??n.confidence;if(c!=null)pinScore.set(`${p.ref}\u0000${p.pin}`,p.source==='provisional_stub'?Math.min(c,.3):c);}
  for(const p of geometry.pins){
-  const connected=netIndex.has(`${p.ref}\u0000${p.pin}`);
-  if(weak.isPin(p.ref,p.pin))add(`p${p.ref}.${p.pin}`,{ref:p.ref,pin:p.pin,at:p.at,text:`${p.ref}.${p.pin}: low-confidence connection. Check its net.`});
-  else if(!connected&&!p.manual)add(`p${p.ref}.${p.pin}`,{ref:p.ref,pin:p.pin,at:p.at,text:`${p.ref}.${p.pin}: recognized pin with no net. Connect it or leave it open.`});
+  const k=`${p.ref}\u0000${p.pin}`,connected=netIndex.has(k);
+  if(weak.isPin(p.ref,p.pin))add(`p${p.ref}.${p.pin}`,{ref:p.ref,pin:p.pin,at:p.at,confidence:pinScore.get(k)??.5,text:`${p.ref}.${p.pin}: low-confidence connection. Check its net.`});
+  else if(!connected&&!p.manual)add(`p${p.ref}.${p.pin}`,{ref:p.ref,pin:p.pin,at:p.at,confidence:.55,text:`${p.ref}.${p.pin}: recognized pin with no net. Connect it or leave it open.`});
  }
- for(const part of geometry.parts)if(weak.parts.has(part.ref))add(`c${part.ref}`,{ref:part.ref,at:part.at,text:`${part.ref}: check the part value.`});
+ for(const part of geometry.parts)if(weak.parts.has(part.ref)){
+  const c=circuit.components.find(x=>x.ref===part.ref),unknown=['UNKNOWN','?',''].includes(String(c?.value||'').toUpperCase());
+  add(`c${part.ref}`,{ref:part.ref,at:part.at,confidence:unknown?.2:(c?.metadata?.value_confidence??.5),text:`${part.ref}: ${unknown?'value not read':'check the part value'}.`});
+ }
  for(const h of circuit.review_hotspots||[]){
   if(h.reviewed||h.stale||!(h.source_width>0&&h.source_height>0))continue;
   const at=[(h.bbox[0]+h.bbox[2])/2/h.source_width*100,(h.bbox[1]+h.bbox[3])/2/h.source_height*100];
-  add(`h${h.id}`,{ref:h.ref,pin:h.pin,at,text:`${h.reason}${h.ref?` (${h.ref}${h.pin?'.'+h.pin:''})`:''}`});
+  add(`h${h.id}`,{ref:h.ref,pin:h.pin,at,confidence:h.confidence??.6,text:`${h.reason}${h.ref?` (${h.ref}${h.pin?'.'+h.pin:''})`:''}`});
  }
- return items.sort((a,b)=>a.at[1]-b.at[1]||a.at[0]-b.at[0]);
+ const ranked=items.map((item,i)=>({item,i})).sort((a,b)=>a.item.confidence-b.item.confidence||a.item.at[1]-b.item.at[1]||a.item.at[0]-b.item.at[0]||a.i-b.i).map(x=>x.item);
+ const top=ranked.slice(0,limit);top.total=items.length;return top;
 }

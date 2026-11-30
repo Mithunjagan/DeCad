@@ -6,6 +6,15 @@ import sys
 import time
 
 
+
+def plain_json(value):
+    """numpy scalars/arrays that recognizer metadata can carry (vector PDF path) as plain JSON values."""
+    if hasattr(value, 'tolist'):
+        return value.tolist()
+    if hasattr(value, 'item'):
+        return value.item()
+    raise TypeError(f'Object of type {type(value).__name__} is not JSON serializable')
+
 def session_providers(dv):
     sessions = {}
     if dv._OCR is not None:
@@ -100,7 +109,7 @@ def run(request):
         found = dv.extract(Path(request['path']), Path(request['state']))
         recognizing = False
         info.update(state='completed', elapsed_seconds=time.time() - request['started'])
-        Path(request['result']).write_text(json.dumps({'circuit': found.model_dump(), 'runtime': info}), encoding='utf-8')
+        Path(request['result']).write_text(json.dumps({'circuit': found.model_dump(), 'runtime': info}, default=plain_json), encoding='utf-8')
         runtime.record(info)
     except Exception as exc:
         from .engine import OperationError

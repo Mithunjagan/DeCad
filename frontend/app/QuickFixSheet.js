@@ -130,7 +130,7 @@ export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,bus
    {MODES.map(([key,label,shortcut,help])=><button key={key} aria-pressed={mode===key} title={`${help} (${shortcut})`} disabled={busy} onClick={()=>{setMode(key);setPending(null);setPopover(null);}}>{label} <kbd>{shortcut}</kbd></button>)}
    <span className={styles.quickSep}/>
    <button disabled={busy||!canUndo} onClick={undo} title="Undo (Ctrl+Z)">Undo</button>
-   <button disabled={!queue.length} onClick={()=>jump(1)} title="Jump to the next low-confidence item (N)">Next check <kbd>N</kbd> <span className={styles.quickCount}>{queue.length}</span></button>
+   <button disabled={!queue.length} onClick={()=>jump(1)} title="Jump to the next of the 15 least-confident items (N)">Next check <kbd>N</kbd> <span className={styles.quickCount} title={`${queue.total} flagged items; the ${queue.length} least confident are listed`}>{queue.length}{queue.total>queue.length?`/${queue.total}`:''}</span></button>
    <span className={styles.quickSep}/>
    <button aria-label="Zoom out" onClick={()=>setZoom(z=>Math.max(1,z/1.5))}>−</button><button onClick={()=>{setZoom(1);viewport.current?.scrollTo(0,0);}}>Fit</button><button aria-label="Zoom in" onClick={()=>setZoom(z=>Math.min(16,z*1.5))}>+</button><span className={styles.hint}>{Math.round(zoom*100)}%</span>
   </div>
