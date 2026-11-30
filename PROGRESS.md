@@ -473,7 +473,7 @@ switches need symbol geometry; detector branch detector/train awaits best.onnx.
 
 ### exp/sample2 — tiny whole sheets (1600-px JPEG, ~5-12 px text) (2026-12-01, overnight)
 ```
-STATUS: KEPT (suite: see below)
+STATUS: KEPT — full backend suite 536 passed, 6 skipped (KiCad on PATH)
 WHAT: text a few px tall -> binarization, wires, outlines and glyph layer from a Real-ESRGAN enlargement (OCR still reads the
       smoothed cubic enlargement); body outlines also traced at a permissive threshold (faint outlines); a 74-series number read
       cleanly on the sheet corrects blurred copies (945374 -> 74F374, unique only); C/D/Y/X references never take a resistance code.
@@ -488,5 +488,5 @@ GATE: replay S1/S3/S4/S5 54/63/69/42, graphs byte-identical.
 TRIED AND REJECTED (S4-1600 / Sample 2): OCR crops from SR (sr, srtext, srpage: TC514100 0/16), dual-layer reads, stricter
   glyph threshold 0.65, strict junction dots (no gain), word detection on both glyph layers (S4-1600 exact 5->4, S3 parts 14->12).
 RISK: Sample 2 loses two 74F374 part-number words (not detected on the SR glyph layer); GPU SR is not bit-reproducible
-  (two runs here gave identical counts on S4-1600 and Sample 2).
+  (a second run, after a change that does not touch these sheets, gave identical counts on S4-1600 and Sample 2).
 ```
