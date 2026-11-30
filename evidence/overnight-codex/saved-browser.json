@@ -1,0 +1,71 @@
+[
+  {
+    "sample": "S1",
+    "ref": "U10",
+    "passed": true,
+    "reviewSeconds": 0.5597977999999993,
+    "sheetSeconds": 0.5884204999999992,
+    "imageDecodedSeconds": 0.6189416000000001,
+    "hover": true,
+    "loadRequests": [
+      {
+        "route": "attachments",
+        "seconds": 6.7751892
+      },
+      {
+        "route": "load",
+        "seconds": 0.9859748999999992
+      }
+    ],
+    "quickFix": true,
+    "viewer": true,
+    "captureFixtures": true,
+    "realReview": true
+  },
+  {
+    "sample": "S4",
+    "ref": "U31",
+    "passed": true,
+    "reviewSeconds": 0.6524925999999978,
+    "sheetSeconds": 0.6793374999999978,
+    "imageDecodedSeconds": 0.7068241999999991,
+    "hover": true,
+    "loadRequests": [
+      {
+        "route": "attachments",
+        "seconds": 4.8179735999999975
+      },
+      {
+        "route": "load",
+        "seconds": 1.4818715999999985
+      }
+    ],
+    "quickFix": true,
+    "viewer": true,
+    "captureFixtures": true,
+    "realReview": true
+  },
+  {
+    "sample": "S2",
+    "ref": "U76",
+    "passed": true,
+    "reviewSeconds": 0.47437889999999605,
+    "sheetSeconds": 0.6428863999999958,
+    "imageDecodedSeconds": 0.6665799999999945,
+    "hover": true,
+    "loadRequests": [
+      {
+        "route": "attachments",
+        "seconds": 5.082152699999999
+      },
+      {
+        "route": "load",
+        "seconds": 1.4949228000000003
+      }
+    ],
+    "quickFix": true,
+    "viewer": true,
+    "captureFixtures": true,
+    "realReview": true
+  }
+]

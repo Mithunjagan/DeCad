@@ -2,9 +2,10 @@
 import {useEffect,useRef,useState} from 'react';
 import WorkbenchDialog from './WorkbenchDialog';
 import OrcadNetlist from './OrcadNetlist';
+import CaptureNetlistViewer from './CaptureNetlistViewer';
 import {VerificationRibbon,ComparisonView,useCadProof} from './EngineeringProof';
 // Generated OrCAD design: the saved .DSN read back from Capture's database and drawn, with its verification record.
-export default function OrcadResult({pid,api,request,onDownload,onClose}){
+export default function OrcadResult({pid,api,request,onDownload,onSaveFile,onClose}){
  const [info,setInfo]=useState(null),[error,setError]=useState(''),[note,setNote]=useState(''),[stamp]=useState(()=>Date.now());
  const [nativeNetlist,setNativeNetlist]=useState(null),[action,setAction]=useState('');
  const nativeViewer=useRef(null);
@@ -20,6 +21,13 @@ export default function OrcadResult({pid,api,request,onDownload,onClose}){
  const generateNetlist=()=>{
   setNativeNetlist(null);
   return runAction('netlist','netlist/generate',setNativeNetlist);
+ };
+ const downloadNetlist=async format=>{
+  setError('');
+  try{
+   const response=await request(`/projects/${pid}/orcad/netlist/${nativeNetlist.revision}/file?format=${format}`);
+   onSaveFile(await response.blob(),format==='native'?nativeNetlist.filename:`${pid}-capture-netlist.xml`);
+  }catch(e){setError(e.message);}
  };
  const d=info?.design;
  const proof=useCadProof(request,pid,false);
@@ -45,15 +53,12 @@ export default function OrcadResult({pid,api,request,onDownload,onClose}){
    </div>
    {note&&<p className="orcad-note" role="status">{note}</p>}
    {error&&<div role="alert" className="workflow-error">{error}</div>}
-   {nativeNetlist&&<section ref={nativeViewer} className="orcad-netlist" aria-label="Generated Capture PCB netlist">
-    <div className="orcad-netlist-head"><h3>Generated Capture PCB netlist</h3><span>{nativeNetlist.filename} · {nativeNetlist.seconds} s</span></div>
-    <pre className="orcad-native-netlist" tabIndex={0} aria-label={nativeNetlist.filename}>{nativeNetlist.text}</pre>
-   </section>}
+   {nativeNetlist&&<CaptureNetlistViewer result={nativeNetlist} containerRef={nativeViewer} onDownload={downloadNetlist}/>}
    {d.footprints&&<p className="orcad-footprints"><strong>PCB footprints: {d.footprints.assigned}/{d.footprints.total} parts</strong>{d.footprints.placed!==undefined?` (${d.footprints.placed} confirmed in the reopened design)`:''}{Object.keys(d.footprints.sources||{}).length?' · '+Object.entries(d.footprints.sources).map(([k,v])=>`${v} from ${k}`).join(', '):''}{d.footprints.without?.length?` · no footprint: ${d.footprints.without.join(', ')} (add them in Libraries & footprints)`:''}{d.footprints.placeholder?.length?` · placeholder header, review: ${d.footprints.placeholder.join(', ')}`:''}</p>}
    {!!(d.pcb_readiness?.missing?.length||d.netlist?.without_footprint?.length)&&<div role="alert" className="workflow-error"><strong>PCB netlisting blocked: missing footprint properties.</strong> Assign the correct packages in Libraries &amp; footprints, then regenerate the design. Schematic connectivity verification does not certify PCB readiness.</div>}
    {!!d.pcb_readiness?.needs_review?.length&&<p className="orcad-footprints"><strong>PCB package review required:</strong> {d.pcb_readiness.needs_review.join(', ')} use automatically suggested footprints. Confirm their package, pin count and pad numbering before PCB layout.</p>}
-   {d.pcb_readiness&&<p className="orcad-footprints">{d.pcb_readiness.footprint_properties_complete?'Footprint properties confirmed in the saved design.':'Some footprint properties remain unresolved.'} {d.pcb_readiness.native_pcb_netlisting_verified?'Native PCB netlisting verified.':'Native PCB netlisting has not been verified.'}</p>}
-   {d.routing&&<p className="orcad-footprints">{d.wiring_mode==='labels'?<><strong>{d.routing.labelled_multi_pin_nets} nets connected by matching labels</strong> · {d.routing.labelled_pins} labeled pin stubs.</>:d.routing.error?`Wiring: ${d.routing.error}`:d.routing.all_connections_wired?<><strong>Assigned pin connectivity checked: {d.routing.wired_nets} nets</strong> · {d.routing.singleton_pins} isolated pins have no reviewed connection to draw.</>:<>Earlier export: {d.routing.wired_nets} nets drawn as wires · {d.routing.labelled_nets} nets use labels. Regenerate to require visible wiring.</>}</p>}
+   {d.pcb_readiness&&<p className="orcad-footprints">{d.pcb_readiness.footprint_properties_complete?'Footprint properties confirmed in the saved design.':'Some footprint properties remain unresolved.'} {nativeNetlist?.fidelity?.passed?'Native PCB netlist matches the saved review.':nativeNetlist?'Native PCB netlist generated from the saved Capture revision.':'Generate the PCB netlist to check native output.'}</p>}
+   {d.routing&&<p className="orcad-footprints">{d.wiring_mode==='labels'?<><strong>{d.routing.labelled_multi_pin_nets} nets connected by matching labels</strong> · {d.routing.labelled_pins} labeled pin stubs.</>:d.routing.error?`Wiring: ${d.routing.error}`:d.routing.all_connections_wired?<><strong>{d.routing.wired_nets} multi-pin nets wired</strong> · {d.routing.named_singleton_stubs??0} labeled single-pin nets.</>:<>Earlier export: {d.routing.wired_nets} nets drawn as wires · {d.routing.labelled_nets} nets use labels. Regenerate to require visible wiring.</>}</p>}
    {d.routing?.endpoint_verification?.free_end_count>0&&<div role="alert" className="workflow-error"><strong>Incomplete drawing: {d.routing.endpoint_verification.free_end_count} free wire ends require review.</strong> Matching assigned pins does not prove that all source wires were reconstructed. This download is an editable draft.</div>}
    {d.source_layout&&<p className="orcad-footprints">Source geometry retained for {d.source_layout.source_geometry_components.length} components.{d.source_layout.fallback_components.length?` Geometry unavailable or ambiguous for ${d.source_layout.fallback_components.join(', ')}; compare these symbols and positions with the source.`:''}</p>}
    {d.visual_comparison&&<details className="orcad-howto" open={!d.visual_comparison.source_faithful}><summary>{d.visual_comparison.source_faithful?'Source geometry checks passed':'Source drawing still needs review'}</summary>

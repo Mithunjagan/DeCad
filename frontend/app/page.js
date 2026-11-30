@@ -1673,7 +1673,7 @@ export default function Page() {
       </footer>
 
       {commandOpen && <CommandPalette actions={commands} onClose={()=>setCommandOpen(false)}/>}
-      {orcadResult && pid && <OrcadResult pid={pid} api={API} request={f} onDownload={()=>downloadServer(`/projects/${pid}/orcad/download`,`${pid}-orcad-dsn.zip`)} onClose={()=>setOrcadResult(false)}/>}
+      {orcadResult && pid && <OrcadResult pid={pid} api={API} request={f} onDownload={()=>downloadServer(`/projects/${pid}/orcad/download`,`${pid}-orcad-dsn.zip`)} onSaveFile={triggerDownload} onClose={()=>setOrcadResult(false)}/>}
       {loadRecognition&&pid&&<LoadRecognition pid={pid} request={f} onClose={()=>setLoadRecognition(false)} onLoad={result=>{setLoadRecognition(false);if(currentProject.current===pid)showSavedReview(result);}}/>}
       {proposal && <CircuitReview initial={proposal} source={proposalSource} request={f} onApply={applyProposal} onOrcad={generateOrcad} onClose={()=>setProposal(null)} busy={busy} projectId={pid} initialRevision={proposal._reviewRevision}/>}
       {boardGraph && <BoardExport graph={boardGraph} request={f} onClose={()=>setBoardGraph(null)} onExport={async plan=>{

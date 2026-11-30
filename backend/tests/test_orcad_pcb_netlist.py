@@ -1,7 +1,9 @@
 import hashlib
+import io
 from pathlib import Path
 from types import SimpleNamespace
 import xml.etree.ElementTree as ET
+import zipfile
 
 import pytest
 
@@ -160,3 +162,22 @@ def test_download_preserves_capture_bytes_and_kicad_xml_assignments(client):
     assert [net.attrib['name'] for net in nets]==['SUPPLY']
     assert [node.attrib for node in nets[0]]==[{'ref':'J1','pin':'B01'},{'ref':'U1','pin':'01'}]
     assert client.get(url.replace(revision,'b'*64)).status_code==404
+
+
+def test_design_archive_picks_only_netlists_for_its_saved_dsn_bytes(client):
+    from app import main
+    create(client)
+    folder=main.ROOT/'local'/'Circuit'/'orcad'
+    folder.mkdir()
+    saved=b'Capture design bytes'
+    current=hashlib.sha256(saved).hexdigest()
+    (folder/'Circuit.DSN').write_bytes(saved)
+    for revision in (current,'b'*64):
+        destination=folder/'pcb-netlist'/revision
+        destination.mkdir(parents=True)
+        (destination/'pstxnet.dat').write_text(revision)
+    response=client.get('/projects/Circuit/orcad/download')
+    assert response.status_code==200
+    with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
+        assert set(archive.namelist())=={'Circuit.DSN',f'pcb-netlist/{current}/pstxnet.dat'}
+        assert archive.read('Circuit.DSN')==saved

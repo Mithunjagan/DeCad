@@ -611,15 +611,17 @@ def orcad_preview(pid:str,u:dict=Depends(user)):
 @app.get('/projects/{pid}/orcad/download')
 def orcad_download(pid:str,u:dict=Depends(user)):
     out=pdir(u,pid)/'orcad'
-    if not out.is_dir() or not any(out.glob('*.DSN')):raise HTTPException(404,'No OrCAD design has been generated for this project.')
-    dsn=next(out.glob('*.DSN'))
-    revision=hashlib.sha256(dsn.read_bytes()).hexdigest()
     buf=io.BytesIO()
-    with zipfile.ZipFile(buf,'w',zipfile.ZIP_DEFLATED) as z:
-        for f in sorted(out.rglob('*')):
-            rel=f.relative_to(out)
-            if rel.parts[0]=='pcb-netlist' and rel.parts[1:2]!=(revision,):continue
-            if f.is_file() and not f.name.endswith('lck'):z.write(f,arcname=rel.as_posix())
+    with ORCAD_LOCK:
+        dsn=next(out.glob('*.DSN'),None)
+        if dsn is None:raise HTTPException(404,'No OrCAD design has been generated for this project.')
+        saved=dsn.read_bytes();revision=hashlib.sha256(saved).hexdigest()
+        with zipfile.ZipFile(buf,'w',zipfile.ZIP_DEFLATED) as z:
+            for f in sorted(out.rglob('*')):
+                rel=f.relative_to(out)
+                if rel.parts[0]=='pcb-netlist' and rel.parts[1:2]!=(revision,):continue
+                if f==dsn:z.writestr(rel.as_posix(),saved)
+                elif f.is_file() and not f.name.endswith('lck'):z.write(f,arcname=rel.as_posix())
     return Response(buf.getvalue(),media_type='application/zip',headers={'Content-Disposition':f'attachment; filename="{pid}-orcad-dsn.zip"'})
 
 @app.get('/projects/{pid}/orcad/netlist')
@@ -655,10 +657,11 @@ def download_orcad_netlist(pid:str,revision:str,format:Literal['native','kicad-x
     if not re.fullmatch('[a-f0-9]{64}',revision):raise HTTPException(404,'No Capture netlist for this design revision.')
     folder=out/'pcb-netlist'/revision
     try:
-        native=(folder/'pstxnet.dat').read_bytes()
-        if format=='kicad-xml':
-            parts=(folder/'pstxprt.dat').read_text(encoding='utf-8',errors='replace')
-            chips=(folder/'pstchip.dat').read_text(encoding='utf-8',errors='replace')
+        with ORCAD_LOCK:
+            native=(folder/'pstxnet.dat').read_bytes()
+            if format=='kicad-xml':
+                parts=(folder/'pstxprt.dat').read_text(encoding='utf-8',errors='replace')
+                chips=(folder/'pstchip.dat').read_text(encoding='utf-8',errors='replace')
     except FileNotFoundError as exc:
         raise HTTPException(404,'Generate the Capture netlist to download this design revision.') from exc
     name='pstxnet.dat';content_type='application/octet-stream';data=native

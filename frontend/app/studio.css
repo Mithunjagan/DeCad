@@ -240,7 +240,8 @@ kbd {font-size:10px;border:1px solid var(--line-strong);padding:2px 5px;border-r
 .orcad-netlist-tabs button.active{border-color:var(--accent);color:var(--accent)}
 .orcad-netlist-table{max-height:38dvh;overflow:auto}
 .orcad-netlist-table table{width:100%;border-collapse:collapse;font-size:11px}
-.orcad-netlist-table th{position:sticky;top:0;background:var(--bg);text-align:left;color:var(--muted);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line-strong)}
+.orcad-netlist-table thead th{position:sticky;top:0;background:var(--bg);text-align:left;color:var(--muted);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line-strong)}
+.orcad-netlist-table tbody th{text-align:left;font-weight:500;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .orcad-netlist-table td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .orcad-pins{font-family:var(--font-mono);word-break:break-word}
 .orcad-howto{margin:8px 0;font-size:12px;color:var(--muted)}
