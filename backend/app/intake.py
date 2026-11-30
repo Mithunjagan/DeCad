@@ -19,6 +19,8 @@ MIN_SHORT_SIDE = 120
 IMAGE_SUFFIXES = ('.png', '.jpg', '.jpeg', '.webp', '.bmp', '.tif', '.tiff')
 DOCUMENT_SUFFIXES = ('.pdf',)
 ANALYSIS_SIDE = 1600
+PHOTO_TEXT_PX = 36      # median text-line height that reads like a 300-dpi scan (scan300: 35 px)
+PHOTO_MAX_SIDE = 9917   # largest sheet the samples prove the GPU path handles
 
 # Magic numbers of formats people actually hand over; the extension is not trusted.
 SIGNATURES = [
@@ -406,6 +408,15 @@ def prepare_gray(gray, photo_hint=False):
         notes.append('Evened out the photo lighting before recognition.')
         changed = True
     metadata.update(text_stats(gray))
+    if photo_hint and metadata.get('text_height_px'):
+        # Photo pages come out with small text; the recognizer's low-resolution path would then
+        # super-sample them past the GPU memory. Enlarge to scan-like text instead.
+        factor = min(PHOTO_TEXT_PX / metadata['text_height_px'], PHOTO_MAX_SIDE / max(gray.shape))
+        if factor > 1.15:
+            import cv2
+            gray = cv2.resize(gray, (round(gray.shape[1] * factor), round(gray.shape[0] * factor)), interpolation=cv2.INTER_CUBIC)
+            metadata['photo_upscale'] = round(factor, 2)
+            metadata['text_height_px'] = round(metadata['text_height_px'] * factor, 1)
     angle = skew_angle(gray)
     metadata['skew_degrees'] = None if angle is None else round(angle, 2)
     if angle is not None and 0.3 <= abs(angle) <= 15:
@@ -489,3 +500,19 @@ def friendly(exc: BaseException) -> str:
     if isinstance(exc, MemoryError):
         return 'The computer ran out of memory while reading this image. Close other programs or upload a smaller image.'
     return f'Recognition stopped on this file ({type(exc).__name__}). Nothing was exported. Try a straight-on 300 dpi scan or PNG of the schematic.'
+
+
+def clarify(message: str) -> str:
+    """Internal failure text (tracebacks, schema dumps, GPU allocator errors) as a message a person can act on."""
+    if 'BFCArena' in message or 'Failed to allocate memory' in message or 'out of memory' in message.lower():
+        return ('Recognition ran out of GPU memory on this image. Nothing was exported. Upload a straight-on scan or a '
+                'smaller image (about 5000 px on the long side), or close other GPU programs and retry.')
+    if 'validation error for Circuit' in message:
+        rest = message.split('validation error for Circuit', 1)[1].strip().splitlines()
+        field = rest[0] if rest else ''
+        return ('Recognition produced a result that could not be checked (' + field[:60] + '). Nothing was exported. '
+                'Review the sheet for unusual reference names or an extreme page shape, or crop it and retry.')
+    if 'Traceback (most recent call last)' in message:
+        head = message.split('Traceback (most recent call last)', 1)[0].rstrip(': ' + chr(10))
+        return (head or 'Recognition failed') + ': an internal error stopped this file. Nothing was exported. Try a straight-on 300 dpi scan or PNG.'
+    return message

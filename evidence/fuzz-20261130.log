@@ -1,0 +1,38 @@
+01-empty.jpg                       refused         parts      nets    0.0s The uploaded file is empty (0 bytes). Upload the schematic image again.
+02-text-as.png                     refused         parts      nets    0.0s "02-text-as.png" is not a readable image or PDF. Upload a PNG, JPEG, TIFF, BMP, WebP or PD
+03-truncated.jpg                   refused         parts      nets    0.1s "03-truncated.jpg" is damaged or incomplete (image file is truncated (111 bytes not proces
+04-pdf-named.png                   refused         parts      nets    0.0s "04-pdf-named.png" contains a PDF. Rename it to .pdf and upload again.
+05-png-named.pdf                   refused         parts      nets    0.0s "05-png-named.pdf" is named .pdf but contains a PNG image. Rename it with the right extens
+warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+06-corrupt.pdf                     refused         parts      nets    0.2s "06-corrupt.pdf" is a damaged PDF that cannot be opened (FileDataError). Export it again o
+07-heic-photo.heic                 refused         parts      nets    0.0s HEIC/AVIF phone photos are not supported. Share or export the photo as JPEG (on iPhone: Se
+08-animated.gif                    refused         parts      nets    0.0s GIF images are not supported for recognition. Save the schematic as PNG or JPEG.
+09-drawing.svg                     refused         parts      nets    0.0s SVG drawings are not supported yet. Print the SVG to PDF or export a 300 dpi PNG.
+10-docx-as.jpg                     refused         parts      nets    0.0s This is an Office or archive file, not an image. Export the schematic page as PDF or PNG.
+11-tiny-48px.png                   refused         parts      nets    0.0s The image is only 48x34 pixels, too small to read pin numbers. Upload at least 320x120; a 
+12-one-pixel.jpg                   refused         parts      nets    0.0s The image is only 1x1 pixels, too small to read pin numbers. Upload at least 320x120; a 30
+13-thumbnail-400px.jpg             refused         parts      nets   20.0s Digital schematic recognition failed: Local recognition could not read this drawing: no pa
+D:\DeCad-main\Jrk_DeCad\Schematic2SDN\backend\.venv\Lib\site-packages\PIL\Image.py:3578: DecompressionBombWarning: Image size (144000000 pixels) exceeds limit of 100000000 pixels, could be decompression bomb DOS attack.
+  warnings.warn(
+14-huge-144mp.png                  refused         parts      nets    0.0s The image is 12000x12000 pixels (over 100 megapixels). Resize it to at most 10,000 pixels 
+15-panorama-strip.png              refused         parts      nets   25.7s Digital schematic recognition failed: Local recognition could not read this drawing: 1 val
+16-blank-page.png                  refused         parts      nets    2.8s The page looks blank: no drawing or text was found. Upload the schematic page itself.
+17-black.png                       refused         parts      nets    2.1s The page looks blank: no drawing or text was found. Upload the schematic page itself.
+18-noise.png                       refused         parts      nets    2.2s This does not look like a schematic: almost no straight wiring lines were found. Upload a 
+19-colour-photo.jpg                refused         parts      nets    2.8s This does not look like a schematic: no readable labels and very little wiring were found.
+20-ui-screenshot.png               refused         parts      nets    2.9s This does not look like a schematic: almost no straight wiring lines were found. Upload a 
+21-transparent.png                 recognized    5 parts   16 nets  148.1s 
+22-16bit.png                       refused         parts      nets  148.6s Digital schematic recognition failed: Local recognition could not read this drawing: 1 val
+23-cmyk.jpg                        recognized   21 parts  120 nets  151.2s 
+24-palette.png                     recognized   24 parts   96 nets  140.4s 
+25-multipage.tif                   recognized   40 parts  189 nets  284.1s 
+26-rot90.png                       recognized   16 parts   68 nets  137.6s 
+27-rot180.png                      refused         parts      nets   85.8s Digital schematic recognition failed: Local recognition could not read this drawing: no pa
+28-rot270.png                      recognized   13 parts   43 nets  165.6s 
+29-skew4.png                       recognized    5 parts   12 nets  164.9s 
+30-partial-quarter.jpg             recognized    7 parts   61 nets   67.8s 
+31-phone-photo-s4.jpg              refused         parts      nets   19.1s Digital schematic recognition failed: Local OCR worker failed: Local GPU recognition faile
+32-phone-photo-s4-steep.jpg        refused         parts      nets   59.7s Digital schematic recognition failed: Local recognition could not read this drawing: no pa
+33-phone-photo-s2.jpg              refused         parts      nets   21.6s Digital schematic recognition failed: Local OCR worker failed: Local GPU recognition faile
+34-s4-rot90.jpg                    recognized   21 parts  139 nets  148.7s 
+34 files, 0 crashes

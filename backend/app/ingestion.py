@@ -221,7 +221,10 @@ Unexpected recognizer exceptions become an actionable message instead of HTTP 50
         circuit.image_metadata.setdefault('intake',prepared.metadata)
         if prepared.path!=path:circuit.image_metadata['prepared_source']=prepared.path.name
         return circuit
-    except OperationError:raise
+    except OperationError as exc:
+        clear=intake.clarify(str(exc))
+        if clear==str(exc):raise
+        raise OperationError(clear) from exc
     except Exception as exc:
         raise OperationError(intake.friendly(exc)) from exc
 

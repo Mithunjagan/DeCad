@@ -149,3 +149,40 @@ WHAT I DID NOT DO / RISKS:
     separately ("pins_outside_truth") so the number is visible.
 NEXT: step 3 ground truth
 ```
+
+### Step 1 — Pin regression (Phase 1b)
+
+```
+PHASE: Sprint step 1 — pin regression bisect + fix
+STATUS: DONE (recognition scope); library-checked scope has one known gap (S3)
+BEFORE: fresh clear-sheet pins 204/245 (83.3%) at 9ff681a
+        (command: <gpu-venv python> tools/eval/baseline_run.py --out evidence/baseline-20261129)
+BISECT: replay of exact 24 Oct OCR inputs, clear sheets (S1/S3/S4/S5):
+        581c236 = 73d8ddc = 71d93e4 = 54/63/69/42 = 228; ef59544 = 48/59/57/40 = 204
+        (command: profile_eval.py recognition_gate S1 S3 S4 S5 --replay evidence/upgrade-20261024/final-fresh/original,
+         per commit in the bisect worktree; logs evidence/bisect-20261130/)
+AFTER:  fresh OCR, recognition scope: S1 54/56, S3 63/69, S4 69/72, S5 42/48 = 228/245 (93.1%) = 24 Oct on every sample;
+        parts 101/117, extra 1, values 97/101 of found; scan300 44/72, scan200 0/72, blur300 0/72 (= 24 Oct)
+        (command: <gpu-venv python> tools/eval/baseline_run.py --out evidence/fresh-20261130-step1, commit bc09253)
+        Library-checked scope: 224/245 vs 228 on 24 Oct — S3 59/69 (24 Oct 63); all other samples equal.
+        Full suite: 502 passed, 6 skipped, 0 failed (KiCad bin on PATH; log evidence/tests-20261130/full-run-sprint-2.log)
+        Tagged demo-v0 (fallback).
+CAUSE:  three post-OCR passes added in ef59544 (catalog_pin_solver):
+        1. exclusive_strip_labels matched a label against every same-text token on the sheet (net labels repeat
+           at both ends of a net), so a distant copy decided which pin owned it -> label dropped.
+        2. edge-distance measure: a pin under its own wide label lost it to a neighbour.
+        3. constrain_reads rejected impossible numbers ('113') before the ordered fused-digit repair could fix them.
+        Fixes keep what the commit added (exclusive ownership, catalog ceilings) and only correct the comparisons.
+REGRESSIONS: none vs 24 Oct in recognition scope.
+FILES CHANGED: backend/app/catalog_pin_solver.py, backend/app/digital_vision.py (one call argument),
+        backend/tests/test_catalog_pin_solver.py (+5 tests, no existing assertion changed)
+WHAT I DID NOT DO / RISKS:
+  - S3 library-checked gap (-4 pins, U28): ef59544's value recovery assigns '4000' (fuzzy catalog match of nearby
+    text) to a PROM that was UNKNOWN on 24 Oct; the library check then drops U28 pins 1,2,15-18 that a 14-pin
+    4000 lacks. A time-boxed guard (undo recovered values contradicted by drawn pins) did NOT recover it
+    (library S3 still 59) and was reverted, unmerged; patch kept outside the repo. Not investigated further.
+  - Earlier full-suite run showed 39 failures: 18 were kicad-cli missing from PATH (environment), 21 were my
+    intake refusing test stubs; fixed by moving intake to the upload boundary (extract_upload). Two dispatch
+    tests now patch extract_upload and use a real one-page PDF (assertions unchanged).
+NEXT: live-judging A, D, C; tag demo-v0.1
+```
