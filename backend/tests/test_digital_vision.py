@@ -160,3 +160,24 @@ def test_passive_value_slips_and_punctuated_references():
 def test_wide_value_slips_only_make_standard_values():
     from app.digital_vision import passive_value
     assert passive_value('!4R15') == '!4R15' and passive_value('1K0D') == '1K00'
+
+
+def test_low_dpi_scan_pages_are_detected_and_missing_sr_model_falls_back(tmp_path, monkeypatch):
+    import fitz
+    import numpy as np
+    from app import digital_vision as dv
+    image = tmp_path / 'scan.png'
+    import cv2
+    cv2.imwrite(str(image), np.full((400, 600), 255, np.uint8))
+    for dpi, expected in ((150, True), (300, False)):
+        with fitz.open() as doc:
+            page = doc.new_page(width=600 / dpi * 72, height=400 / dpi * 72)
+            page.insert_image(page.rect, filename=str(image))
+            found = dv.scanned_page(page)
+            assert (found is not None) == expected
+            if found is not None:
+                assert found[0].shape == (400, 600) and round(found[1]) == dpi
+    monkeypatch.setenv('S2SDN_SR_MODEL', str(tmp_path / 'missing.onnx'))
+    dv._SR.clear(); dv.SR_NOTES.clear()
+    out = dv.upsample(np.zeros((10, 12), np.uint8), 2.0, 'realesrgan')
+    assert out.shape == (20, 24) and dv.SR_NOTES and 'cubic' in dv.SR_NOTES[0]

@@ -386,3 +386,28 @@ Plan:
    `S2SDN_COMPONENT_CATALOG`.
 3. Re-run the value-snap dry run on S1–S5 (must be 0 wrong snaps), then the replay gate (>= 54/63/69/42) and full suite.
 Run only when no Capture/OCR process is running (Codex owns the Capture export path).
+
+### Low-resolution scans — learned super-resolution for scanned PDFs (2026-11-30)
+
+```
+PHASE: fix/digital — low-resolution input
+STATUS: DONE (kept for image-only scanned PDF pages < 250 dpi only)
+BEFORE: S4-scan200 exact pins 0/72, wrong pin labels 11, false parts 2, values 18 (renderer interpolation to 400 dpi)
+AFTER:  S4-scan200 with Real-ESRGAN compact x4 (BSD-3), embedded scan enlarged 2x:
+        run 1: exact 22/72, wrong labels 4, false parts 5, values 17, 328 s
+        run 2 (default settings): exact 22/72, wrong labels 7, false parts 7, values 18, 277 s
+        (command: <gpu-venv python> tools/eval/profile_eval.py recognition_gate S4-scan200 --out <dir>)
+        Gate (replay of 24 Oct inputs): S1 54, S3 63, S4 69, S5 42, S4-scan300 44 — unchanged.
+        Full suite: 526 passed, 6 skipped.
+TRIED AND NOT KEPT: bicubic 2x (exact 0, wrong 16), Lanczos 2x (exact 1, wrong 16, false parts 3).
+        FSRCNN: OpenCV 4.13 dnn rejects its DepthToSpace layer; opencv-contrib not installed.
+REGRESSIONS / RISKS:
+  - False parts on S4-scan200 rise from 2 to 5-7, and they vary between runs (GPU super-resolution is not
+    bit-reproducible here): the same input gave 5 and 7 false parts, 4 and 7 wrong labels.
+  - About +15 to +65 s per scanned page (super-resolution ~45-50 s on the RTX 3050).
+  - Sample 2 (image, no ground truth) found fewer parts with super-resolution (16 vs 24), so the small-text
+    IMAGE path stays bicubic; only scanned PDF pages use it.
+  - Model file backend/.state/models/realesr-general-x4v3.onnx is not committed (tools/export_sr_onnx.py
+    rebuilds it); a missing model falls back to cubic with a note.
+FILES: backend/app/digital_vision.py, backend/tests/test_digital_vision.py, tools/export_sr_onnx.py, PROGRESS.md
+```

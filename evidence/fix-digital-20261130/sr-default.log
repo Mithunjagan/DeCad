@@ -1,0 +1,5 @@
+Pipeline: hybrid_max_accuracy d96747f8ce492bfe58f62a1eb166e5fedb15a39337aab8554f130a61c5b51d36
+warning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+S4-scan200: OCR ((8505, 12022), scale=1.818)
+S4-scan200: wiring (796 tokens)
+S4-scan200 {'parts_gt': 30, 'parts_found': 19, 'parts_spurious': 7, 'values_ok': 18, 'pins_gt': 72, 'pins_exact': 22, 'pins_present': 29, 'seconds': 276.64, 'components': 26, 'connections': 224, 'scope': 'recognition_without_CAD_library_check', 'fresh_ocr': True, 'text_model_sha256': 'c5ad0e9ebe43373f1986ed5d6c39be0b73a29cb4dcb257e45ca7f91f41ce07cf', 'fallback_model_sha256': None, 'fallback_routing': None, 'source_sha256': '77f35c3d7202323bb704d4369fe96262e1c58ba460735525cf62820b091c5714', 'recognizer_sha256': '5f39f40b7e6b8ecf0e8840dd84c762e9efc40b77312666ccad88a59bd341f2ad', 'fallback_source_sha256': '3f1ddfbb58c91122606424861cd9825f3262d759ce31d6d6ea1af5fafca3dee3'}
