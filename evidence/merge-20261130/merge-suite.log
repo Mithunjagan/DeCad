@@ -1,0 +1,24 @@
+........................................................................ [ 13%]
+......s................................................................. [ 26%]
+........................................................................ [ 40%]
+......ss................................................................ [ 53%]
+........................................................................ [ 66%]
+............................................ss.......................... [ 80%]
+.........s.............................................................. [ 93%]
+...................................                                      [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\DeCad-main\Jrk_DeCad\Schematic2SDN\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+backend/tests/test_faculty_xml.py::test_pin_metadata_value_edits_and_zero_pin_component_are_reported
+  D:\DeCad-main\Jrk_DeCad\Schematic2SDN\backend\.venv\Lib\site-packages\pydantic\main.py:520: UserWarning: Pydantic serializer warnings:
+    PydanticSerializationUnexpectedValue(Expected `Component` - serialized value may not be as expected [field_name='components', input_value={'ref': 'U999', 'value': 'NO OBSERVED PINS'}, input_type=dict])
+    return self.__pydantic_serializer__.to_python(
+
+backend/tests/test_intake.py::test_truncated_tiny_and_huge_images_are_refused
+  D:\DeCad-main\Jrk_DeCad\Schematic2SDN\backend\.venv\Lib\site-packages\PIL\Image.py:3578: DecompressionBombWarning: Image size (110000000 pixels) exceeds limit of 100000000 pixels, could be decompression bomb DOS attack.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+533 passed, 6 skipped, 3 warnings in 813.56s (0:13:33)

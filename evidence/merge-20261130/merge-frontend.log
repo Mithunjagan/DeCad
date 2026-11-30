@@ -1,0 +1,43 @@
+✔ copied attachment labels resolve only existing project files (3.9939ms)
+✔ attachment retry retains canonical filename and avoids duplicate attachments (0.5381ms)
+✔ provisional and inferred terminal evidence survives review validation (3.6317ms)
+✔ unverified circuits never receive fabricated zero checks (2.1016ms)
+✔ scorecard uses native export counts including legal singleton stubs (0.3645ms)
+✔ net edits invalidate the saved electrical proof fingerprint (0.911ms)
+✔ GPU configuration never claims verified or active CUDA (1.5326ms)
+✔ live execution labels distinguish CUDA OCR, CPU tracing and runtime errors (0.3389ms)
+✔ recognition progress ignores old jobs and preserves reported zeros (1.4135ms)
+✔ recognition shows the active stage and handles a status without progress (0.4119ms)
+✔ connect merges two nets and keeps the printed name (4.1541ms)
+✔ connect adds a loose pin or creates a new net for two loose pins (0.5346ms)
+✔ disconnect removes one pin and drops an emptied net (0.3412ms)
+✔ rename trims names; set value and add part keep the graph valid (0.7734ms)
+✔ sheet geometry converts source pixels to percent (0.6132ms)
+✔ deleting the only wire between two pins splits the net (0.7066ms)
+✔ netlist text and low-confidence queue reflect the current state (30.6374ms)
+✔ move pin joins an existing net or creates a named one; rename to an existing name merges (0.4946ms)
+✔ next-check queue keeps only the 15 least-confident items, lowest first (0.6306ms)
+✔ renaming carries every pin connection without mutating original (2.3256ms)
+✔ removing a component removes its pins and empty nets (0.4425ms)
+✔ duplicate refs and duplicate pin membership block apply (0.3452ms)
+✔ unknown references and missing pin numbers block apply (0.2704ms)
+✔ board bounds, missing footprints and nonnumeric placement block export (0.4747ms)
+✔ malformed JSON structures and invalid source positions produce validation errors (0.1853ms)
+✔ one click confirms a source region without changing scores or connections (0.2172ms)
+✔ manual net edits clear automatic evidence and mark only affected regions stale (0.2459ms)
+✔ renaming scopes source region references and deletion removes obsolete regions (0.1894ms)
+✔ invalid confidence and region coordinates block applying raw JSON (0.3511ms)
+✔ net overlay inverts source transform, scopes pages and excludes buses (1.931ms)
+✔ split and merge update physical membership and invalidate old confidence (1.963ms)
+✔ reference edits preserve unassigned inventory and remove deleted physical pins (0.3225ms)
+✔ explicit passive package conflicts and unlocated connector labels require review without removing observations (0.565ms)
+✔ component boxes use page coordinates and current graph pin assignments (14.1133ms)
+✔ component overlay skips boxes with no unique owner and parts without usable boxes (0.4963ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 230.1258
