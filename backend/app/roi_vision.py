@@ -51,11 +51,16 @@ def crop_image(gray,box,margin=0):
     return base64.b64encode(png).decode(),bounds
 
 
+UNAVAILABLE_SECONDS=60
+_UNAVAILABLE={}
+
+
 class RoIReader:
     def __init__(self,*,transport=None):
         self.config=profile();self.audit=[];self.requests=0
         self.client=httpx.Client(timeout=httpx.Timeout(self.config['roi_timeout_seconds'],connect=2),transport=transport)
         self.services=None
+        self.memo=transport is None   # only real network clients share the offline memo
 
     def close(self):self.client.close()
 
@@ -72,6 +77,11 @@ class RoIReader:
         for role in ('primary','fallback'):
             service=dict(self.config['roi_'+role]);service['role']=role
             service['url']=os.getenv('S2SDN_ROI_'+role.upper()+'_URL') or service['url']
+            # An offline service answers the same for a while: reuse a recent failure instead of
+            # waiting for another connect timeout (each reader would otherwise pay 2 s per service).
+            recent=_UNAVAILABLE.get((service['url'],service['model'])) if self.memo else None
+            if recent and time.monotonic()-recent[0]<UNAVAILABLE_SECONDS:
+                self.audit.append({'model':service['model'],'role':role,'state':'unavailable','reason':recent[1]});continue
             try:
                 response=self.client.get(service['url'].rstrip('/')+'/v1/models',headers=self.headers(service),timeout=2)
                 response.raise_for_status()
@@ -83,6 +93,7 @@ class RoIReader:
                         raise ValueError('Primary base-model service has an active adapter')
                 self.services.append(service)
             except (httpx.HTTPError,ValueError,KeyError,TypeError,AttributeError) as error:
+                if self.memo:_UNAVAILABLE[(service['url'],service['model'])]=(time.monotonic(),type(error).__name__)
                 self.audit.append({'model':service['model'],'role':role,'state':'unavailable','reason':type(error).__name__})
         return self.services
 

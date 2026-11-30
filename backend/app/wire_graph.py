@@ -159,22 +159,36 @@ def heal_gaps(canvas,band=512):
 
 
 def _thin(mask):
-    image=np.pad((mask>0).astype(np.uint8),1)
+    """Zhang-Suen thinning, evaluated only at foreground pixels (identical to the dense version).
+
+Each sub-iteration still decides every removal from the image as it was before that sub-iteration
+(parallel update); only background pixels, which can never be removed, are skipped.
+"""
+    image = np.pad((mask > 0).astype(np.uint8), 1)
+    offsets = ((-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1))   # p2..p9
     for _ in range(64):
-        removed=0
-        for second in (False,True):
-            p2=image[:-2,1:-1];p3=image[:-2,2:];p4=image[1:-1,2:];p5=image[2:,2:]
-            p6=image[2:,1:-1];p7=image[2:,:-2];p8=image[1:-1,:-2];p9=image[:-2,:-2]
-            around=[p2,p3,p4,p5,p6,p7,p8,p9,p2]
-            count=p2+p3+p4+p5+p6+p7+p8+p9
-            transitions=sum((a==0)&(b==1) for a,b in zip(around,around[1:]))
-            center=image[1:-1,1:-1]
-            remove=(center==1)&(count>=2)&(count<=6)&(transitions==1)
-            if second:remove&=(p2*p4*p8==0)&(p2*p6*p8==0)
-            else:remove&=(p2*p4*p6==0)&(p4*p6*p8==0)
-            removed+=int(remove.sum());center[remove]=0
-        if not removed:break
-    return image[1:-1,1:-1]*255
+        removed = 0
+        for second in (False, True):
+            ys, xs = np.nonzero(image)
+            if not len(ys):
+                break
+            p = [image[ys + dy, xs + dx] for dy, dx in offsets]
+            p2, p3, p4, p5, p6, p7, p8, p9 = p
+            count = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9
+            around = p + [p2]
+            transitions = np.zeros(len(ys), np.uint8)
+            for a, b in zip(around, around[1:]):
+                transitions += (a == 0) & (b == 1)
+            remove = (count >= 2) & (count <= 6) & (transitions == 1)
+            if second:
+                remove &= (p2 * p4 * p8 == 0) & (p2 * p6 * p8 == 0)
+            else:
+                remove &= (p2 * p4 * p6 == 0) & (p4 * p6 * p8 == 0)
+            removed += int(remove.sum())
+            image[ys[remove], xs[remove]] = 0
+        if not removed:
+            break
+    return image[1:-1, 1:-1] * 255
 
 
 def skeletonize(canvas,band=512,overlap=32):

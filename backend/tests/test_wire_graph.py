@@ -191,3 +191,34 @@ def test_resistor_network_is_not_masked_or_certified_as_a_two_pin_resistor():
                ('RN1','2'):{'x':40,'y':20,'direction':[1,0]}}
     assert unmasked_components({'RN1':'10K'},locations,[])==['RN1']
     assert power_pin_numbers({'RN1':'10K'},lambda value:[])=={}
+
+
+def test_sparse_thinning_matches_the_dense_zhang_suen_reference():
+    import numpy as np
+    from app.wire_graph import _thin
+
+    def dense(mask):                       # the previous whole-array implementation, kept as the reference
+        image = np.pad((mask > 0).astype(np.uint8), 1)
+        for _ in range(64):
+            removed = 0
+            for second in (False, True):
+                p2 = image[:-2, 1:-1]; p3 = image[:-2, 2:]; p4 = image[1:-1, 2:]; p5 = image[2:, 2:]
+                p6 = image[2:, 1:-1]; p7 = image[2:, :-2]; p8 = image[1:-1, :-2]; p9 = image[:-2, :-2]
+                around = [p2, p3, p4, p5, p6, p7, p8, p9, p2]
+                count = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9
+                transitions = sum((a == 0) & (b == 1) for a, b in zip(around, around[1:]))
+                center = image[1:-1, 1:-1]
+                remove = (center == 1) & (count >= 2) & (count <= 6) & (transitions == 1)
+                if second:
+                    remove &= (p2 * p4 * p8 == 0) & (p2 * p6 * p8 == 0)
+                else:
+                    remove &= (p2 * p4 * p6 == 0) & (p4 * p6 * p8 == 0)
+                removed += int(remove.sum()); center[remove] = 0
+            if not removed:
+                break
+        return image[1:-1, 1:-1] * 255
+
+    rng = np.random.default_rng(3)
+    for _ in range(80):
+        mask = (rng.random((rng.integers(4, 40), rng.integers(4, 40))) < rng.uniform(.05, .9)).astype(np.uint8) * 255
+        assert np.array_equal(_thin(mask), dense(mask))

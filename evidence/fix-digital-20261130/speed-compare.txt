@@ -1,0 +1,8 @@
+S1 recognized.json IDENTICAL
+S1 pin-debug.json IDENTICAL
+S3 recognized.json IDENTICAL
+S3 pin-debug.json IDENTICAL
+S4 recognized.json IDENTICAL
+S4 pin-debug.json IDENTICAL
+S5 recognized.json IDENTICAL
+S5 pin-debug.json IDENTICAL
