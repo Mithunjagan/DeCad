@@ -284,3 +284,53 @@ FILES CHANGED: PROGRESS.md.
 RISKS: The queued replay covers only the clear sheets. The three degraded inputs need a separate replay.
 NEXT: Wait for the chain to exit, then run the degraded replay and full test suites serially.
 ```
+
+## Takeover step 1 — replay, stress and release gate (2026-11-30)
+
+```
+PHASE: 1 — Verify fallback handoff
+STATUS: DONE
+BEFORE: October pin targets were S1 54/56, S3 63/69, S4 69/72, S5 42/48
+        (228/245 clear), and scan300 44/72, scan200 0/72, blur300 0/72.
+        Comparison receipt: Get-Content evidence/fix-20261130/replay-final/report.json.
+        Previous backend gate: 502/508 passed, 6/508 skipped, 0/508 failed (same pytest
+        command; evidence/tests-20261130/full-run-sprint-2.log).
+        Previous stress: 1/23 partial, 22/23 refused, 0/23 crashes
+        (inputs and commands: evidence/stress-20261130/REPORT.md).
+AFTER: Replay matched all 7/7 pin targets, with 1641/1641 pin-strip requests served by saved inputs.
+       S1 54/56, S3 63/69, S4 69/72, S5 42/48 = 228/245 clear.
+       Scan300 44/72, scan200 0/72, blur300 0/72.
+       Clear-sheet components 101/117, value matches 97/101 of found, and 1/102 scored output refs spurious.
+       Commands from repo root:
+       backend/.state/claude-20261018/gpu-venv/Scripts/python.exe tools/eval/profile_eval.py recognition_gate S1 S3 S4 S5 --out evidence/fix-20261130/replay-fallback --replay evidence/upgrade-20261024/final-fresh/original
+       backend/.state/claude-20261018/gpu-venv/Scripts/python.exe tools/eval/profile_eval.py recognition_gate S4-scan300 S4-scan200 S4-blur300 --out evidence/fix-20261130/replay-fallback-degraded --replay evidence/upgrade-20261024/final-fresh/original
+
+       Stress: 2/23 partial and useful for manual review, 0/23 complete enough for export,
+       21/23 refused, 0/23 harness-classified crashes. Inspected the recognized.json results
+       against the source images:
+       - web05.jpg: 2/7 package/component refs and 2/2 returned values correct. Read IC1 (40106B)
+         and R1 (10M), and grouped 2/2 visible IC1 units under one reference. Missed IC2, IC3,
+         X1, C1 and C2. Physical pin-to-net assignments need source review.
+       - Corrected textbook-web09.jpg: 3/9 refs and 3/3 returned values correct (R2, R3, R4 at 10 kΩ).
+         The R2/R3 common-ground fragment is visible in the source. Missed the third resistor on
+         that ground net, the selector wiring, U1, R1, S1–S3 and LED1.
+       Commands from repo root with KiCad bin on PATH:
+       backend/.venv/Scripts/python.exe -u tools/eval/stress/stress_run.py --cases tools/eval/stress/all --out evidence/stress-20261130-fallback
+       backend/.venv/Scripts/python.exe -u tools/eval/stress/stress_run.py --cases evidence/stress-20261130-fallback-supplement-input --out evidence/stress-20261130-fallback-supplement
+       The inherited run used 20/23 inputs. The supplemental run used byte-identical copies of
+       web/textbook-web08.jpg, web/textbook-web09.jpg and web-fixed/phone-web02.jpg under evidence/.
+       Both runs have per-input JSON and summary.md in their output directories.
+
+       Backend: 504/510 passed, 6/510 skipped, 0/510 failed (log evidence/tests-20261130/full-run-fallback.log).
+       Command from backend with KiCad bin on PATH:
+       .venv/Scripts/python.exe -m pytest tests ../tools/eval/test_wiring_metric.py -q -p no:cacheprovider
+       Frontend: 31/31 passed, 0/31 skipped, 0/31 failed (log evidence/tests-20261130/frontend-run-fallback.log).
+       Command from frontend: node --test tests/*.test.mjs (expanded to matching paths in PowerShell).
+REGRESSIONS: None on the replay. Pins, components, values and extras matched the prior comparable
+             replay on all 7/7 inputs. The stress refusal of web12.jpg logged a subprocess decoding
+             traceback (1/23 inputs) and still reached the caller as a normal refusal.
+FILES CHANGED: PROGRESS.md.
+RISKS: The release gate used saved OCR reads and selected pin checkpoints. The known S3 library-
+       checked gap remains outside this gate. Stress accuracy is based on visual review.
+NEXT: Fast-forward repair/main-plan, tag demo-v0.2, then run the vector wiring baseline.
+```
