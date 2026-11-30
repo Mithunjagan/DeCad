@@ -473,7 +473,7 @@ switches need symbol geometry; detector branch detector/train awaits best.onnx.
 
 ### feat/ic-proposals — detector IC proposals (2026-12-01, overnight)
 ```
-STATUS: KEPT (suite result below)
+STATUS: KEPT — full backend suite 534 passed, 6 skipped (KiCad on PATH)
 WHAT: detector IC box + unnamed traced outline with >= 3 pin wires and no recognized part -> U_n UNKNOWN,
       hotspot "Detector proposal — confirm", pin confidence 0.4. Never replaces/moves recognized parts.
       S2SDN_IC_PROPOSALS=off disables; model backend/.state/models/symbol-detector.onnx (= detector-data/model/best.onnx, not in git).
