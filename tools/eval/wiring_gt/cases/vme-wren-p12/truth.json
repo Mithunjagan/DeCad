@@ -1,0 +1,551 @@
+{
+ "source": {
+  "project": "vme-wren",
+  "page": 12,
+  "sheet": "/clocks/",
+  "parts": 74
+ },
+ "components": {
+  "C115": "CC0402_1UF_25V_10%_X5R",
+  "C116": "CC1206_47UF_25V_20%_X5R",
+  "C117": "CAER_220UF_16V_20%_PANASONIC_16SEPC220MD",
+  "C118": "CC0402_100NF_16V_10%_X7R",
+  "C121": "CC0402_1UF_25V_10%_X5R",
+  "C122": "CC0402_1UF_25V_10%_X5R",
+  "C123": "CC0402_1UF_25V_10%_X5R",
+  "C129": "CC0402_1UF_25V_10%_X5R",
+  "C149": "CC0402_1UF_25V_10%_X5R",
+  "C15": "CC0603_22UF_10V_20%_X5R",
+  "C151": "CC0402_1UF_25V_10%_X5R",
+  "C152": "CC0402_1UF_25V_10%_X5R",
+  "C16": "CC0603_22UF_10V_20%_X5R",
+  "C162": "CC0402_100NF_16V_10%_X7R",
+  "C165": "CC0402_100NF_16V_10%_X7R",
+  "C17": "CC0603_22UF_10V_20%_X5R",
+  "C18": "CC0603_22UF_10V_20%_X5R",
+  "C218": "CC0402_100NF_16V_10%_X7R",
+  "C246": "CC0402_100NF_16V_10%_X7R",
+  "C247": "CC0402_100NF_16V_10%_X7R",
+  "C248": "CC0402_100NF_16V_10%_X7R",
+  "C255": "CC0402_1UF_25V_10%_X5R",
+  "C256": "CC0402_1UF_25V_10%_X5R",
+  "C257": "CC0402_1UF_25V_10%_X5R",
+  "C258": "CC0402_1UF_25V_10%_X5R",
+  "C259": "CC0402_1UF_25V_10%_X5R",
+  "C260": "CC0402_100PF_50V_5%_C0G",
+  "C261": "CC0402_1UF_25V_10%_X5R",
+  "C262": "CC0402_1UF_25V_10%_X5R",
+  "C263": "CC0402_1UF_25V_10%_X5R",
+  "C264": "CC0402_1UF_25V_10%_X5R",
+  "C265": "CC0402_10NF_16V_10%_X7R",
+  "C266": "CC0402_10NF_16V_10%_X7R",
+  "C267": "CC0402_100NF_16V_10%_X7R",
+  "C268": "CC0402_100NF_16V_10%_X7R",
+  "C353": "CC0402_100NF_16V_10%_X7R",
+  "C59": "CC0402_100NF_16V_10%_X7R",
+  "C65": "CC0402_100NF_16V_10%_X7R",
+  "C66": "CC0402_100NF_16V_10%_X7R",
+  "C68": "CC0402_1UF_25V_10%_X5R",
+  "C69": "CC0402_1UF_25V_10%_X5R",
+  "C75": "CC0402_100NF_16V_10%_X7R",
+  "C76": "CC0402_100NF_16V_10%_X7R",
+  "C77": "CC0402_4.7UF_6.3V_20%_X5R",
+  "C78": "CC0402_4.7UF_6.3V_20%_X5R",
+  "IC10": "DAC8562SDSC",
+  "IC12": "REF5030AID",
+  "IC18": "SI5340B-D-GM",
+  "IC20": "SN74LVC2G126DCT",
+  "IC60": "SI5340B-D-GM",
+  "J4": "HIROSE_U.FL-R-SMT-1(10)",
+  "J8": "HIROSE_U.FL-R-SMT-1(10)",
+  "J9": "HIROSE_U.FL-R-SMT-1(10)",
+  "L13": "IND0805_MURATA_BLM21PG221SN1D",
+  "L14": "IND0805_MURATA_BLM21PG221SN1D",
+  "L7": "IND1206_MURATA_BLM31PG500SN1",
+  "OSC1": "OSC_50MHZ_EPSON_SG-8018CE",
+  "OSC3": "OSC_25MHZ_KYOCERA_KV7050B25.0000C3GD00",
+  "OSC4": "OSC_10MHZ_CONNOR-WINFIELD_DOT050V-010.0M",
+  "R199": "R0603_523R_0.1%_0.063W_10PPM",
+  "R200": "R0603_442R_0.1%_0.063W_10PPM",
+  "R201": "R0603_523R_0.1%_0.063W_10PPM",
+  "R202": "R0603_442R_0.1%_0.063W_10PPM",
+  "R27": "R0402_22R_1%_0.0625W_100PPM",
+  "R38": "R0805_4R7_1%_0.125W_200PPM",
+  "R39": "R0805_4R7_1%_0.125W_200PPM",
+  "R417": "R0402_4K7_1%_0.0625W_100PPM",
+  "R57": "R0402_240R_1%_0.0625W_100PPM",
+  "R58": "R0402_240R_1%_0.0625W_100PPM",
+  "R65": "R0402_0R_JUMPER",
+  "R66": "R0402_0R_JUMPER",
+  "R86": "R0402_0R_JUMPER",
+  "R94": "R0402_0R_JUMPER",
+  "TR2": "XFMR_MINI-CIRCUITS_ADT2-1T+"
+ },
+ "nets": {
+  "/WR_CLK.25M_HELPER": [
+   "OSC3.4",
+   "R201.1",
+   "R65.1"
+  ],
+  "/WR_CLK.ABSCAL": [
+   "IC20.5"
+  ],
+  "/WR_CLK.AUX_N": [
+   "IC60.35"
+  ],
+  "/WR_CLK.AUX_P": [
+   "IC60.36"
+  ],
+  "/WR_CLK.HELPER_N": [
+   "IC18.20"
+  ],
+  "/WR_CLK.HELPER_P": [
+   "IC18.19",
+   "R65.2"
+  ],
+  "/WR_CLK.MAIN_N": [
+   "C248.2",
+   "IC60.24"
+  ],
+  "/WR_CLK.MAIN_P": [
+   "C246.2",
+   "IC60.25"
+  ],
+  "/WR_CLK.PPS": [
+   "IC20.2"
+  ],
+  "/WR_CLK.RSTN": [
+   "IC18.17",
+   "IC60.17",
+   "R417.2"
+  ],
+  "/WR_CLK.SFP_N": [
+   "C266.1"
+  ],
+  "/WR_CLK.SFP_P": [
+   "C265.1"
+  ],
+  "/WR_CLK.SI5340_IRQ_N": [
+   "IC60.33"
+  ],
+  "/WR_CLK.SPI_HELPER_CS_N": [
+   "IC18.16"
+  ],
+  "/WR_CLK.SPI_MAIN_CS_N": [
+   "IC60.16"
+  ],
+  "/WR_CLK.SPI_MISO": [
+   "IC18.15",
+   "IC60.15"
+  ],
+  "/WR_CLK.SPI_MOSI": [
+   "IC18.13",
+   "IC60.13"
+  ],
+  "/WR_CLK.SPI_SCK": [
+   "IC18.14",
+   "IC60.14"
+  ],
+  "/WR_DAC.DIN": [
+   "IC10.8",
+   "R86.1"
+  ],
+  "/WR_DAC.SCLK": [
+   "IC10.7",
+   "R66.1"
+  ],
+  "/WR_DAC.SYNC": [
+   "IC10.6"
+  ],
+  "/clocks/FPGA-PL_CLKSYS_N": [
+   "IC60.31"
+  ],
+  "/clocks/FPGA-PL_CLKSYS_P": [
+   "IC60.30"
+  ],
+  "/clocks/FPGA-PS_CLKREF": [
+   "R27.2"
+  ],
+  "/clocks/PLLDAC_OUT1": [
+   "C76.2",
+   "OSC4.1",
+   "R58.2"
+  ],
+  "/clocks/PLLDAC_OUT2": [
+   "C75.2",
+   "OSC3.1",
+   "R57.2"
+  ],
+  "/clocks/TRAFO1_N": [
+   "C248.1",
+   "TR2.6"
+  ],
+  "/clocks/TRAFO1_P": [
+   "C246.1",
+   "TR2.4"
+  ],
+  "/clocks/WR_CLK_SFP_AC_N": [
+   "C266.2",
+   "IC60.19"
+  ],
+  "/clocks/WR_CLK_SFP_AC_P": [
+   "C265.2",
+   "IC60.20"
+  ],
+  "GND": [
+   "C115.1",
+   "C116.1",
+   "C117.2",
+   "C118.1",
+   "C121.1",
+   "C122.1",
+   "C123.1",
+   "C129.1",
+   "C149.1",
+   "C15.1",
+   "C151.1",
+   "C152.1",
+   "C16.1",
+   "C162.1",
+   "C165.1",
+   "C17.1",
+   "C18.1",
+   "C218.1",
+   "C255.1",
+   "C256.1",
+   "C257.1",
+   "C258.1",
+   "C259.1",
+   "C260.1",
+   "C261.1",
+   "C262.1",
+   "C263.1",
+   "C264.1",
+   "C267.1",
+   "C268.1",
+   "C65.1",
+   "C66.1",
+   "C68.1",
+   "C69.1",
+   "C75.1",
+   "C76.1",
+   "C77.1",
+   "C78.1",
+   "IC10.11",
+   "IC10.3",
+   "IC10.4",
+   "IC12.4",
+   "IC18.26",
+   "IC18.38",
+   "IC18.45",
+   "IC20.4",
+   "IC60.26",
+   "IC60.38",
+   "IC60.45",
+   "J4.2",
+   "J8.2",
+   "J9.2",
+   "OSC1.2",
+   "OSC3.3",
+   "OSC4.3",
+   "R417.1",
+   "TR2.1"
+  ],
+  "Net-(C15-Pad2)": [
+   "C15.2",
+   "C16.2",
+   "L13.2",
+   "L14.1"
+  ],
+  "Net-(C59-Pad1)": [
+   "C59.1",
+   "R199.2",
+   "R200.2"
+  ],
+  "Net-(C162-Pad2)": [
+   "C162.2",
+   "R200.1"
+  ],
+  "Net-(C165-Pad2)": [
+   "C165.2",
+   "R202.1"
+  ],
+  "Net-(C247-Pad1)": [
+   "C247.1",
+   "J9.1"
+  ],
+  "Net-(C353-Pad1)": [
+   "C353.1",
+   "R201.2",
+   "R202.2"
+  ],
+  "Net-(IC10-VOUTA)": [
+   "IC10.1",
+   "R58.1",
+   "R66.2"
+  ],
+  "Net-(IC10-VOUTB)": [
+   "IC10.2",
+   "R57.1",
+   "R86.2"
+  ],
+  "Net-(IC10-VREF)": [
+   "IC10.10",
+   "R94.2"
+  ],
+  "Net-(IC12-OUT)": [
+   "C78.2",
+   "IC12.6",
+   "R94.1"
+  ],
+  "Net-(IC18-XA)": [
+   "C353.2",
+   "IC18.5"
+  ],
+  "Net-(IC18-XB)": [
+   "C66.2",
+   "IC18.6"
+  ],
+  "Net-(IC20A-1Y)": [
+   "IC20.6",
+   "R38.1"
+  ],
+  "Net-(IC20B-2Y)": [
+   "IC20.3",
+   "R39.1"
+  ],
+  "Net-(IC60-XA)": [
+   "C59.2",
+   "IC60.5"
+  ],
+  "Net-(IC60-XB)": [
+   "C65.2",
+   "IC60.6"
+  ],
+  "Net-(J4-Pad1)": [
+   "J4.1",
+   "R39.2"
+  ],
+  "Net-(J8-Pad1)": [
+   "J8.1",
+   "R38.2"
+  ],
+  "Net-(OSC1-OUT)": [
+   "OSC1.3",
+   "R27.1"
+  ],
+  "Net-(OSC4-OUT)": [
+   "OSC4.4",
+   "R199.1"
+  ],
+  "Net-(OSC4-VDD)": [
+   "C116.2",
+   "C117.1",
+   "L7.2",
+   "OSC4.6"
+  ],
+  "Net-(TR2-PDOT)": [
+   "C247.2",
+   "TR2.3"
+  ],
+  "P1V8": [
+   "C115.2",
+   "C123.2",
+   "C129.2",
+   "C149.2",
+   "C151.2",
+   "C152.2",
+   "C263.2",
+   "IC18.21",
+   "IC18.32",
+   "IC18.39",
+   "IC18.40",
+   "IC60.21",
+   "IC60.32",
+   "IC60.39",
+   "IC60.40"
+  ],
+  "P3V3": [
+   "C118.2",
+   "C268.2",
+   "IC20.1",
+   "IC20.7",
+   "IC20.8",
+   "L13.1",
+   "L7.1",
+   "OSC1.1",
+   "OSC1.4"
+  ],
+  "P3V3_CLK": [
+   "C121.2",
+   "C122.2",
+   "C17.2",
+   "C18.2",
+   "C218.2",
+   "C255.2",
+   "C256.2",
+   "C257.2",
+   "C258.2",
+   "C259.2",
+   "C260.2",
+   "C261.2",
+   "C262.2",
+   "C264.2",
+   "C267.2",
+   "C68.2",
+   "C69.2",
+   "C77.2",
+   "IC10.5",
+   "IC10.9",
+   "IC12.2",
+   "IC18.18",
+   "IC18.23",
+   "IC18.29",
+   "IC18.3",
+   "IC18.34",
+   "IC18.37",
+   "IC18.8",
+   "IC18.9",
+   "IC60.18",
+   "IC60.23",
+   "IC60.29",
+   "IC60.3",
+   "IC60.34",
+   "IC60.37",
+   "IC60.8",
+   "IC60.9",
+   "L14.2",
+   "OSC3.2",
+   "OSC3.6"
+  ],
+  "unconnected-(IC12-NC-Pad1)": [
+   "IC12.1"
+  ],
+  "unconnected-(IC12-NC-Pad7)": [
+   "IC12.7"
+  ],
+  "unconnected-(IC12-NC-Pad8)": [
+   "IC12.8"
+  ],
+  "unconnected-(IC12-TEMP-Pad3)": [
+   "IC12.3"
+  ],
+  "unconnected-(IC12-TRIM-Pad5)": [
+   "IC12.5"
+  ],
+  "unconnected-(IC18-FB_IN-Pad41)": [
+   "IC18.41"
+  ],
+  "unconnected-(IC18-IN0-Pad43)": [
+   "IC18.43"
+  ],
+  "unconnected-(IC18-IN1-Pad1)": [
+   "IC18.1"
+  ],
+  "unconnected-(IC18-IN2-Pad10)": [
+   "IC18.10"
+  ],
+  "unconnected-(IC18-NC-Pad22)": [
+   "IC18.22"
+  ],
+  "unconnected-(IC18-OUT1-Pad25)": [
+   "IC18.25"
+  ],
+  "unconnected-(IC18-OUT2-Pad31)": [
+   "IC18.31"
+  ],
+  "unconnected-(IC18-OUT3-Pad36)": [
+   "IC18.36"
+  ],
+  "unconnected-(IC18-X1-Pad4)": [
+   "IC18.4"
+  ],
+  "unconnected-(IC18-X2-Pad7)": [
+   "IC18.7"
+  ],
+  "unconnected-(IC18-~{FB_IN}-Pad42)": [
+   "IC18.42"
+  ],
+  "unconnected-(IC18-~{IN0}-Pad44)": [
+   "IC18.44"
+  ],
+  "unconnected-(IC18-~{IN1}-Pad2)": [
+   "IC18.2"
+  ],
+  "unconnected-(IC18-~{IN2}-Pad11)": [
+   "IC18.11"
+  ],
+  "unconnected-(IC18-~{INTR}-Pad33)": [
+   "IC18.33"
+  ],
+  "unconnected-(IC18-~{LOL}-Pad27)": [
+   "IC18.27"
+  ],
+  "unconnected-(IC18-~{LOS_XAXB}-Pad28)": [
+   "IC18.28"
+  ],
+  "unconnected-(IC18-~{OE}-Pad12)": [
+   "IC18.12"
+  ],
+  "unconnected-(IC18-~{OUT1}-Pad24)": [
+   "IC18.24"
+  ],
+  "unconnected-(IC18-~{OUT2}-Pad30)": [
+   "IC18.30"
+  ],
+  "unconnected-(IC18-~{OUT3}-Pad35)": [
+   "IC18.35"
+  ],
+  "unconnected-(IC60-FB_IN-Pad41)": [
+   "IC60.41"
+  ],
+  "unconnected-(IC60-IN0-Pad43)": [
+   "IC60.43"
+  ],
+  "unconnected-(IC60-IN1-Pad1)": [
+   "IC60.1"
+  ],
+  "unconnected-(IC60-IN2-Pad10)": [
+   "IC60.10"
+  ],
+  "unconnected-(IC60-NC-Pad22)": [
+   "IC60.22"
+  ],
+  "unconnected-(IC60-X1-Pad4)": [
+   "IC60.4"
+  ],
+  "unconnected-(IC60-X2-Pad7)": [
+   "IC60.7"
+  ],
+  "unconnected-(IC60-~{FB_IN}-Pad42)": [
+   "IC60.42"
+  ],
+  "unconnected-(IC60-~{IN0}-Pad44)": [
+   "IC60.44"
+  ],
+  "unconnected-(IC60-~{IN1}-Pad2)": [
+   "IC60.2"
+  ],
+  "unconnected-(IC60-~{IN2}-Pad11)": [
+   "IC60.11"
+  ],
+  "unconnected-(IC60-~{LOL}-Pad27)": [
+   "IC60.27"
+  ],
+  "unconnected-(IC60-~{LOS_XAXB}-Pad28)": [
+   "IC60.28"
+  ],
+  "unconnected-(IC60-~{OE}-Pad12)": [
+   "IC60.12"
+  ],
+  "unconnected-(OSC3-NC-Pad5)": [
+   "OSC3.5"
+  ],
+  "unconnected-(TR2-NC-Pad2)": [
+   "TR2.2"
+  ],
+  "unconnected-(TR2-SCT-Pad5)": [
+   "TR2.5"
+  ]
+ }
+}

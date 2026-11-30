@@ -1,0 +1,130 @@
+{
+ "source": {
+  "project": "royalblue54L_feather",
+  "page": 3,
+  "sheet": "/nPM1300/",
+  "parts": 13
+ },
+ "components": {
+  "C1": "100nF",
+  "C11": "2.2uF",
+  "C2": "10uF",
+  "C3": "10uF",
+  "C4": "10uF",
+  "C5": "1uF",
+  "C6": "1uF",
+  "C8": "10uF",
+  "D3": "LED_ARGB",
+  "JP1": "SolderJumper_2_Bridged",
+  "L1": "2.2uH",
+  "R4": "330kR",
+  "U2": "nPM1300-QEXX"
+ },
+ "nets": {
+  "+BATT": [
+   "C11.1",
+   "U2.19"
+  ],
+  "/Connectors/ENABLE": [
+   "U2.8"
+  ],
+  "/Connectors/SHPHLD": [
+   "U2.15"
+  ],
+  "/Debugger/USB.CC1": [
+   "U2.23"
+  ],
+  "/Debugger/USB.CC2": [
+   "U2.24"
+  ],
+  "/Debugger/USB.VBUS": [
+   "C5.1",
+   "U2.21"
+  ],
+  "/nPM1300/NPM1300.INT": [
+   "U2.7"
+  ],
+  "/nPM1300/NPM1300.SCL": [
+   "U2.14"
+  ],
+  "/nPM1300/NPM1300.SDA": [
+   "U2.13"
+  ],
+  "GND": [
+   "C1.2",
+   "C11.2",
+   "C2.2",
+   "C3.2",
+   "C4.2",
+   "C5.2",
+   "C6.2",
+   "C8.2",
+   "R4.2",
+   "U2.17",
+   "U2.18",
+   "U2.2",
+   "U2.28",
+   "U2.29",
+   "U2.30",
+   "U2.31",
+   "U2.33",
+   "U2.6"
+  ],
+  "Net-(D3-BK)": [
+   "D3.4",
+   "U2.27"
+  ],
+  "Net-(D3-GK)": [
+   "D3.3",
+   "U2.26"
+  ],
+  "Net-(D3-RK)": [
+   "D3.2",
+   "U2.25"
+  ],
+  "Net-(JP1-A)": [
+   "C8.1",
+   "JP1.1",
+   "L1.1",
+   "U2.32"
+  ],
+  "Net-(U2-SW2)": [
+   "L1.2",
+   "U2.5"
+  ],
+  "Net-(U2-VSET2)": [
+   "R4.1",
+   "U2.16"
+  ],
+  "VBUS": [
+   "C6.1",
+   "U2.22"
+  ],
+  "VDD": [
+   "C1.1",
+   "JP1.2",
+   "U2.12"
+  ],
+  "VSYS": [
+   "C2.1",
+   "C3.1",
+   "C4.1",
+   "D3.1",
+   "U2.1",
+   "U2.20",
+   "U2.4"
+  ],
+  "unconnected-(U2-GPIO2-Pad9)": [
+   "U2.9"
+  ],
+  "unconnected-(U2-GPIO3-Pad10)": [
+   "U2.10"
+  ],
+  "unconnected-(U2-GPIO4-Pad11)": [
+   "U2.11"
+  ],
+  "unconnected-(U2-SW1-Pad3)": [
+   "U2.3"
+  ]
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "source": {
+  "project": "simulation/analog-multiplier",
+  "page": 1,
+  "sheet": "/",
+  "parts": 4
+ },
+ "components": {
+  "A1": "MULTIPLIER",
+  "R1": "R",
+  "V1": "VSIN",
+  "V2": "VSIN"
+ },
+ "nets": {
+  "/in1": [
+   "A1.1",
+   "V2.1"
+  ],
+  "/in2": [
+   "A1.2",
+   "V1.1"
+  ],
+  "/out": [
+   "A1.3",
+   "R1.1"
+  ],
+  "GND": [
+   "R1.2",
+   "V1.2",
+   "V2.2"
+  ]
+ }
+}

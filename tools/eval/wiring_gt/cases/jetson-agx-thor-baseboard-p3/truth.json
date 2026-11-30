@@ -1,0 +1,505 @@
+{
+ "source": {
+  "project": "jetson-agx-thor-baseboard",
+  "page": 3,
+  "sheet": "/SoM_IO2/",
+  "parts": 74
+ },
+ "components": {
+  "C11": "C_100n_0402",
+  "C199": "C_100n_0402",
+  "C237": "C_100n_0402",
+  "C238": "C_100n_0402",
+  "C314": "C_100n_0402",
+  "C315": "C_100n_0402",
+  "C316": "C_100n_0402",
+  "C317": "C_100n_0402",
+  "C318": "C_100n_0402",
+  "C319": "C_100n_0402",
+  "C320": "C_100n_0402",
+  "C321": "C_100n_0402",
+  "C322": "C_100n_0402",
+  "C323": "C_100n_0402",
+  "C324": "C_100n_0402",
+  "C325": "C_100n_0402",
+  "C326": "C_100n_0402",
+  "C327": "C_100n_0402",
+  "C328": "C_100n_0402",
+  "C329": "C_100n_0402",
+  "C330": "C_100n_0402",
+  "C331": "C_100n_0402",
+  "C332": "C_100n_0402",
+  "C333": "C_100n_0402",
+  "C334": "C_100n_0402",
+  "C335": "C_100n_0402",
+  "C336": "C_100n_0402",
+  "C337": "C_100n_0402",
+  "C338": "C_100n_0402",
+  "C339": "C_100n_0402",
+  "C340": "C_100n_0402",
+  "C341": "C_100n_0402",
+  "C342": "C_100n_0402",
+  "C343": "C_100n_0402",
+  "C344": "C_100n_0402",
+  "C345": "C_100n_0402",
+  "C346": "C_100n_0402",
+  "C347": "C_100n_0402",
+  "C348": "C_100n_0402",
+  "C349": "C_100n_0402",
+  "C350": "C_100n_0402",
+  "C351": "C_100n_0402",
+  "C352": "C_100n_0402",
+  "C353": "C_100n_0402",
+  "J20": "Tag-Connect_TC2050-IDC-NL_2x5_P1.27mm",
+  "Q28": "DMG1012T-7",
+  "Q36": "DMG1012T-7",
+  "R1": "R_100k_0402",
+  "R11": "R_100k_0402",
+  "R126": "R_10k_0402",
+  "R190": "R_33R_0402",
+  "R191": "R_49R9_0402",
+  "R193": "R_49R9_0402",
+  "R195": "R_0R_0402",
+  "R196": "R_0R_0402",
+  "R2": "R_33R_0402",
+  "R201": "R_0R_0402",
+  "R202": "R_0R_0402",
+  "R285": "R_10k_0402",
+  "R290": "R_0R_0402",
+  "R291": "R_0R_0402",
+  "R292": "R_0R_0402",
+  "R293": "R_0R_0402",
+  "R294": "R_0R_0402",
+  "R295": "R_0R_0402",
+  "R3": "R_33R_0402",
+  "R341": "R_0R_0402",
+  "R342": "R_10k_0402",
+  "R4": "R_49R9_0402",
+  "R5": "R_49R9_0402",
+  "R8": "R_33R_0402",
+  "U59": "TXU0304BQAR",
+  "Y1": "Oscillator_100MHz_NX324",
+  "Y5": "Oscillator_156.25MHz_AK3LPHEF1"
+ },
+ "nets": {
+  "+1V8": [
+   "C238.2",
+   "R126.2",
+   "R285.2",
+   "R290.1",
+   "R291.1",
+   "U59.14",
+   "U59.8"
+  ],
+  "+3V3": [
+   "C11.2",
+   "C199.2",
+   "R1.1",
+   "R11.1",
+   "R341.2",
+   "Y1.6",
+   "Y5.6"
+  ],
+  "/Expansion connector/DP1.AUX+": [
+   "C332.2"
+  ],
+  "/Expansion connector/DP1.AUX-": [
+   "C333.2"
+  ],
+  "/Expansion connector/DP1.TX0+": [
+   "C324.1"
+  ],
+  "/Expansion connector/DP1.TX0-": [
+   "C328.1"
+  ],
+  "/Expansion connector/DP1.TX1+": [
+   "C325.1"
+  ],
+  "/Expansion connector/DP1.TX1-": [
+   "C329.1"
+  ],
+  "/Expansion connector/DP1.TX2+": [
+   "C326.1"
+  ],
+  "/Expansion connector/DP1.TX2-": [
+   "C330.1"
+  ],
+  "/Expansion connector/DP1.TX3+": [
+   "C327.1"
+  ],
+  "/Expansion connector/DP1.TX3-": [
+   "C331.1"
+  ],
+  "/Expansion connector/DP2.AUX+": [
+   "C342.2"
+  ],
+  "/Expansion connector/DP2.AUX-": [
+   "C343.2"
+  ],
+  "/Expansion connector/DP2.TX0+": [
+   "C334.1"
+  ],
+  "/Expansion connector/DP2.TX0-": [
+   "C338.1"
+  ],
+  "/Expansion connector/DP2.TX1+": [
+   "C335.1"
+  ],
+  "/Expansion connector/DP2.TX1-": [
+   "C339.1"
+  ],
+  "/Expansion connector/DP2.TX2+": [
+   "C336.1"
+  ],
+  "/Expansion connector/DP2.TX2-": [
+   "C340.1"
+  ],
+  "/Expansion connector/DP2.TX3+": [
+   "C337.1"
+  ],
+  "/Expansion connector/DP2.TX3-": [
+   "C341.1"
+  ],
+  "/Expansion connector/DP3.AUX+": [
+   "C352.2"
+  ],
+  "/Expansion connector/DP3.AUX-": [
+   "C353.2"
+  ],
+  "/Expansion connector/DP3.TX0+": [
+   "C344.1"
+  ],
+  "/Expansion connector/DP3.TX0-": [
+   "C348.1"
+  ],
+  "/Expansion connector/DP3.TX1+": [
+   "C345.1"
+  ],
+  "/Expansion connector/DP3.TX1-": [
+   "C349.1"
+  ],
+  "/Expansion connector/DP3.TX2+": [
+   "C346.1"
+  ],
+  "/Expansion connector/DP3.TX2-": [
+   "C350.1"
+  ],
+  "/Expansion connector/DP3.TX3+": [
+   "C347.1"
+  ],
+  "/Expansion connector/DP3.TX3-": [
+   "C351.1"
+  ],
+  "/Expansion connector/PCIe_{C2x1}.CLK+": [
+   "R201.1"
+  ],
+  "/Expansion connector/PCIe_{C2x1}.CLK-": [
+   "R202.1"
+  ],
+  "/SoM_IO2/C2_CLK+": [
+   "R8.1",
+   "Y1.4"
+  ],
+  "/SoM_IO2/C2_CLK-": [
+   "R190.1",
+   "Y1.5"
+  ],
+  "/SoM_IO2/C2_REFCLK+": [
+   "R193.2",
+   "R196.1",
+   "R8.2"
+  ],
+  "/SoM_IO2/C2_REFCLK-": [
+   "R190.2",
+   "R191.2",
+   "R195.1"
+  ],
+  "/SoM_IO2/DP0.AUX+": [
+   "C322.2"
+  ],
+  "/SoM_IO2/DP0.AUX-": [
+   "C323.2"
+  ],
+  "/SoM_IO2/DP0.AUX_C+": [
+   "C322.1"
+  ],
+  "/SoM_IO2/DP0.AUX_C-": [
+   "C323.1"
+  ],
+  "/SoM_IO2/DP0.TX0+": [
+   "C314.1"
+  ],
+  "/SoM_IO2/DP0.TX0-": [
+   "C315.1"
+  ],
+  "/SoM_IO2/DP0.TX0_C+": [
+   "C314.2"
+  ],
+  "/SoM_IO2/DP0.TX0_C-": [
+   "C315.2"
+  ],
+  "/SoM_IO2/DP0.TX1+": [
+   "C316.1"
+  ],
+  "/SoM_IO2/DP0.TX1-": [
+   "C317.1"
+  ],
+  "/SoM_IO2/DP0.TX1_C+": [
+   "C316.2"
+  ],
+  "/SoM_IO2/DP0.TX1_C-": [
+   "C317.2"
+  ],
+  "/SoM_IO2/DP0.TX2+": [
+   "C318.1"
+  ],
+  "/SoM_IO2/DP0.TX2-": [
+   "C319.1"
+  ],
+  "/SoM_IO2/DP0.TX2_C+": [
+   "C318.2"
+  ],
+  "/SoM_IO2/DP0.TX2_C-": [
+   "C319.2"
+  ],
+  "/SoM_IO2/DP0.TX3+": [
+   "C320.1"
+  ],
+  "/SoM_IO2/DP0.TX3-": [
+   "C321.1"
+  ],
+  "/SoM_IO2/DP0.TX3_C+": [
+   "C320.2"
+  ],
+  "/SoM_IO2/DP0.TX3_C-": [
+   "C321.2"
+  ],
+  "/SoM_IO2/DP1.AUX_C+": [
+   "C332.1"
+  ],
+  "/SoM_IO2/DP1.AUX_C-": [
+   "C333.1"
+  ],
+  "/SoM_IO2/DP1.TX0_C+": [
+   "C324.2"
+  ],
+  "/SoM_IO2/DP1.TX0_C-": [
+   "C328.2"
+  ],
+  "/SoM_IO2/DP1.TX1_C+": [
+   "C325.2"
+  ],
+  "/SoM_IO2/DP1.TX1_C-": [
+   "C329.2"
+  ],
+  "/SoM_IO2/DP1.TX2_C+": [
+   "C326.2"
+  ],
+  "/SoM_IO2/DP1.TX2_C-": [
+   "C330.2"
+  ],
+  "/SoM_IO2/DP1.TX3_C+": [
+   "C327.2"
+  ],
+  "/SoM_IO2/DP1.TX3_C-": [
+   "C331.2"
+  ],
+  "/SoM_IO2/DP2.AUX_C+": [
+   "C342.1"
+  ],
+  "/SoM_IO2/DP2.AUX_C-": [
+   "C343.1"
+  ],
+  "/SoM_IO2/DP2.TX0_C+": [
+   "C334.2"
+  ],
+  "/SoM_IO2/DP2.TX0_C-": [
+   "C338.2"
+  ],
+  "/SoM_IO2/DP2.TX1_C+": [
+   "C335.2"
+  ],
+  "/SoM_IO2/DP2.TX1_C-": [
+   "C339.2"
+  ],
+  "/SoM_IO2/DP2.TX2_C+": [
+   "C336.2"
+  ],
+  "/SoM_IO2/DP2.TX2_C-": [
+   "C340.2"
+  ],
+  "/SoM_IO2/DP2.TX3_C+": [
+   "C337.2"
+  ],
+  "/SoM_IO2/DP2.TX3_C-": [
+   "C341.2"
+  ],
+  "/SoM_IO2/DP3.AUX_C+": [
+   "C352.1"
+  ],
+  "/SoM_IO2/DP3.AUX_C-": [
+   "C353.1"
+  ],
+  "/SoM_IO2/DP3.TX0_C+": [
+   "C344.2"
+  ],
+  "/SoM_IO2/DP3.TX0_C-": [
+   "C348.2"
+  ],
+  "/SoM_IO2/DP3.TX1_C+": [
+   "C345.2"
+  ],
+  "/SoM_IO2/DP3.TX1_C-": [
+   "C349.2"
+  ],
+  "/SoM_IO2/DP3.TX2_C+": [
+   "C346.2"
+  ],
+  "/SoM_IO2/DP3.TX2_C-": [
+   "C350.2"
+  ],
+  "/SoM_IO2/DP3.TX3_C+": [
+   "C347.2"
+  ],
+  "/SoM_IO2/DP3.TX3_C-": [
+   "C351.2"
+  ],
+  "/SoM_IO2/JTAG_TCK": [
+   "R292.2"
+  ],
+  "/SoM_IO2/JTAG_TDI": [
+   "R293.2"
+  ],
+  "/SoM_IO2/JTAG_TDO": [
+   "R295.2"
+  ],
+  "/SoM_IO2/JTAG_TMS": [
+   "R294.2"
+  ],
+  "/SoM_IO2/JTAG_TRST_N": [
+   "Q28.3",
+   "R285.1"
+  ],
+  "/SoM_IO2/NVDBG_SEL": [
+   "R291.2"
+  ],
+  "/SoM_IO2/NVJTAG_SEL": [
+   "R290.2"
+  ],
+  "/SoM_IO2/PCIe_{C2x1}R_CLK+": [
+   "R196.2",
+   "R201.2"
+  ],
+  "/SoM_IO2/PCIe_{C2x1}R_CLK-": [
+   "R195.2",
+   "R202.2"
+  ],
+  "/SoM_IO2/SFI_CLK+": [
+   "R2.1",
+   "Y5.4"
+  ],
+  "/SoM_IO2/SFI_CLK-": [
+   "R3.1",
+   "Y5.5"
+  ],
+  "/SoM_IO2/SFI_REFCLK+": [
+   "R2.2",
+   "R5.2"
+  ],
+  "/SoM_IO2/SFI_REFCLK-": [
+   "R3.2",
+   "R4.2"
+  ],
+  "/SoM_IO2/TC_JTAG_TCK": [
+   "J20.4",
+   "U59.4"
+  ],
+  "/SoM_IO2/TC_JTAG_TDI": [
+   "J20.8",
+   "U59.3"
+  ],
+  "/SoM_IO2/TC_JTAG_TDO": [
+   "J20.6",
+   "U59.5"
+  ],
+  "/SoM_IO2/TC_JTAG_TMS": [
+   "J20.2",
+   "U59.2"
+  ],
+  "/SoM_IO2/TC_JTAG_TRST_N": [
+   "J20.10",
+   "Q36.1",
+   "R342.1"
+  ],
+  "/SoM_IO2/TC_VCC": [
+   "C237.2",
+   "J20.1",
+   "R341.1",
+   "R342.2",
+   "U59.1"
+  ],
+  "GND": [
+   "C11.1",
+   "C199.1",
+   "C237.1",
+   "C238.1",
+   "J20.3",
+   "J20.5",
+   "J20.9",
+   "Q28.2",
+   "Q36.2",
+   "R191.1",
+   "R193.1",
+   "R4.1",
+   "R5.1",
+   "U59.15",
+   "U59.7",
+   "Y1.3",
+   "Y5.3"
+  ],
+  "Net-(Q28-G)": [
+   "Q28.1",
+   "Q36.3",
+   "R126.1"
+  ],
+  "Net-(U59-B1Y)": [
+   "R294.1",
+   "U59.13"
+  ],
+  "Net-(U59-B2Y)": [
+   "R293.1",
+   "U59.12"
+  ],
+  "Net-(U59-B3Y)": [
+   "R292.1",
+   "U59.11"
+  ],
+  "Net-(U59-B4)": [
+   "R295.1",
+   "U59.10"
+  ],
+  "Net-(Y1-EN)": [
+   "R11.2",
+   "Y1.1"
+  ],
+  "Net-(Y5-EN)": [
+   "R1.2",
+   "Y5.1"
+  ],
+  "unconnected-(J20-Pad7)": [
+   "J20.7"
+  ],
+  "unconnected-(U59-NC-Pad6)": [
+   "U59.6"
+  ],
+  "unconnected-(U59-NC-Pad9)": [
+   "U59.9"
+  ],
+  "unconnected-(Y1-NC-Pad2)": [
+   "Y1.2"
+  ],
+  "unconnected-(Y5-NC-Pad2)": [
+   "Y5.2"
+  ]
+ }
+}

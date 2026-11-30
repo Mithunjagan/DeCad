@@ -1,0 +1,263 @@
+{
+ "source": {
+  "project": "royalblue54L_feather",
+  "page": 2,
+  "sheet": "/Debugger/",
+  "parts": 29
+ },
+ "components": {
+  "C10": "4.7uF",
+  "C15": "1uF",
+  "C16": "100nF",
+  "C17": "100nF",
+  "C18": "12pF",
+  "C19": "100nF",
+  "C20": "12pF",
+  "C21": "100pF",
+  "C22": "1uF",
+  "C23": "4.7uF",
+  "C24": "100nF",
+  "C25": "100nF",
+  "C7": "4.7uF",
+  "J3": "USB_C_Receptacle_USB2.0_16P",
+  "J8": "Conn_ARM_SWD_TagConnect_TC2030-NL",
+  "R1": "100kR",
+  "R8": "100kR",
+  "TP10": "TestPoint",
+  "TP11": "TestPoint",
+  "TP12": "TestPoint",
+  "TP5": "TestPoint",
+  "TP6": "TestPoint",
+  "TP7": "TestPoint",
+  "TP8": "TestPoint",
+  "TP9": "TestPoint",
+  "U3": "TPD3E001DRLR",
+  "U5": "nRF52833-QDXX",
+  "U6": "TXB0106RGY",
+  "Y2": "32MHz"
+ },
+ "nets": {
+  "/Connectors/UART.RX": [
+   "U6.14"
+  ],
+  "/Connectors/UART.TX": [
+   "U6.13"
+  ],
+  "/Debugger/D+": [
+   "J3.A6",
+   "J3.B6",
+   "TP7.1",
+   "U3.4",
+   "U5.13"
+  ],
+  "/Debugger/D-": [
+   "J3.A7",
+   "J3.B7",
+   "TP8.1",
+   "U3.2",
+   "U5.12"
+  ],
+  "/Debugger/SWD_TRG.SWDCLK": [
+   "U6.10"
+  ],
+  "/Debugger/SWD_TRG.SWDIO": [
+   "U6.11"
+  ],
+  "/Debugger/SWD_TRG.~{RESET}": [
+   "U6.12"
+  ],
+  "/Debugger/TRG_SWDCLK_NRF52": [
+   "U5.32",
+   "U6.7"
+  ],
+  "/Debugger/TRG_SWDIO_NRF52": [
+   "U5.33",
+   "U6.6"
+  ],
+  "/Debugger/TRG_~{RESET}_NRF52": [
+   "R8.2",
+   "U5.34",
+   "U6.5"
+  ],
+  "/Debugger/UART_RX_NRF52": [
+   "U5.36",
+   "U6.3"
+  ],
+  "/Debugger/UART_TX_NRF52": [
+   "U5.35",
+   "U6.4"
+  ],
+  "/Debugger/USB.CC1": [
+   "J3.A5"
+  ],
+  "/Debugger/USB.CC2": [
+   "J3.B5",
+   "TP6.1"
+  ],
+  "/Debugger/USB.VBUS": [
+   "J3.A4",
+   "J3.A9",
+   "J3.B4",
+   "J3.B9",
+   "TP5.1",
+   "U3.5"
+  ],
+  "/Debugger/nRF52_VDD": [
+   "C10.1",
+   "C15.1",
+   "C16.1",
+   "C17.1",
+   "C25.1",
+   "J8.1",
+   "R1.1",
+   "R8.1",
+   "TP9.1",
+   "U5.18",
+   "U5.30",
+   "U5.40",
+   "U5.8",
+   "U6.2",
+   "U6.8"
+  ],
+  "GND": [
+   "C10.2",
+   "C15.2",
+   "C16.2",
+   "C17.2",
+   "C18.1",
+   "C19.2",
+   "C20.1",
+   "C21.2",
+   "C22.2",
+   "C23.2",
+   "C24.2",
+   "C25.2",
+   "C7.2",
+   "J3.A1",
+   "J3.A12",
+   "J3.B1",
+   "J3.B12",
+   "J3.S1",
+   "J8.5",
+   "R1.2",
+   "U3.3",
+   "U5.25",
+   "U5.37",
+   "U5.41",
+   "U6.1",
+   "U6.16",
+   "U6.17",
+   "U6.9",
+   "Y2.2",
+   "Y2.4"
+  ],
+  "Net-(J8-SWCLK)": [
+   "J8.4",
+   "TP11.1",
+   "U5.20"
+  ],
+  "Net-(J8-SWDIO)": [
+   "J8.2",
+   "TP12.1",
+   "U5.19"
+  ],
+  "Net-(J8-~{RESET})": [
+   "J8.3",
+   "TP10.1",
+   "U5.16"
+  ],
+  "Net-(U5-DEC1)": [
+   "C19.1",
+   "U5.1"
+  ],
+  "Net-(U5-DEC3)": [
+   "C21.1",
+   "U5.27"
+  ],
+  "Net-(U5-DEC4)": [
+   "C22.1",
+   "U5.26",
+   "U5.38"
+  ],
+  "Net-(U5-DECUSB)": [
+   "C23.1",
+   "U5.11"
+  ],
+  "Net-(U5-XC1)": [
+   "C18.2",
+   "U5.28",
+   "Y2.1"
+  ],
+  "Net-(U5-XC2)": [
+   "C20.2",
+   "U5.29",
+   "Y2.3"
+  ],
+  "VBUS": [
+   "C7.1",
+   "U5.10",
+   "U5.9"
+  ],
+  "VDD": [
+   "C24.1",
+   "U6.15"
+  ],
+  "unconnected-(J3-SBU1-PadA8)": [
+   "J3.A8"
+  ],
+  "unconnected-(J3-SBU2-PadB8)": [
+   "J3.B8"
+  ],
+  "unconnected-(J8-SWO-Pad6)": [
+   "J8.6"
+  ],
+  "unconnected-(U3-IO1-Pad1)": [
+   "U3.1"
+  ],
+  "unconnected-(U5-ANT-Pad24)": [
+   "U5.24"
+  ],
+  "unconnected-(U5-DCC-Pad39)": [
+   "U5.39"
+  ],
+  "unconnected-(U5-DEC5{slash}NC-Pad21)": [
+   "U5.21"
+  ],
+  "unconnected-(U5-P0.00{slash}XL1-Pad2)": [
+   "U5.2"
+  ],
+  "unconnected-(U5-P0.01{slash}XL2-Pad3)": [
+   "U5.3"
+  ],
+  "unconnected-(U5-P0.03{slash}AIN1-Pad31)": [
+   "U5.31"
+  ],
+  "unconnected-(U5-P0.04{slash}AIN2-Pad4)": [
+   "U5.4"
+  ],
+  "unconnected-(U5-P0.05{slash}AIN3-Pad5)": [
+   "U5.5"
+  ],
+  "unconnected-(U5-P0.09{slash}NFC1-Pad22)": [
+   "U5.22"
+  ],
+  "unconnected-(U5-P0.10{slash}NFC2-Pad23)": [
+   "U5.23"
+  ],
+  "unconnected-(U5-P0.11-Pad7)": [
+   "U5.7"
+  ],
+  "unconnected-(U5-P0.15-Pad14)": [
+   "U5.14"
+  ],
+  "unconnected-(U5-P0.17-Pad15)": [
+   "U5.15"
+  ],
+  "unconnected-(U5-P0.20-Pad17)": [
+   "U5.17"
+  ],
+  "unconnected-(U5-P1.09-Pad6)": [
+   "U5.6"
+  ]
+ }
+}

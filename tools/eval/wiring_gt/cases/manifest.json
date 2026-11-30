@@ -1,0 +1,447 @@
+{
+ "seed": "decad-wiring-gt-20261130",
+ "kicad_cli": "10.0.6",
+ "cases": [
+  {
+   "id": "complex_hierarchy-p2",
+   "project": "complex_hierarchy",
+   "group": "dev",
+   "parts": 29,
+   "pins": 69,
+   "truth_pairs": 88,
+   "selected": false
+  },
+  {
+   "id": "complex_hierarchy-p3",
+   "project": "complex_hierarchy",
+   "group": "dev",
+   "parts": 29,
+   "pins": 69,
+   "truth_pairs": 88,
+   "selected": false
+  },
+  {
+   "id": "complex_hierarchy-p1",
+   "project": "complex_hierarchy",
+   "group": "dev",
+   "parts": 10,
+   "pins": 26,
+   "truth_pairs": 39,
+   "selected": true
+  },
+  {
+   "id": "ecc83-pp-p1",
+   "project": "ecc83",
+   "group": "heldout",
+   "parts": 15,
+   "pins": 33,
+   "truth_pairs": 41,
+   "selected": true
+  },
+  {
+   "id": "ecc83-pp_v2-p1",
+   "project": "ecc83",
+   "group": "heldout",
+   "parts": 15,
+   "pins": 33,
+   "truth_pairs": 41,
+   "selected": true
+  },
+  {
+   "id": "interf_u-p1",
+   "project": "interf_u",
+   "group": "dev",
+   "parts": 24,
+   "pins": 373,
+   "truth_pairs": 1282,
+   "selected": true
+  },
+  {
+   "id": "jetson-agx-thor-baseboard-p5",
+   "project": "jetson-agx-thor-baseboard",
+   "group": "dev",
+   "parts": 76,
+   "pins": 189,
+   "truth_pairs": 1415,
+   "selected": true
+  },
+  {
+   "id": "jetson-agx-thor-baseboard-p3",
+   "project": "jetson-agx-thor-baseboard",
+   "group": "dev",
+   "parts": 74,
+   "pins": 179,
+   "truth_pairs": 219,
+   "selected": true
+  },
+  {
+   "id": "jetson-agx-thor-baseboard-p13",
+   "project": "jetson-agx-thor-baseboard",
+   "group": "dev",
+   "parts": 74,
+   "pins": 245,
+   "truth_pairs": 2584,
+   "selected": false
+  },
+  {
+   "id": "kit-dev-coldfire-xilinx_5213-p3",
+   "project": "kit-dev-coldfire-xilinx_5213",
+   "group": "dev",
+   "parts": 73,
+   "pins": 317,
+   "truth_pairs": 1313,
+   "selected": true
+  },
+  {
+   "id": "kit-dev-coldfire-xilinx_5213-p1",
+   "project": "kit-dev-coldfire-xilinx_5213",
+   "group": "dev",
+   "parts": 66,
+   "pins": 258,
+   "truth_pairs": 2283,
+   "selected": false
+  },
+  {
+   "id": "kit-dev-coldfire-xilinx_5213-p2",
+   "project": "kit-dev-coldfire-xilinx_5213",
+   "group": "dev",
+   "parts": 21,
+   "pins": 228,
+   "truth_pairs": 848,
+   "selected": false
+  },
+  {
+   "id": "multichannel_mixer-p2",
+   "project": "multichannel",
+   "group": "heldout",
+   "parts": 26,
+   "pins": 63,
+   "truth_pairs": 77,
+   "selected": true
+  },
+  {
+   "id": "multichannel_mixer-p3",
+   "project": "multichannel",
+   "group": "heldout",
+   "parts": 26,
+   "pins": 63,
+   "truth_pairs": 77,
+   "selected": false
+  },
+  {
+   "id": "multichannel_mixer-p4",
+   "project": "multichannel",
+   "group": "heldout",
+   "parts": 26,
+   "pins": 63,
+   "truth_pairs": 77,
+   "selected": true
+  },
+  {
+   "id": "One-Air-Max-p3",
+   "project": "openair-max",
+   "group": "dev",
+   "parts": 55,
+   "pins": 142,
+   "truth_pairs": 979,
+   "selected": true
+  },
+  {
+   "id": "One-Air-Max-p2",
+   "project": "openair-max",
+   "group": "dev",
+   "parts": 37,
+   "pins": 112,
+   "truth_pairs": 283,
+   "selected": true
+  },
+  {
+   "id": "pic_programmer-p1",
+   "project": "pic_programmer",
+   "group": "heldout",
+   "parts": 56,
+   "pins": 130,
+   "truth_pairs": 504,
+   "selected": true
+  },
+  {
+   "id": "pic_programmer-p2",
+   "project": "pic_programmer",
+   "group": "heldout",
+   "parts": 7,
+   "pins": 106,
+   "truth_pairs": 132,
+   "selected": false
+  },
+  {
+   "id": "RoyalBlue54L-Feather-p2",
+   "project": "royalblue54L_feather",
+   "group": "dev",
+   "parts": 29,
+   "pins": 128,
+   "truth_pairs": 608,
+   "selected": false
+  },
+  {
+   "id": "RoyalBlue54L-Feather-p4",
+   "project": "royalblue54L_feather",
+   "group": "dev",
+   "parts": 20,
+   "pins": 90,
+   "truth_pairs": 252,
+   "selected": true
+  },
+  {
+   "id": "RoyalBlue54L-Feather-p3",
+   "project": "royalblue54L_feather",
+   "group": "dev",
+   "parts": 13,
+   "pins": 59,
+   "truth_pairs": 191,
+   "selected": true
+  },
+  {
+   "id": "amplifier-ac-p1",
+   "project": "simulation/amplifier-ac",
+   "group": "dev",
+   "parts": 23,
+   "pins": 49,
+   "truth_pairs": 84,
+   "selected": true
+  },
+  {
+   "id": "a-multi-p1",
+   "project": "simulation/analog-multiplier",
+   "group": "dev",
+   "parts": 4,
+   "pins": 9,
+   "truth_pairs": 6,
+   "selected": true
+  },
+  {
+   "id": "Class-D-p1",
+   "project": "simulation/class-d",
+   "group": "dev",
+   "parts": 39,
+   "pins": 87,
+   "truth_pairs": 188,
+   "selected": true
+  },
+  {
+   "id": "mult_vca810-p1",
+   "project": "simulation/gain_control",
+   "group": "dev",
+   "parts": 5,
+   "pins": 16,
+   "truth_pairs": 19,
+   "selected": false
+  },
+  {
+   "id": "generic_opamp_bip-p1",
+   "project": "simulation/generic_models",
+   "group": "dev",
+   "parts": 14,
+   "pins": 32,
+   "truth_pairs": 46,
+   "selected": true
+  },
+  {
+   "id": "ibis-p1",
+   "project": "simulation/ibis",
+   "group": "dev",
+   "parts": 19,
+   "pins": 38,
+   "truth_pairs": 110,
+   "selected": false
+  },
+  {
+   "id": "laser_driver-p1",
+   "project": "simulation/laser_driver",
+   "group": "dev",
+   "parts": 13,
+   "pins": 30,
+   "truth_pairs": 41,
+   "selected": false
+  },
+  {
+   "id": "smps-com-p1",
+   "project": "simulation/power_supplies/boost",
+   "group": "dev",
+   "parts": 21,
+   "pins": 48,
+   "truth_pairs": 90,
+   "selected": false
+  },
+  {
+   "id": "buck_conv-p1",
+   "project": "simulation/power_supplies/buck_conv",
+   "group": "dev",
+   "parts": 8,
+   "pins": 17,
+   "truth_pairs": 19,
+   "selected": true
+  },
+  {
+   "id": "hv_converter-p1",
+   "project": "simulation/power_supplies/hv_converter",
+   "group": "dev",
+   "parts": 25,
+   "pins": 51,
+   "truth_pairs": 75,
+   "selected": true
+  },
+  {
+   "id": "power_supply-p1",
+   "project": "simulation/power_supplies/LM317_power_supply",
+   "group": "dev",
+   "parts": 14,
+   "pins": 33,
+   "truth_pairs": 59,
+   "selected": true
+  },
+  {
+   "id": "royer1-p1",
+   "project": "simulation/power_supplies/royer",
+   "group": "dev",
+   "parts": 17,
+   "pins": 36,
+   "truth_pairs": 59,
+   "selected": false
+  },
+  {
+   "id": "Q17ng-p1",
+   "project": "simulation/q17",
+   "group": "dev",
+   "parts": 84,
+   "pins": 189,
+   "truth_pairs": 529,
+   "selected": true
+  },
+  {
+   "id": "rectifier-p1",
+   "project": "simulation/rectifier",
+   "group": "heldout",
+   "parts": 5,
+   "pins": 10,
+   "truth_pairs": 8,
+   "selected": true
+  },
+  {
+   "id": "sallen_key-p1",
+   "project": "simulation/sallen_key",
+   "group": "separate",
+   "parts": 8,
+   "pins": 19,
+   "truth_pairs": 18,
+   "selected": true
+  },
+  {
+   "id": "mainsheet-p1",
+   "project": "simulation/subsheets",
+   "group": "heldout",
+   "parts": 5,
+   "pins": 10,
+   "truth_pairs": 8,
+   "selected": true
+  },
+  {
+   "id": "mainsheet-p3",
+   "project": "simulation/subsheets",
+   "group": "heldout",
+   "parts": 5,
+   "pins": 10,
+   "truth_pairs": 11,
+   "selected": true
+  },
+  {
+   "id": "v_i_sources-p1",
+   "project": "simulation/v_i_sources",
+   "group": "dev",
+   "parts": 36,
+   "pins": 72,
+   "truth_pairs": 648,
+   "selected": true
+  },
+  {
+   "id": "sonde_xilinx-p1",
+   "project": "sonde xilinx",
+   "group": "dev",
+   "parts": 25,
+   "pins": 108,
+   "truth_pairs": 330,
+   "selected": true
+  },
+  {
+   "id": "tinytapeout-demo-p2",
+   "project": "tiny_tapeout",
+   "group": "dev",
+   "parts": 25,
+   "pins": 117,
+   "truth_pairs": 542,
+   "selected": true
+  },
+  {
+   "id": "video-p8",
+   "project": "video",
+   "group": "heldout",
+   "parts": 39,
+   "pins": 105,
+   "truth_pairs": 232,
+   "selected": true
+  },
+  {
+   "id": "video-p5",
+   "project": "video",
+   "group": "heldout",
+   "parts": 36,
+   "pins": 210,
+   "truth_pairs": 1837,
+   "selected": false
+  },
+  {
+   "id": "video-p3",
+   "project": "video",
+   "group": "heldout",
+   "parts": 34,
+   "pins": 335,
+   "truth_pairs": 1826,
+   "selected": false
+  },
+  {
+   "id": "vme-wren-p12",
+   "project": "vme-wren",
+   "group": "heldout",
+   "parts": 74,
+   "pins": 267,
+   "truth_pairs": 2583,
+   "selected": false
+  },
+  {
+   "id": "vme-wren-p13",
+   "project": "vme-wren",
+   "group": "heldout",
+   "parts": 72,
+   "pins": 332,
+   "truth_pairs": 5757,
+   "selected": true
+  },
+  {
+   "id": "vme-wren-p24",
+   "project": "vme-wren",
+   "group": "heldout",
+   "parts": 57,
+   "pins": 194,
+   "truth_pairs": 1787,
+   "selected": false
+  }
+ ],
+ "selection": {
+  "seed": "decad-wiring-select-20261130",
+  "rule": "Rule: drop pages whose truth duplicates an earlier page; at most 2 pages per project;\nseeded hash order within each group; first 20 dev and 10 held-out. Sallen-Key (separate) is kept.\nWrites 'selected': true/false into manifest.json.",
+  "counts": {
+   "dev": 20,
+   "heldout": 10,
+   "separate": 1
+  }
+ }
+}

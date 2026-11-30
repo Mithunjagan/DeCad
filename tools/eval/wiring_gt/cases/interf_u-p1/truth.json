@@ -1,0 +1,755 @@
+{
+ "source": {
+  "project": "interf_u",
+  "page": 1,
+  "sheet": "/",
+  "parts": 24
+ },
+ "components": {
+  "BUS1": "BUSPC",
+  "C1": "47uF",
+  "C2": "47pF",
+  "C3": "47pF",
+  "C4": "47uF",
+  "C5": "47uF",
+  "C6": "47uF",
+  "D1": "LED",
+  "D2": "LED",
+  "JP1": "CONN_8X2",
+  "P1": "DB25FEMELLE",
+  "R1": "100K",
+  "R2": "1K",
+  "R3": "10K",
+  "R4": "330",
+  "R5": "330",
+  "RR1": "9x1K",
+  "U1": "74LS245",
+  "U2": "74LS688",
+  "U3": "74LS541",
+  "U5": "628128",
+  "U8": "EP600",
+  "U9": "4003APG120",
+  "X1": "8MHz"
+ },
+ "nets": {
+  "/8MH-OUT": [
+   "R2.1",
+   "U9.K1"
+  ],
+  "/ACK": [
+   "P1.10",
+   "U9.K13"
+  ],
+  "/AUTOFD-": [
+   "P1.14",
+   "U9.C12"
+  ],
+  "/BIT0": [
+   "P1.2",
+   "U9.D12"
+  ],
+  "/BIT1": [
+   "P1.3",
+   "U9.E13"
+  ],
+  "/BIT2": [
+   "P1.4",
+   "U9.F12"
+  ],
+  "/BIT3": [
+   "P1.5",
+   "U9.G13"
+  ],
+  "/BIT4": [
+   "P1.6",
+   "U9.H13"
+  ],
+  "/BIT5": [
+   "P1.7",
+   "U9.H12"
+  ],
+  "/BIT6": [
+   "P1.8",
+   "U9.J13"
+  ],
+  "/BIT7": [
+   "P1.9",
+   "U9.H11"
+  ],
+  "/BUST+": [
+   "P1.11",
+   "U9.J12"
+  ],
+  "/CLKLCA": [
+   "U8.16",
+   "U9.L4",
+   "U9.M4"
+  ],
+  "/CS1-": [
+   "U5.22",
+   "U9.A10"
+  ],
+  "/D0": [
+   "U1.18",
+   "U8.21",
+   "U9.N2"
+  ],
+  "/D1": [
+   "U1.17",
+   "U9.N8"
+  ],
+  "/D2": [
+   "U1.16",
+   "U9.N9"
+  ],
+  "/D3": [
+   "U1.15",
+   "U9.M9"
+  ],
+  "/D4": [
+   "U1.14",
+   "U9.M10"
+  ],
+  "/D5": [
+   "U1.13",
+   "U9.N11"
+  ],
+  "/D6": [
+   "U1.12",
+   "U9.M11"
+  ],
+  "/D7": [
+   "U1.11",
+   "U9.L12"
+  ],
+  "/DIR": [
+   "U1.1",
+   "U8.17"
+  ],
+  "/DONE": [
+   "U8.20",
+   "U9.L11"
+  ],
+  "/ENBBUF": [
+   "U1.19",
+   "U8.22"
+  ],
+  "/ERROR-": [
+   "P1.15",
+   "U9.D13"
+  ],
+  "/INIT-": [
+   "P1.16",
+   "U9.E12"
+  ],
+  "/LED1": [
+   "R4.2",
+   "U9.M3"
+  ],
+  "/LED2": [
+   "R5.2",
+   "U9.F13"
+  ],
+  "/MA0": [
+   "U5.12",
+   "U9.A11"
+  ],
+  "/MA1": [
+   "U5.11",
+   "U9.B2"
+  ],
+  "/MA2": [
+   "U5.10",
+   "U9.D3"
+  ],
+  "/MA3": [
+   "U5.9",
+   "U9.C2"
+  ],
+  "/MA4": [
+   "U5.8",
+   "U9.E1"
+  ],
+  "/MA5": [
+   "U5.7",
+   "U9.C13"
+  ],
+  "/MA6": [
+   "U5.6",
+   "U9.F2"
+  ],
+  "/MA7": [
+   "U5.5",
+   "U9.B3"
+  ],
+  "/MA8": [
+   "U5.27",
+   "U9.G1"
+  ],
+  "/MA9": [
+   "U5.26",
+   "U9.A4"
+  ],
+  "/MA10": [
+   "U5.23",
+   "U9.C9"
+  ],
+  "/MA11": [
+   "U5.25",
+   "U9.D2"
+  ],
+  "/MA12": [
+   "U5.4",
+   "U9.F3"
+  ],
+  "/MA13": [
+   "U5.28",
+   "U9.C1"
+  ],
+  "/MA14": [
+   "U5.3",
+   "U9.D1"
+  ],
+  "/MA15": [
+   "U5.31",
+   "U9.F1"
+  ],
+  "/MA16": [
+   "U5.2",
+   "U9.C8"
+  ],
+  "/MATCHL": [
+   "U2.19",
+   "U8.2"
+  ],
+  "/MD0": [
+   "U5.13",
+   "U9.C6"
+  ],
+  "/MD1": [
+   "U5.14",
+   "U9.A5"
+  ],
+  "/MD2": [
+   "U5.15",
+   "U9.B6"
+  ],
+  "/MD3": [
+   "U5.17",
+   "U9.A6"
+  ],
+  "/MD4": [
+   "U5.18",
+   "U9.A7"
+  ],
+  "/MD5": [
+   "U5.19",
+   "U9.A8"
+  ],
+  "/MD6": [
+   "U5.20",
+   "U9.A9"
+  ],
+  "/MD7": [
+   "U5.21",
+   "U9.B8"
+  ],
+  "/OE-": [
+   "U5.24",
+   "U9.B9"
+  ],
+  "/PC-A0": [
+   "BUS1.62",
+   "U3.3",
+   "U9.M6"
+  ],
+  "/PC-A1": [
+   "BUS1.61",
+   "U3.2",
+   "U9.N4"
+  ],
+  "/PC-A2": [
+   "BUS1.60",
+   "U3.4",
+   "U9.M5"
+  ],
+  "/PC-A3": [
+   "BUS1.59",
+   "U3.5",
+   "U9.K2"
+  ],
+  "/PC-A4": [
+   "BUS1.58",
+   "U2.17",
+   "U9.H3"
+  ],
+  "/PC-A5": [
+   "BUS1.57",
+   "U2.2",
+   "U9.J2"
+  ],
+  "/PC-A6": [
+   "BUS1.56",
+   "U2.15",
+   "U9.J1"
+  ],
+  "/PC-A7": [
+   "BUS1.55",
+   "U2.13",
+   "U9.H2"
+  ],
+  "/PC-A8": [
+   "BUS1.54",
+   "U2.4",
+   "U9.H1"
+  ],
+  "/PC-A9": [
+   "BUS1.53",
+   "U2.6",
+   "U9.N7"
+  ],
+  "/PC-A10": [
+   "BUS1.52",
+   "U2.11",
+   "U9.L8"
+  ],
+  "/PC-A11": [
+   "BUS1.51",
+   "U2.8"
+  ],
+  "/PC-AEN": [
+   "BUS1.42",
+   "U2.1",
+   "U9.N10"
+  ],
+  "/PC-DB0": [
+   "BUS1.40",
+   "U1.2"
+  ],
+  "/PC-DB1": [
+   "BUS1.39",
+   "U1.3"
+  ],
+  "/PC-DB2": [
+   "BUS1.38",
+   "U1.4"
+  ],
+  "/PC-DB3": [
+   "BUS1.37",
+   "U1.5"
+  ],
+  "/PC-DB4": [
+   "BUS1.36",
+   "U1.6"
+  ],
+  "/PC-DB5": [
+   "BUS1.35",
+   "U1.7"
+  ],
+  "/PC-DB6": [
+   "BUS1.34",
+   "U1.8"
+  ],
+  "/PC-DB7": [
+   "BUS1.33",
+   "U1.9"
+  ],
+  "/PC-IOR": [
+   "BUS1.14",
+   "U3.7"
+  ],
+  "/PC-IOW": [
+   "BUS1.13",
+   "U3.6"
+  ],
+  "/PC-RD": [
+   "U3.13",
+   "U8.14",
+   "U9.M8"
+  ],
+  "/PC-RST": [
+   "BUS1.2",
+   "U3.8",
+   "U3.9"
+  ],
+  "/PC-WR": [
+   "U3.14",
+   "U8.7",
+   "U9.N6"
+  ],
+  "/PE+": [
+   "P1.12",
+   "U9.L13"
+  ],
+  "/PROG-": [
+   "U8.19",
+   "U9.M12"
+  ],
+  "/REF4": [
+   "JP1.14",
+   "RR1.3",
+   "U2.18"
+  ],
+  "/REF5": [
+   "JP1.16",
+   "RR1.2",
+   "U2.3"
+  ],
+  "/REF6": [
+   "JP1.10",
+   "RR1.5",
+   "U2.16"
+  ],
+  "/REF7": [
+   "JP1.6",
+   "RR1.7",
+   "U2.14"
+  ],
+  "/REF8": [
+   "JP1.12",
+   "RR1.4",
+   "U2.5"
+  ],
+  "/REF9": [
+   "JP1.8",
+   "RR1.6",
+   "U2.7"
+  ],
+  "/REF10": [
+   "JP1.2",
+   "RR1.9",
+   "U2.12"
+  ],
+  "/REF11": [
+   "JP1.4",
+   "RR1.8",
+   "U2.9"
+  ],
+  "/RSTL": [
+   "U3.12",
+   "U8.11"
+  ],
+  "/SEL_LPT": [
+   "U8.18",
+   "U9.L2"
+  ],
+  "/SLCT+": [
+   "P1.13",
+   "U9.N13"
+  ],
+  "/SLCTIN-": [
+   "P1.17",
+   "U9.F11"
+  ],
+  "/STROBE": [
+   "P1.1",
+   "U9.A12"
+  ],
+  "/WR-": [
+   "U5.29",
+   "U9.A13"
+  ],
+  "/WR_REG": [
+   "U8.13",
+   "U8.15"
+  ],
+  "GND": [
+   "BUS1.1",
+   "BUS1.31",
+   "C1.2",
+   "C2.2",
+   "C3.2",
+   "C4.2",
+   "C5.2",
+   "C6.2",
+   "D1.1",
+   "D2.1",
+   "JP1.1",
+   "JP1.11",
+   "JP1.13",
+   "JP1.15",
+   "JP1.3",
+   "JP1.5",
+   "JP1.7",
+   "JP1.9",
+   "P1.18",
+   "P1.19",
+   "P1.20",
+   "P1.21",
+   "P1.22",
+   "P1.23",
+   "P1.24",
+   "P1.25",
+   "U1.10",
+   "U2.10",
+   "U3.1",
+   "U3.10",
+   "U3.19",
+   "U5.16",
+   "U8.1",
+   "U8.12",
+   "U9.B7",
+   "U9.C10",
+   "U9.C4",
+   "U9.G11",
+   "U9.G2",
+   "U9.K11",
+   "U9.K3",
+   "U9.L7"
+  ],
+  "Net-(C3-Pad1)": [
+   "C3.1",
+   "R1.1",
+   "R2.2",
+   "X1.2"
+  ],
+  "Net-(D1-A)": [
+   "D1.2",
+   "R4.1"
+  ],
+  "Net-(D2-A)": [
+   "D2.2",
+   "R5.1"
+  ],
+  "Net-(U3-Y0)": [
+   "U3.18",
+   "U8.3"
+  ],
+  "Net-(U3-Y1)": [
+   "U3.17",
+   "U8.4"
+  ],
+  "Net-(U3-Y2)": [
+   "U3.16",
+   "U8.5"
+  ],
+  "Net-(U3-Y3)": [
+   "U3.15",
+   "U8.6"
+  ],
+  "Net-(U5-CS2)": [
+   "R3.1",
+   "U5.30"
+  ],
+  "Net-(U9-P{slash}A3)": [
+   "C2.1",
+   "R1.2",
+   "U9.L1",
+   "X1.1"
+  ],
+  "VCC": [
+   "BUS1.29",
+   "BUS1.3",
+   "C1.1",
+   "C4.1",
+   "C5.1",
+   "C6.1",
+   "R3.2",
+   "RR1.1",
+   "U1.20",
+   "U2.20",
+   "U3.20",
+   "U5.32",
+   "U8.23",
+   "U8.24",
+   "U9.B11",
+   "U9.B12",
+   "U9.C11",
+   "U9.C3",
+   "U9.D11",
+   "U9.G12",
+   "U9.L10",
+   "U9.L3",
+   "U9.M7"
+  ],
+  "unconnected-(BUS1-+12V-Pad9)": [
+   "BUS1.9"
+  ],
+  "unconnected-(BUS1--5V-Pad5)": [
+   "BUS1.5"
+  ],
+  "unconnected-(BUS1--12V-Pad7)": [
+   "BUS1.7"
+  ],
+  "unconnected-(BUS1-ALE-Pad28)": [
+   "BUS1.28"
+  ],
+  "unconnected-(BUS1-BA12-Pad50)": [
+   "BUS1.50"
+  ],
+  "unconnected-(BUS1-BA13-Pad49)": [
+   "BUS1.49"
+  ],
+  "unconnected-(BUS1-BA14-Pad48)": [
+   "BUS1.48"
+  ],
+  "unconnected-(BUS1-BA15-Pad47)": [
+   "BUS1.47"
+  ],
+  "unconnected-(BUS1-BA16-Pad46)": [
+   "BUS1.46"
+  ],
+  "unconnected-(BUS1-BA17-Pad45)": [
+   "BUS1.45"
+  ],
+  "unconnected-(BUS1-BA18-Pad44)": [
+   "BUS1.44"
+  ],
+  "unconnected-(BUS1-BA19-Pad43)": [
+   "BUS1.43"
+  ],
+  "unconnected-(BUS1-CLK-Pad20)": [
+   "BUS1.20"
+  ],
+  "unconnected-(BUS1-DACK0-Pad19)": [
+   "BUS1.19"
+  ],
+  "unconnected-(BUS1-DACK1-Pad17)": [
+   "BUS1.17"
+  ],
+  "unconnected-(BUS1-DACK2-Pad26)": [
+   "BUS1.26"
+  ],
+  "unconnected-(BUS1-DACK3-Pad15)": [
+   "BUS1.15"
+  ],
+  "unconnected-(BUS1-DRQ1-Pad18)": [
+   "BUS1.18"
+  ],
+  "unconnected-(BUS1-DRQ2-Pad6)": [
+   "BUS1.6"
+  ],
+  "unconnected-(BUS1-DRQ3-Pad16)": [
+   "BUS1.16"
+  ],
+  "unconnected-(BUS1-GND-Pad10)": [
+   "BUS1.10"
+  ],
+  "unconnected-(BUS1-INQ2-Pad4)": [
+   "BUS1.4"
+  ],
+  "unconnected-(BUS1-IO-Pad32)": [
+   "BUS1.32"
+  ],
+  "unconnected-(BUS1-IO_READY-Pad41)": [
+   "BUS1.41"
+  ],
+  "unconnected-(BUS1-IRQ3-Pad25)": [
+   "BUS1.25"
+  ],
+  "unconnected-(BUS1-IRQ4-Pad24)": [
+   "BUS1.24"
+  ],
+  "unconnected-(BUS1-IRQ5-Pad23)": [
+   "BUS1.23"
+  ],
+  "unconnected-(BUS1-IRQ6-Pad22)": [
+   "BUS1.22"
+  ],
+  "unconnected-(BUS1-IRQ7-Pad21)": [
+   "BUS1.21"
+  ],
+  "unconnected-(BUS1-MEM-Pad11)": [
+   "BUS1.11"
+  ],
+  "unconnected-(BUS1-MEM-Pad12)": [
+   "BUS1.12"
+  ],
+  "unconnected-(BUS1-OSC-Pad30)": [
+   "BUS1.30"
+  ],
+  "unconnected-(BUS1-TC-Pad27)": [
+   "BUS1.27"
+  ],
+  "unconnected-(BUS1-UNUSED-Pad8)": [
+   "BUS1.8"
+  ],
+  "unconnected-(RR1-Pad10)": [
+   "RR1.10"
+  ],
+  "unconnected-(U3-Y7-Pad11)": [
+   "U3.11"
+  ],
+  "unconnected-(U8-I{slash}O8-Pad8)": [
+   "U8.8"
+  ],
+  "unconnected-(U8-I{slash}O9-Pad9)": [
+   "U8.9"
+  ],
+  "unconnected-(U8-I{slash}O10-Pad10)": [
+   "U8.10"
+  ],
+  "unconnected-(U9-NC-PadA1)": [
+   "U9.A1"
+  ],
+  "unconnected-(U9-NC-PadA2)": [
+   "U9.A2"
+  ],
+  "unconnected-(U9-NC-PadA3)": [
+   "U9.A3"
+  ],
+  "unconnected-(U9-NC-PadB1)": [
+   "U9.B1"
+  ],
+  "unconnected-(U9-NC-PadB10)": [
+   "U9.B10"
+  ],
+  "unconnected-(U9-NC-PadB13)": [
+   "U9.B13"
+  ],
+  "unconnected-(U9-NC-PadE2)": [
+   "U9.E2"
+  ],
+  "unconnected-(U9-NC-PadE3)": [
+   "U9.E3"
+  ],
+  "unconnected-(U9-NC-PadE11)": [
+   "U9.E11"
+  ],
+  "unconnected-(U9-NC-PadJ3)": [
+   "U9.J3"
+  ],
+  "unconnected-(U9-NC-PadJ11)": [
+   "U9.J11"
+  ],
+  "unconnected-(U9-NC-PadK12)": [
+   "U9.K12"
+  ],
+  "unconnected-(U9-NC-PadL5)": [
+   "U9.L5"
+  ],
+  "unconnected-(U9-NC-PadL9)": [
+   "U9.L9"
+  ],
+  "unconnected-(U9-NC-PadM1)": [
+   "U9.M1"
+  ],
+  "unconnected-(U9-NC-PadN12)": [
+   "U9.N12"
+  ],
+  "unconnected-(U9-P-PadN5)": [
+   "U9.N5"
+  ],
+  "unconnected-(U9-PGCK4{slash}A1-PadN1)": [
+   "U9.N1"
+  ],
+  "unconnected-(U9-P{slash}D2-PadL6)": [
+   "U9.L6"
+  ],
+  "unconnected-(U9-P{slash}RCLK{slash}BSY{slash}RDY-PadN3)": [
+   "U9.N3"
+  ],
+  "unconnected-(U9-TCK-PadB4)": [
+   "U9.B4"
+  ],
+  "unconnected-(U9-TDI-PadC5)": [
+   "U9.C5"
+  ],
+  "unconnected-(U9-TDO-PadM2)": [
+   "U9.M2"
+  ],
+  "unconnected-(U9-TMS-PadB5)": [
+   "U9.B5"
+  ]
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "source": {
+  "project": "simulation/rectifier",
+  "page": 1,
+  "sheet": "/",
+  "parts": 5
+ },
+ "components": {
+  "C1": "100n",
+  "D1": "1N4148",
+  "R1": "1k",
+  "R2": "100k",
+  "V1": "dc=0 ampl=1 f=1k ac=1"
+ },
+ "nets": {
+  "/rect_out": [
+   "C1.1",
+   "D1.1",
+   "R2.1"
+  ],
+  "/signal_in": [
+   "R1.1",
+   "V1.1"
+  ],
+  "GND": [
+   "C1.2",
+   "R2.2",
+   "V1.2"
+  ],
+  "Net-(D1-A)": [
+   "D1.2",
+   "R1.2"
+  ]
+ }
+}

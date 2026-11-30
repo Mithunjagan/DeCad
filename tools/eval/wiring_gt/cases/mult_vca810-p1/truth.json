@@ -1,0 +1,47 @@
+{
+ "source": {
+  "project": "simulation/gain_control",
+  "page": 1,
+  "sheet": "/",
+  "parts": 5
+ },
+ "components": {
+  "U1": "VCA810",
+  "V1": "5",
+  "V2": "5",
+  "V3": "VSIN",
+  "V4": "VPWL"
+ },
+ "nets": {
+  "+5V": [
+   "U1.6",
+   "V1.1"
+  ],
+  "-5V": [
+   "U1.7",
+   "V2.2"
+  ],
+  "/gain": [
+   "U1.3",
+   "V4.1"
+  ],
+  "/in": [
+   "U1.1",
+   "V3.1"
+  ],
+  "/out": [
+   "U1.5"
+  ],
+  "GND": [
+   "U1.2",
+   "U1.8",
+   "V1.2",
+   "V2.1",
+   "V3.2",
+   "V4.2"
+  ],
+  "unconnected-(U1-NC-Pad4)": [
+   "U1.4"
+  ]
+ }
+}

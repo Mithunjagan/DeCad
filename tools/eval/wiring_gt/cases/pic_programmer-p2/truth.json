@@ -1,0 +1,277 @@
+{
+ "source": {
+  "project": "pic_programmer",
+  "page": 2,
+  "sheet": "/pic_sockets/",
+  "parts": 7
+ },
+ "components": {
+  "C6": "100nF",
+  "C7": "100nF",
+  "P2": "SUPP28",
+  "P3": "SUPP40",
+  "U1": "24Cxx",
+  "U5": "PIC_18_PINS",
+  "U6": "PIC_8_PINS"
+ },
+ "nets": {
+  "/CLOCK-RB6": [
+   "P2.27",
+   "P3.39",
+   "U1.6",
+   "U5.12",
+   "U6.6"
+  ],
+  "/DATA-RB7": [
+   "P2.28",
+   "P3.40",
+   "U1.5",
+   "U5.13",
+   "U6.7"
+  ],
+  "/VPP{slash}MCLR": [
+   "P2.1",
+   "P3.1",
+   "U5.4",
+   "U6.4"
+  ],
+  "/pic_sockets/VCC_PIC": [
+   "C6.1",
+   "C7.1",
+   "P2.20",
+   "P3.11",
+   "P3.32",
+   "U1.8",
+   "U5.14",
+   "U6.1"
+  ],
+  "GND": [
+   "C6.2",
+   "C7.2",
+   "P2.19",
+   "P2.8",
+   "P3.12",
+   "P3.31",
+   "P3.8",
+   "U1.1",
+   "U1.2",
+   "U1.3",
+   "U1.4",
+   "U5.5",
+   "U6.8"
+  ],
+  "unconnected-(P2-Pad2)": [
+   "P2.2"
+  ],
+  "unconnected-(P2-Pad3)": [
+   "P2.3"
+  ],
+  "unconnected-(P2-Pad4)": [
+   "P2.4"
+  ],
+  "unconnected-(P2-Pad5)": [
+   "P2.5"
+  ],
+  "unconnected-(P2-Pad6)": [
+   "P2.6"
+  ],
+  "unconnected-(P2-Pad7)": [
+   "P2.7"
+  ],
+  "unconnected-(P2-Pad9)": [
+   "P2.9"
+  ],
+  "unconnected-(P2-Pad10)": [
+   "P2.10"
+  ],
+  "unconnected-(P2-Pad11)": [
+   "P2.11"
+  ],
+  "unconnected-(P2-Pad12)": [
+   "P2.12"
+  ],
+  "unconnected-(P2-Pad13)": [
+   "P2.13"
+  ],
+  "unconnected-(P2-Pad14)": [
+   "P2.14"
+  ],
+  "unconnected-(P2-Pad15)": [
+   "P2.15"
+  ],
+  "unconnected-(P2-Pad16)": [
+   "P2.16"
+  ],
+  "unconnected-(P2-Pad17)": [
+   "P2.17"
+  ],
+  "unconnected-(P2-Pad18)": [
+   "P2.18"
+  ],
+  "unconnected-(P2-Pad21)": [
+   "P2.21"
+  ],
+  "unconnected-(P2-Pad22)": [
+   "P2.22"
+  ],
+  "unconnected-(P2-Pad23)": [
+   "P2.23"
+  ],
+  "unconnected-(P2-Pad24)": [
+   "P2.24"
+  ],
+  "unconnected-(P2-Pad25)": [
+   "P2.25"
+  ],
+  "unconnected-(P2-Pad26)": [
+   "P2.26"
+  ],
+  "unconnected-(P3-Pad2)": [
+   "P3.2"
+  ],
+  "unconnected-(P3-Pad3)": [
+   "P3.3"
+  ],
+  "unconnected-(P3-Pad4)": [
+   "P3.4"
+  ],
+  "unconnected-(P3-Pad5)": [
+   "P3.5"
+  ],
+  "unconnected-(P3-Pad6)": [
+   "P3.6"
+  ],
+  "unconnected-(P3-Pad7)": [
+   "P3.7"
+  ],
+  "unconnected-(P3-Pad9)": [
+   "P3.9"
+  ],
+  "unconnected-(P3-Pad10)": [
+   "P3.10"
+  ],
+  "unconnected-(P3-Pad13)": [
+   "P3.13"
+  ],
+  "unconnected-(P3-Pad14)": [
+   "P3.14"
+  ],
+  "unconnected-(P3-Pad15)": [
+   "P3.15"
+  ],
+  "unconnected-(P3-Pad16)": [
+   "P3.16"
+  ],
+  "unconnected-(P3-Pad17)": [
+   "P3.17"
+  ],
+  "unconnected-(P3-Pad18)": [
+   "P3.18"
+  ],
+  "unconnected-(P3-Pad19)": [
+   "P3.19"
+  ],
+  "unconnected-(P3-Pad20)": [
+   "P3.20"
+  ],
+  "unconnected-(P3-Pad21)": [
+   "P3.21"
+  ],
+  "unconnected-(P3-Pad22)": [
+   "P3.22"
+  ],
+  "unconnected-(P3-Pad23)": [
+   "P3.23"
+  ],
+  "unconnected-(P3-Pad24)": [
+   "P3.24"
+  ],
+  "unconnected-(P3-Pad25)": [
+   "P3.25"
+  ],
+  "unconnected-(P3-Pad26)": [
+   "P3.26"
+  ],
+  "unconnected-(P3-Pad27)": [
+   "P3.27"
+  ],
+  "unconnected-(P3-Pad28)": [
+   "P3.28"
+  ],
+  "unconnected-(P3-Pad29)": [
+   "P3.29"
+  ],
+  "unconnected-(P3-Pad30)": [
+   "P3.30"
+  ],
+  "unconnected-(P3-Pad33)": [
+   "P3.33"
+  ],
+  "unconnected-(P3-Pad34)": [
+   "P3.34"
+  ],
+  "unconnected-(P3-Pad35)": [
+   "P3.35"
+  ],
+  "unconnected-(P3-Pad36)": [
+   "P3.36"
+  ],
+  "unconnected-(P3-Pad37)": [
+   "P3.37"
+  ],
+  "unconnected-(P3-Pad38)": [
+   "P3.38"
+  ],
+  "unconnected-(U1-WP-Pad7)": [
+   "U1.7"
+  ],
+  "unconnected-(U5-OSC1{slash}CLKI-Pad16)": [
+   "U5.16"
+  ],
+  "unconnected-(U5-OSC2{slash}CLKO-Pad15)": [
+   "U5.15"
+  ],
+  "unconnected-(U5-RA0-Pad17)": [
+   "U5.17"
+  ],
+  "unconnected-(U5-RA1-Pad18)": [
+   "U5.18"
+  ],
+  "unconnected-(U5-RA2-Pad1)": [
+   "U5.1"
+  ],
+  "unconnected-(U5-RA3-Pad2)": [
+   "U5.2"
+  ],
+  "unconnected-(U5-RB0-Pad6)": [
+   "U5.6"
+  ],
+  "unconnected-(U5-RB1-Pad7)": [
+   "U5.7"
+  ],
+  "unconnected-(U5-RB2-Pad8)": [
+   "U5.8"
+  ],
+  "unconnected-(U5-RB3-Pad9)": [
+   "U5.9"
+  ],
+  "unconnected-(U5-RB4-Pad10)": [
+   "U5.10"
+  ],
+  "unconnected-(U5-RB5-Pad11)": [
+   "U5.11"
+  ],
+  "unconnected-(U5-T0ckl-Pad3)": [
+   "U5.3"
+  ],
+  "unconnected-(U6-GP2-Pad5)": [
+   "U6.5"
+  ],
+  "unconnected-(U6-GP4{slash}OSC2-Pad3)": [
+   "U6.3"
+  ],
+  "unconnected-(U6-GP5{slash}OSC1-Pad2)": [
+   "U6.2"
+  ]
+ }
+}

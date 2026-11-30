@@ -1,0 +1,471 @@
+{
+ "source": {
+  "project": "jetson-agx-thor-baseboard",
+  "page": 13,
+  "sheet": "/Peripherals/",
+  "parts": 74
+ },
+ "components": {
+  "C202": "C_100n_0402",
+  "C203": "C_100n_0402",
+  "C204": "C_100n_0402",
+  "C205": "C_100n_0402",
+  "C206": "C_100n_0402",
+  "C207": "C_10u_0402",
+  "C208": "C_100n_0402",
+  "C209": "C_100n_0402",
+  "C210": "C_100n_0402",
+  "C313": "C_100n_0402",
+  "D35": "LED_G_0603_LTST-C190GKT",
+  "D36": "LED_G_0603_LTST-C190GKT",
+  "D37": "TPD1E0B04_XDFN-2",
+  "D38": "TPD1E0B04_XDFN-2",
+  "D39": "PESD5Z5.0F",
+  "D41": "LED_G_0603_LTST-C190GKT",
+  "D44": "LED_G_0603_LTST-C190GKT",
+  "D64": "ESDA25P35-1U1M",
+  "J15": "Molex_PicoBlade_1x4_0533980471",
+  "J16": "JST_SH_1x4_SM04B-SRSS-TB-LF-SN",
+  "J17": "JST_SH_1x4_SM04B-SRSS-TB-LF-SN",
+  "Q1": "DMG1012T-7",
+  "Q13": "DMG1012T-7",
+  "Q14": "DMG1012T-7",
+  "R229": "R_100k_0402",
+  "R230": "R_10k_0402",
+  "R231": "R_200R_0402",
+  "R232": "R_10k_0402",
+  "R233": "R_100k_0402",
+  "R234": "R_200R_0402",
+  "R235": "R_10k_0402",
+  "R236": "R_100k_0402",
+  "R237": "R_10k_0402",
+  "R238": "R_10k_0402",
+  "R241": "R_10k_0402",
+  "R242": "R_200R_0402",
+  "R243": "R_10k_0402",
+  "R244": "R_100k_0402",
+  "R245": "R_10k_0402",
+  "R246": "R_200R_0402",
+  "R25": "R_0R_0402",
+  "R28": "R_0R_0402",
+  "R343": "R_10k_0402",
+  "R344": "R_0R_0402",
+  "R345": "R_0R_0402",
+  "R346": "R_0R_0402",
+  "R347": "R_0R_0402",
+  "R401": "R_0R_0402",
+  "R402": "R_0R_0402",
+  "R403": "R_0R_0402",
+  "R404": "R_0R_0402",
+  "R405": "R_0R_0402",
+  "R406": "R_0R_0402",
+  "S2": "SW_KMR211NGLFS_SMD",
+  "S3": "SW_KMR211NGLFS_SMD",
+  "TP71": "TP_0.75mm_SMD",
+  "TP87": "TP_0.75mm_SMD",
+  "TP88": "TP_0.75mm_SMD",
+  "TP89": "TP_0.75mm_SMD",
+  "TP90": "TP_0.75mm_SMD",
+  "TP93": "TP_0.75mm_SMD",
+  "TP94": "TP_0.75mm_SMD",
+  "TP95": "TP_0.75mm_SMD",
+  "TP96": "TP_0.75mm_SMD",
+  "TP97": "TP_0.75mm_SMD",
+  "U14": "SLB9673AU20FW2610XTMA1",
+  "U16": "TPD4E05U06QDQARQ1",
+  "U51": "NTS0102_XSON",
+  "U53": "AP22615A_TSOT26",
+  "U54": "AT24CS01_SOIC8",
+  "U55": "AP22615A_TSOT26",
+  "U67": "TPD4E05U06QDQARQ1",
+  "U68": "TPD4E05U06QDQARQ1",
+  "U71": "PCAL6408A_VQFN"
+ },
+ "nets": {
+  "+1V8": [
+   "C202.2",
+   "R237.2",
+   "R238.2",
+   "R343.2",
+   "U51.3",
+   "U51.6"
+  ],
+  "+3V3": [
+   "C203.2",
+   "C204.2",
+   "C205.2",
+   "C207.2",
+   "C208.1",
+   "C210.1",
+   "C313.2",
+   "R230.2",
+   "R231.2",
+   "R232.2",
+   "R234.2",
+   "R235.2",
+   "R243.2",
+   "R344.1",
+   "U14.1",
+   "U14.14",
+   "U14.20",
+   "U14.22",
+   "U14.8",
+   "U53.6",
+   "U55.6",
+   "U71.14",
+   "U71.15"
+  ],
+  "+3V3_AON": [
+   "C209.2",
+   "U54.8"
+  ],
+  "+5V": [
+   "C206.2",
+   "D39.1",
+   "R28.1",
+   "U51.7"
+  ],
+  "+12V": [
+   "D64.1",
+   "R25.1"
+  ],
+  "/CSI/CAM_CTRL.CSIA_FLG": [
+   "R347.2"
+  ],
+  "/CSI/CAM_CTRL.CSIA_PEN": [
+   "R401.2"
+  ],
+  "/CSI/CAM_CTRL.CSIB_FLG": [
+   "R402.2"
+  ],
+  "/CSI/CAM_CTRL.CSIB_PEN": [
+   "R346.2"
+  ],
+  "/Expansion connector/GPIO.USER_BTN0": [
+   "D37.2",
+   "R237.1",
+   "S2.1",
+   "S2.2"
+  ],
+  "/Expansion connector/GPIO.USER_BTN1": [
+   "D38.2",
+   "R238.1",
+   "S3.1",
+   "S3.2"
+  ],
+  "/Expansion connector/GPIO.USER_LED0": [
+   "Q13.1",
+   "R229.2"
+  ],
+  "/Expansion connector/GPIO.USER_LED1": [
+   "Q14.1",
+   "R233.2"
+  ],
+  "/I2C_{SYS}.SCL": [
+   "TP88.1",
+   "U14.30",
+   "U54.5",
+   "U71.12"
+  ],
+  "/I2C_{SYS}.SDA": [
+   "TP87.1",
+   "U14.29",
+   "U54.6",
+   "U71.13"
+  ],
+  "/Peripherals/FAN_PWM": [
+   "TP89.1",
+   "U51.5"
+  ],
+  "/Peripherals/FAN_PWM_5V": [
+   "J15.4",
+   "U16.4",
+   "U16.7",
+   "U51.8"
+  ],
+  "/Peripherals/FAN_TACH": [
+   "TP90.1",
+   "U51.4"
+  ],
+  "/Peripherals/FAN_TACH_5V": [
+   "J15.3",
+   "U16.2",
+   "U16.9",
+   "U51.1"
+  ],
+  "/Peripherals/FAN_VDD": [
+   "J15.2",
+   "R25.2",
+   "R28.2"
+  ],
+  "/Peripherals/GPIOEX_P0_0": [
+   "R401.1",
+   "U71.2"
+  ],
+  "/Peripherals/GPIOEX_P0_1": [
+   "R346.1",
+   "U71.3"
+  ],
+  "/Peripherals/GPIOEX_P0_2": [
+   "R347.1",
+   "U71.4"
+  ],
+  "/Peripherals/GPIOEX_P0_3": [
+   "R402.1",
+   "U71.5"
+  ],
+  "/Peripherals/GPIOEX_P0_4": [
+   "R403.1",
+   "U71.7"
+  ],
+  "/Peripherals/GPIOEX_P0_5": [
+   "R404.1",
+   "U71.8"
+  ],
+  "/Peripherals/GPIOEX_P0_6": [
+   "R405.1",
+   "U71.9"
+  ],
+  "/Peripherals/GPIOEX_P0_7": [
+   "R406.1",
+   "U71.10"
+  ],
+  "/Peripherals/GPIO_EXP_IRQ": [
+   "R343.1",
+   "U71.11"
+  ],
+  "/Peripherals/I2C_CONN1_3V3": [
+   "J16.2",
+   "R242.2",
+   "TP93.1",
+   "U53.1",
+   "U67.4",
+   "U67.7"
+  ],
+  "/Peripherals/I2C_CONN2_3V3": [
+   "J17.2",
+   "R246.2",
+   "TP94.1",
+   "U55.1",
+   "U68.4",
+   "U68.7"
+  ],
+  "/Peripherals/I2C_CONN_PEN": [
+   "R235.1",
+   "R236.2",
+   "R243.1",
+   "R244.2",
+   "R405.2",
+   "TP97.1",
+   "U53.4",
+   "U55.4"
+  ],
+  "/Peripherals/I2C_{CONN}.SCL": [
+   "J16.4",
+   "J17.4",
+   "U67.1",
+   "U67.10",
+   "U68.1",
+   "U68.10"
+  ],
+  "/Peripherals/I2C_{CONN}.SDA": [
+   "J16.3",
+   "J17.3",
+   "U67.2",
+   "U67.9",
+   "U68.2",
+   "U68.9"
+  ],
+  "/Peripherals/TPM_IRQ": [
+   "R230.1",
+   "R404.2",
+   "TP96.1",
+   "U14.18"
+  ],
+  "/Peripherals/TPM_RST": [
+   "Q1.1",
+   "R403.2",
+   "TP95.1"
+  ],
+  "GND": [
+   "C202.1",
+   "C203.1",
+   "C204.1",
+   "C205.1",
+   "C206.1",
+   "C207.1",
+   "C208.2",
+   "C209.1",
+   "C210.2",
+   "C313.1",
+   "D37.1",
+   "D38.1",
+   "D39.2",
+   "D41.1",
+   "D44.1",
+   "D64.2",
+   "J15.1",
+   "J15.MP1",
+   "J15.MP2",
+   "J16.1",
+   "J16.MP",
+   "J17.1",
+   "J17.MP",
+   "Q1.2",
+   "Q13.2",
+   "Q14.2",
+   "R229.1",
+   "R233.1",
+   "R236.1",
+   "R241.1",
+   "R244.1",
+   "R245.1",
+   "R345.1",
+   "S2.3",
+   "S2.4",
+   "S3.3",
+   "S3.4",
+   "U14.16",
+   "U14.2",
+   "U14.23",
+   "U14.32",
+   "U14.33",
+   "U14.9",
+   "U16.1",
+   "U16.10",
+   "U16.3",
+   "U16.5",
+   "U16.6",
+   "U16.8",
+   "U51.2",
+   "U53.2",
+   "U54.1",
+   "U54.2",
+   "U54.3",
+   "U54.4",
+   "U54.7",
+   "U55.2",
+   "U67.3",
+   "U67.5",
+   "U67.6",
+   "U67.8",
+   "U68.3",
+   "U68.5",
+   "U68.6",
+   "U68.8",
+   "U71.6"
+  ],
+  "Net-(D35-A)": [
+   "D35.2",
+   "R231.1"
+  ],
+  "Net-(D35-C)": [
+   "D35.1",
+   "Q13.3"
+  ],
+  "Net-(D36-A)": [
+   "D36.2",
+   "R234.1"
+  ],
+  "Net-(D36-C)": [
+   "D36.1",
+   "Q14.3"
+  ],
+  "Net-(D41-A)": [
+   "D41.2",
+   "R242.1"
+  ],
+  "Net-(D44-A)": [
+   "D44.2",
+   "R246.1"
+  ],
+  "Net-(Q1-D)": [
+   "Q1.3",
+   "R232.1",
+   "U14.17"
+  ],
+  "Net-(R406-Pad2)": [
+   "R406.2",
+   "TP71.1"
+  ],
+  "Net-(U53-ISET)": [
+   "R241.2",
+   "U53.5"
+  ],
+  "Net-(U55-ISET)": [
+   "R245.2",
+   "U55.5"
+  ],
+  "Net-(U71-ADDR)": [
+   "R345.2",
+   "U71.16"
+  ],
+  "Net-(U71-~{RESET})": [
+   "R344.2",
+   "U71.1"
+  ],
+  "unconnected-(U14-GPIO_00-Pad3)": [
+   "U14.3"
+  ],
+  "unconnected-(U14-GPIO_01-Pad4)": [
+   "U14.4"
+  ],
+  "unconnected-(U14-GPIO_02-Pad7)": [
+   "U14.7"
+  ],
+  "unconnected-(U14-NC-Pad6)": [
+   "U14.6"
+  ],
+  "unconnected-(U14-NC-Pad19)": [
+   "U14.19"
+  ],
+  "unconnected-(U14-NC-Pad21)": [
+   "U14.21"
+  ],
+  "unconnected-(U14-NC-Pad24)": [
+   "U14.24"
+  ],
+  "unconnected-(U14-NCI-Pad5)": [
+   "U14.5"
+  ],
+  "unconnected-(U14-NCI-Pad10)": [
+   "U14.10"
+  ],
+  "unconnected-(U14-NCI-Pad11)": [
+   "U14.11"
+  ],
+  "unconnected-(U14-NCI-Pad12)": [
+   "U14.12"
+  ],
+  "unconnected-(U14-NCI-Pad13)": [
+   "U14.13"
+  ],
+  "unconnected-(U14-NCI-Pad15)": [
+   "U14.15"
+  ],
+  "unconnected-(U14-NCI-Pad25)": [
+   "U14.25"
+  ],
+  "unconnected-(U14-NCI-Pad26)": [
+   "U14.26"
+  ],
+  "unconnected-(U14-NCI-Pad27)": [
+   "U14.27"
+  ],
+  "unconnected-(U14-NCI-Pad28)": [
+   "U14.28"
+  ],
+  "unconnected-(U14-NCI-Pad31)": [
+   "U14.31"
+  ],
+  "unconnected-(U53-FLG-Pad3)": [
+   "U53.3"
+  ],
+  "unconnected-(U55-FLG-Pad3)": [
+   "U55.3"
+  ],
+  "unconnected-(U71-EP-Pad17)": [
+   "U71.17"
+  ]
+ }
+}
