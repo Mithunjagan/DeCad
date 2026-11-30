@@ -411,3 +411,45 @@ REGRESSIONS / RISKS:
     rebuilds it); a missing model falls back to cubic with a note.
 FILES: backend/app/digital_vision.py, backend/tests/test_digital_vision.py, tools/export_sr_onnx.py, PROGRESS.md
 ```
+
+### Speed (2026-11-30)
+
+```
+PHASE: fix/digital — speed of the wiring/finalisation stage
+STATUS: PARTIAL — outputs identical and replays 2.4x faster; real-upload target (< 90 s) NOT met
+BEFORE: S4 replay 179 s (profile: wire_graph._thin 86.5 s of 210 s under cProfile; vision-service probe 8 s)
+AFTER:  replay seconds S1 187->75, S3 181->78, S4 179->74, S5 341->100; recognized.json and pin-debug.json
+        byte-identical on S1/S3/S4/S5 (evidence/fix-digital-20261130/speed-compare.txt)
+        REAL upload, fresh OCR, through the app (tools/eval/time_upload.py, backend on 8101, nothing else running):
+        S4 117.7 s end to end (109 s inside the OCR worker); 25/30 parts, 24 values, 69/72 pins (unchanged)
+FILES: backend/app/wire_graph.py (sparse Zhang-Suen, same parallel update; dense reference kept in a test),
+       backend/app/roi_vision.py (60 s offline memo for real network clients, same audit entry)
+REMAINING TIME (profile of the optimised replay, 98.8 s under cProfile): ONNX OCR crop reads 34 s (3,257 runs),
+       ONNX session creation 10 s per process (~20 s in the app with the full-page models), thinning 9 s.
+NEXT OPTIONS (not done; need a decision): keep the OCR worker process and its sessions warm between uploads
+       (~20 s per upload after the first); batch the crop reads per ONNX run (large share of 34 s).
+```
+
+## HANDOFF (2026-11-30 night)
+
+Branch `fix/digital` (worktree D:/DeCad-main/fix-digital), commits on top of repair/main-plan 998a013:
+- 9246fc1 one-extra-character catalog snap (74F103->74F10), wider passive slips (!x00/1K0C->1K00), punctuated refs (>R15)
+- de242ac Real-ESRGAN 2x for scanned PDF pages < 250 dpi (S4-scan200 exact pins 0->22; false parts 2->5-7, run variance)
+- 3855442 speed: sparse thinning + vision-probe memo (byte-identical outputs)
+All gated: replay S1/S3/S4/S5 = 54/63/69/42; full suite 527 passed, 6 skipped. Not merged into repair/main-plan.
+
+Nothing of mine is running. Worktree runtime links (not in git): backend/.env copy; junctions checkpoints/schematic-ocr,
+backend/.state and the five libraries/kicad submodule folders -> main checkout. Model file:
+backend/.state/models/realesr-general-x4v3.onnx (shared state folder; rebuild with tools/export_sr_onnx.py).
+Every OCR/recognition job goes through D:/DeCad-main/fix-digital-runs/run_when_idle.sh (waits for other agents).
+
+Commands (from D:/DeCad-main/fix-digital):
+  replay gate:  <gpu-venv python> tools/eval/profile_eval.py recognition_gate S1 S3 S4 S5 --out <dir> --replay D:/DeCad-main/Jrk_DeCad/Schematic2SDN/evidence/upgrade-20261024/final-fresh/original
+  scan200:      <gpu-venv python> tools/eval/profile_eval.py recognition_gate S4-scan200 --out <dir>
+  full suite:   cd backend && PATH=/d/KICAD/bin:$PATH <backend .venv python> -m pytest tests ../tools/eval/test_wiring_metric.py -q
+  real upload:  start `<backend .venv python> -m uvicorn app.main:app --port 8101` in backend/, then
+                <backend .venv python> tools/eval/time_upload.py "samples/orcad/Sample 4.jpg.jpeg" --api http://127.0.0.1:8101
+
+Open items, in your order: speed target (warm worker / batched crop reads — decision needed); Capture part-alias
+export (TODO above, only when no Capture/OCR process runs); full-sheet wiring for S3/S4/S5 needs real netlists;
+switches need symbol geometry; detector branch detector/train awaits best.onnx.
