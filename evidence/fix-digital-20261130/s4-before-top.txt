@@ -1,0 +1,60 @@
+total 210.4 s
+--- own time
+   51.93    65.09      9767  ~:0:<built-in method builtins.sum>
+   37.69     6.91      3257  onnxruntime_inference_collection.py:255:run
+   22.34    22.31         5  onnxruntime_inference_collection.py:489:_create_inference_session
+   21.01    86.51        14  APP wire_graph.py:161:_thin
+   12.18    12.18      2970  APP wire_graph.py:170:<genexpr>
+    8.01     8.01         4  ~:0:<method 'connect' of '_socket.socket' objects>
+    4.28     4.28       802  ~:0:<built-in method _io.open_code>
+    4.00     4.48     17556  ~:0:<built-in method nt.stat>
+    3.65     3.65         5  ~:0:<HoughLinesP>
+    2.37     2.37        16  ~:0:<built-in method _ctypes.LoadLibrary>
+    2.31     4.75   1727982  copy.py:118:deepcopy
+    2.21     2.55    785333  APP wire_graph.py:254:neighbors
+    2.14     2.14       950  ~:0:<connectedComponentsWithStats>
+    1.93     1.93     29262  ~:0:<method 'reduce' of 'numpy.ufunc' objects>
+    1.88    97.14         1  APP wire_graph.py:209:trace
+    1.68     1.69   6988394  ~:0:<built-in method builtins.max>
+    1.65     1.65        30  ~:0:<built-in method _imp.create_dynamic>
+    1.48     3.17   1693210  APP digital_vision.py:642:_overlap
+    1.47     1.48       529  ~:0:<built-in method _io.open>
+    1.27     1.86   4793727  ~:0:<built-in method builtins.min>
+    1.06     7.91   1026774  ~:0:<built-in method builtins.any>
+    0.89     0.89         2  ~:0:<method 'load_verify_locations' of '_ssl._SSLContext' objects>
+    0.82     0.82      1174  ~:0:<method 'execute' of 'sqlite3.Connection' objects>
+    0.77     1.08   2998899  APP digital_vision.py:1825:<genexpr>
+    0.75     0.75   3693228  ~:0:<method 'get' of 'dict' objects>
+    0.70     0.70       422  ~:0:<morphologyEx>
+    0.63     0.63   4041913  ~:0:<built-in method math.hypot>
+    0.57     4.75    272714  copy.py:191:_deepcopy_list
+    0.54     3.65   1657497  APP digital_vision.py:975:<genexpr>
+    0.53     0.53   3346650  ~:0:<method 'append' of 'list' objects>
+--- cumulative, app code > 1 s
+    1.88    97.14         1  APP wire_graph.py:209:trace
+    0.06    86.58         1  APP wire_graph.py:180:skeletonize
+   21.01    86.51        14  APP wire_graph.py:161:_thin
+   12.18    12.18      2970  APP wire_graph.py:170:<genexpr>
+    0.00     8.04        21  APP roi_vision.py:89:query
+    0.00     8.04        21  APP roi_vision.py:69:available
+    0.00     6.99         2  APP digital_vision.py:21:use_gpu
+    0.01     5.28         1  APP digital_vision.py:271:prepare
+    0.00     4.03         1  APP catalog_pin_solver.py:310:component_crop_pins
+    0.54     3.65   1657497  APP digital_vision.py:975:<genexpr>
+    0.00     3.63         1  APP digital_vision.py:164:deskew_angle
+    0.00     3.44         1  APP ingestion.py:1:<module>
+    1.48     3.17   1693210  APP digital_vision.py:642:_overlap
+    0.00     3.15      1504  APP digital_vision.py:1822:joined
+    0.03     2.72         2  APP local_recovery.py:149:recover_locally
+    2.21     2.55    785333  APP wire_graph.py:254:neighbors
+    0.16     2.53         1  APP catalog_pin_solver.py:15:normalize_graph
+    0.25     1.92         7  APP digital_vision.py:116:_banded_stats
+    0.00     1.82         2  APP roi_vision.py:55:__init__
+    0.00     1.81         1  APP ingestion.py:94:from_image_graph
+    0.00     1.68         1  APP digital_vision.py:1:<module>
+    0.01     1.57         1  APP digital_vision.py:693:segments
+    0.02     1.40         5  APP digital_vision.py:134:char_height
+    0.00     1.22       144  APP pin_crop_recovery.py:7:reference_numbers
+    0.14     1.22       144  APP pin_crop_recovery.py:19:_reference_numbers
+    0.77     1.08   2998899  APP digital_vision.py:1825:<genexpr>
+    0.08     1.01         1  APP implicit_terminals.py:108:attach_passives

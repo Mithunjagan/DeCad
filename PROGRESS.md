@@ -390,3 +390,83 @@ Gemini fallback: 0/22 accepted circuits, 77–98 s/image, frequent 429/503 → d
 
 - Ran `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\demo_preflight.ps1` from the repository root. Backend, frontend, NVIDIA GPU, licensed Capture test DSN open and close, and KiCad CLI passed. The run reported 5/7 checks passed and exit code 1 because free RAM was 0.89 GB against a 3 GB minimum and the recognition replay was active.
 - DEMO.md now includes the preflight command and the working six-step presentation, with the Sample 2 rehearsal and the passing S2/S4 saved-design timings distinguished.
+
+## TODO if time allows — Capture part aliases in the recognition catalog
+
+Found 2026-11-30: `backend/app/orcad_index.tcl` exports only package names, so part aliases stored inside
+Capture packages never reach `recognition-catalog.sqlite`. Examples: 74F161 / 74F163 (aliases beside 74F161A/74F163A
+in Counter.olb), 74BCT2244 (alias in BusDriverTransceiver.olb). Not in any .olb at all: TC514100 (needs a custom
+library). AM2910 and IDT7210 exist only as AM2910A / IDT7210L.
+Plan:
+1. New script (do not change orcad_index.tcl): per package also walk `DboPackageAliasesIter` and emit alias rows.
+2. Build a NEW catalog snapshot (builder refuses to overwrite); point only the test worktree at it via
+   `S2SDN_COMPONENT_CATALOG`.
+3. Re-run the value-snap dry run on S1–S5 (must be 0 wrong snaps), then the replay gate (>= 54/63/69/42) and full suite.
+Run only when no Capture/OCR process is running (Codex owns the Capture export path).
+
+### Low-resolution scans — learned super-resolution for scanned PDFs (2026-11-30)
+
+```
+PHASE: fix/digital — low-resolution input
+STATUS: DONE (kept for image-only scanned PDF pages < 250 dpi only)
+BEFORE: S4-scan200 exact pins 0/72, wrong pin labels 11, false parts 2, values 18 (renderer interpolation to 400 dpi)
+AFTER:  S4-scan200 with Real-ESRGAN compact x4 (BSD-3), embedded scan enlarged 2x:
+        run 1: exact 22/72, wrong labels 4, false parts 5, values 17, 328 s
+        run 2 (default settings): exact 22/72, wrong labels 7, false parts 7, values 18, 277 s
+        (command: <gpu-venv python> tools/eval/profile_eval.py recognition_gate S4-scan200 --out <dir>)
+        Gate (replay of 24 Oct inputs): S1 54, S3 63, S4 69, S5 42, S4-scan300 44 — unchanged.
+        Full suite: 526 passed, 6 skipped.
+TRIED AND NOT KEPT: bicubic 2x (exact 0, wrong 16), Lanczos 2x (exact 1, wrong 16, false parts 3).
+        FSRCNN: OpenCV 4.13 dnn rejects its DepthToSpace layer; opencv-contrib not installed.
+REGRESSIONS / RISKS:
+  - False parts on S4-scan200 rise from 2 to 5-7, and they vary between runs (GPU super-resolution is not
+    bit-reproducible here): the same input gave 5 and 7 false parts, 4 and 7 wrong labels.
+  - About +15 to +65 s per scanned page (super-resolution ~45-50 s on the RTX 3050).
+  - Sample 2 (image, no ground truth) found fewer parts with super-resolution (16 vs 24), so the small-text
+    IMAGE path stays bicubic; only scanned PDF pages use it.
+  - Model file backend/.state/models/realesr-general-x4v3.onnx is not committed (tools/export_sr_onnx.py
+    rebuilds it); a missing model falls back to cubic with a note.
+FILES: backend/app/digital_vision.py, backend/tests/test_digital_vision.py, tools/export_sr_onnx.py, PROGRESS.md
+```
+
+### Speed (2026-11-30)
+
+```
+PHASE: fix/digital — speed of the wiring/finalisation stage
+STATUS: PARTIAL — outputs identical and replays 2.4x faster; real-upload target (< 90 s) NOT met
+BEFORE: S4 replay 179 s (profile: wire_graph._thin 86.5 s of 210 s under cProfile; vision-service probe 8 s)
+AFTER:  replay seconds S1 187->75, S3 181->78, S4 179->74, S5 341->100; recognized.json and pin-debug.json
+        byte-identical on S1/S3/S4/S5 (evidence/fix-digital-20261130/speed-compare.txt)
+        REAL upload, fresh OCR, through the app (tools/eval/time_upload.py, backend on 8101, nothing else running):
+        S4 117.7 s end to end (109 s inside the OCR worker); 25/30 parts, 24 values, 69/72 pins (unchanged)
+FILES: backend/app/wire_graph.py (sparse Zhang-Suen, same parallel update; dense reference kept in a test),
+       backend/app/roi_vision.py (60 s offline memo for real network clients, same audit entry)
+REMAINING TIME (profile of the optimised replay, 98.8 s under cProfile): ONNX OCR crop reads 34 s (3,257 runs),
+       ONNX session creation 10 s per process (~20 s in the app with the full-page models), thinning 9 s.
+NEXT OPTIONS (not done; need a decision): keep the OCR worker process and its sessions warm between uploads
+       (~20 s per upload after the first); batch the crop reads per ONNX run (large share of 34 s).
+```
+
+## HANDOFF (2026-11-30 night)
+
+Branch `fix/digital` (worktree D:/DeCad-main/fix-digital), commits on top of repair/main-plan 998a013:
+- 9246fc1 one-extra-character catalog snap (74F103->74F10), wider passive slips (!x00/1K0C->1K00), punctuated refs (>R15)
+- de242ac Real-ESRGAN 2x for scanned PDF pages < 250 dpi (S4-scan200 exact pins 0->22; false parts 2->5-7, run variance)
+- 3855442 speed: sparse thinning + vision-probe memo (byte-identical outputs)
+All gated: replay S1/S3/S4/S5 = 54/63/69/42; full suite 527 passed, 6 skipped. Not merged into repair/main-plan.
+
+Nothing of mine is running. Worktree runtime links (not in git): backend/.env copy; junctions checkpoints/schematic-ocr,
+backend/.state and the five libraries/kicad submodule folders -> main checkout. Model file:
+backend/.state/models/realesr-general-x4v3.onnx (shared state folder; rebuild with tools/export_sr_onnx.py).
+Every OCR/recognition job goes through D:/DeCad-main/fix-digital-runs/run_when_idle.sh (waits for other agents).
+
+Commands (from D:/DeCad-main/fix-digital):
+  replay gate:  <gpu-venv python> tools/eval/profile_eval.py recognition_gate S1 S3 S4 S5 --out <dir> --replay D:/DeCad-main/Jrk_DeCad/Schematic2SDN/evidence/upgrade-20261024/final-fresh/original
+  scan200:      <gpu-venv python> tools/eval/profile_eval.py recognition_gate S4-scan200 --out <dir>
+  full suite:   cd backend && PATH=/d/KICAD/bin:$PATH <backend .venv python> -m pytest tests ../tools/eval/test_wiring_metric.py -q
+  real upload:  start `<backend .venv python> -m uvicorn app.main:app --port 8101` in backend/, then
+                <backend .venv python> tools/eval/time_upload.py "samples/orcad/Sample 4.jpg.jpeg" --api http://127.0.0.1:8101
+
+Open items, in your order: speed target (warm worker / batched crop reads — decision needed); Capture part-alias
+export (TODO above, only when no Capture/OCR process runs); full-sheet wiring for S3/S4/S5 needs real netlists;
+switches need symbol geometry; detector branch detector/train awaits best.onnx.

@@ -1,0 +1,546 @@
+........................................................................ [ 13%]
+......s..F...................................................F.......... [ 27%]
+.................................................................EEEEFEE [ 40%]
+FF...ss................................................................F [ 54%]
+.FF.F....F...F.F........................................................ [ 67%]
+.....................................ss................................. [ 81%]
+..s..................................................................... [ 94%]
+........FFFFFFFFF..........                                              [100%]
+=================================== ERRORS ====================================
+______________ ERROR at setup of test_application_bundles[kicad] ______________
+
+tmp_path = WindowsPath('D:/Temp/pytest-of-mith1/pytest-226/test_application_bundles_kicad0')
+
+    @pytest.fixture
+    def divider(tmp_path):
+>    p=tmp_path/'Integration';Schematic.create(p,p.name);sch=Schematic(p);apply_circuit(sch,template('divider'));sch.save();return p
+                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_integrations.py:12: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+app\assistant.py:43: in apply_circuit
+    edits.append(sch.add(c.ref,c.value,c.library,c.footprint,pins=pins.get(c.ref)))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\engine.py:267: in add
+    definition=definition or library_symbol(lib_id)
+                             ^^^^^^^^^^^^^^^^^^^^^^
+app\engine.py:122: in library_symbol
+    catalog = load_library(lib)
+              ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'Simulation_SPICE'
+
+    def load_library(name):
+        target = find_symbol_library_path(name)
+        if not target:
+>           raise OperationError(f'KiCad symbol library {name} is unavailable.')
+E           app.engine.OperationError: KiCad symbol library Simulation_SPICE is unavailable.
+
+app\engine.py:100: OperationError
+_____________ ERROR at setup of test_application_bundles[ngspice] _____________
+
+tmp_path = WindowsPath('D:/Temp/pytest-of-mith1/pytest-226/test_application_bundles_ngspi0')
+
+    @pytest.fixture
+    def divider(tmp_path):
+>    p=tmp_path/'Integration';Schematic.create(p,p.name);sch=Schematic(p);apply_circuit(sch,template('divider'));sch.save();return p
+                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_integrations.py:12: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+app\assistant.py:43: in apply_circuit
+    edits.append(sch.add(c.ref,c.value,c.library,c.footprint,pins=pins.get(c.ref)))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\engine.py:267: in add
+    definition=definition or library_symbol(lib_id)
+                             ^^^^^^^^^^^^^^^^^^^^^^
+app\engine.py:122: in library_symbol
+    catalog = load_library(lib)
+              ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'Simulation_SPICE'
+
+    def load_library(name):
+        target = find_symbol_library_path(name)
+        if not target:
+>           raise OperationError(f'KiCad symbol library {name} is unavailable.')
+E           app.engine.OperationError: KiCad symbol library Simulation_SPICE is unavailable.
+
+app\engine.py:100: OperationError
+_____________ ERROR at setup of test_application_bundles[ltspice] _____________
+
+tmp_path = WindowsPath('D:/Temp/pytest-of-mith1/pytest-226/test_application_bundles_ltspi0')
+
+    @pytest.fixture
+    def divider(tmp_path):
+>    p=tmp_path/'Integration';Schematic.create(p,p.name);sch=Schematic(p);apply_circuit(sch,template('divider'));sch.save();return p
+                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_integrations.py:12: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+app\assistant.py:43: in apply_circuit
+    edits.append(sch.add(c.ref,c.value,c.library,c.footprint,pins=pins.get(c.ref)))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\engine.py:267: in add
+    definition=definition or library_symbol(lib_id)
+                             ^^^^^^^^^^^^^^^^^^^^^^
+app\engine.py:122: in library_symbol
+    catalog = load_library(lib)
+              ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'Simulation_SPICE'
+
+    def load_library(name):
+        target = find_symbol_library_path(name)
+        if not target:
+>           raise OperationError(f'KiCad symbol library {name} is unavailable.')
+E           app.engine.OperationError: KiCad symbol library Simulation_SPICE is unavailable.
+
+app\engine.py:100: OperationError
+_____________ ERROR at setup of test_application_bundles[qucs-s] ______________
+
+tmp_path = WindowsPath('D:/Temp/pytest-of-mith1/pytest-226/test_application_bundles_qucs_0')
+
+    @pytest.fixture
+    def divider(tmp_path):
+>    p=tmp_path/'Integration';Schematic.create(p,p.name);sch=Schematic(p);apply_circuit(sch,template('divider'));sch.save();return p
+                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_integrations.py:12: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+app\assistant.py:43: in apply_circuit
+    edits.append(sch.add(c.ref,c.value,c.library,c.footprint,pins=pins.get(c.ref)))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\engine.py:267: in add
+    definition=definition or library_symbol(lib_id)
+                             ^^^^^^^^^^^^^^^^^^^^^^
+app\engine.py:122: in library_symbol
+    catalog = load_library(lib)
+              ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'Simulation_SPICE'
+
+    def load_library(name):
+        target = find_symbol_library_path(name)
+        if not target:
+>           raise OperationError(f'KiCad symbol library {name} is unavailable.')
+E           app.engine.OperationError: KiCad symbol library Simulation_SPICE is unavailable.
+
+app\engine.py:100: OperationError
+________________ ERROR at setup of test_bridge_queue_isolation ________________
+
+tmp_path = WindowsPath('D:/Temp/pytest-of-mith1/pytest-226/test_bridge_queue_isolation0')
+
+    @pytest.fixture
+    def divider(tmp_path):
+>    p=tmp_path/'Integration';Schematic.create(p,p.name);sch=Schematic(p);apply_circuit(sch,template('divider'));sch.save();return p
+                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_integrations.py:12: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+app\assistant.py:43: in apply_circuit
+    edits.append(sch.add(c.ref,c.value,c.library,c.footprint,pins=pins.get(c.ref)))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\engine.py:267: in add
+    definition=definition or library_symbol(lib_id)
+                             ^^^^^^^^^^^^^^^^^^^^^^
+app\engine.py:122: in library_symbol
+    catalog = load_library(lib)
+              ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'Simulation_SPICE'
+
+    def load_library(name):
+        target = find_symbol_library_path(name)
+        if not target:
+>           raise OperationError(f'KiCad symbol library {name} is unavailable.')
+E           app.engine.OperationError: KiCad symbol library Simulation_SPICE is unavailable.
+
+app\engine.py:100: OperationError
+________________ ERROR at setup of test_stale_bridge_rejected _________________
+
+tmp_path = WindowsPath('D:/Temp/pytest-of-mith1/pytest-226/test_stale_bridge_rejected0')
+
+    @pytest.fixture
+    def divider(tmp_path):
+>    p=tmp_path/'Integration';Schematic.create(p,p.name);sch=Schematic(p);apply_circuit(sch,template('divider'));sch.save();return p
+                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_integrations.py:12: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+app\assistant.py:43: in apply_circuit
+    edits.append(sch.add(c.ref,c.value,c.library,c.footprint,pins=pins.get(c.ref)))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\engine.py:267: in add
+    definition=definition or library_symbol(lib_id)
+                             ^^^^^^^^^^^^^^^^^^^^^^
+app\engine.py:122: in library_symbol
+    catalog = load_library(lib)
+              ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'Simulation_SPICE'
+
+    def load_library(name):
+        target = find_symbol_library_path(name)
+        if not target:
+>           raise OperationError(f'KiCad symbol library {name} is unavailable.')
+E           app.engine.OperationError: KiCad symbol library Simulation_SPICE is unavailable.
+
+app\engine.py:100: OperationError
+================================== FAILURES ===================================
+_______ test_attachment_api_proposes_graph_then_applies_reviewed_import _______
+
+client = <starlette.testclient.TestClient object at 0x000002992CF7C1D0>
+
+    @pytest.mark.skipif(not shutil.which('tesseract'),reason='Native Tesseract required')
+    def test_attachment_api_proposes_graph_then_applies_reviewed_import(client):
+     create(client)
+     data=(Path(__file__).parent/'vision_fixtures/divider.png').read_bytes()
+     upload=client.post('/projects/Circuit/attachments?name=divider.png',content=data)
+     assert upload.status_code==200,upload.text
+     response=client.post('/ai/chat',json={'project':'Circuit','message':'Analyze uploaded circuit file and generate schematic','attachments':[upload.json()['path']],'recognition_mode':'circuit'})
+     assert response.status_code==200,response.text
+     proposal=response.json()['proposal']
+     assert len(proposal['components'])==3 and len(proposal['nets'])==3
+     assert not client.get('/projects/Circuit/graph').json()['components']
+     applied=client.post('/projects/Circuit/import',json={'circuit':proposal})
+>    assert applied.status_code==200,applied.text
+E    AssertionError: {"detail": "KiCad symbol library Simulation_SPICE is unavailable."}
+E    assert 422 == 200
+E     +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests\test_cpu_circuit_vision.py:113: AssertionError
+_________ test_installed_footprint_catalog_returns_native_pad_numbers _________
+
+    def test_installed_footprint_catalog_returns_native_pad_numbers():
+     try:footprints.library_root()
+     except OperationError:pytest.skip('Native footprint library required')
+     identifier='Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal'
+>    assert identifier in footprints.search(identifier)
+E    AssertionError: assert 'Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal' in []
+E     +  where [] = <function search at 0x000002992BE9D9E0>('Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal')
+E     +    where <function search at 0x000002992BE9D9E0> = footprints.search
+
+tests\test_footprints.py:43: AssertionError
+_________________ test_integration_authentication_and_output __________________
+
+client = <starlette.testclient.TestClient object at 0x000002992E5C1250>
+
+    def test_integration_authentication_and_output(client):
+     create(client);command(client,'create voltage divider')
+     assert client.get('/integrations').status_code==200
+>    assert client.get('/projects/Circuit/integrations/ltspice/bundle').headers['content-type']=='application/zip'
+E    AssertionError: assert 'application/json' == 'application/zip'
+E      
+E      - application/zip
+E      ?             ^^^
+E      + application/json
+E      ?             ^^^^
+
+tests\test_integrations.py:30: AssertionError
+________________ test_source_conflict_preserves_newer_content _________________
+
+client = <starlette.testclient.TestClient object at 0x000002992E5BDC10>
+
+    def test_source_conflict_preserves_newer_content(client):
+     create(client);command(client,'create voltage divider')
+     r=client.get('/projects/Circuit/file?name=Circuit.kicad_sch');digest=r.headers['x-content-sha256'];old=r.text
+     command(client,'change R1 to 22k')
+     r=client.put('/projects/Circuit/file?name=Circuit.kicad_sch',json={'content':old,'expected_sha256':digest})
+>    assert r.status_code==409
+E    assert 200 == 409
+E     +  where 200 = <Response [200 OK]>.status_code
+
+tests\test_integrations.py:53: AssertionError
+_______________________ test_model_plan_does_not_mutate _______________________
+
+client = <starlette.testclient.TestClient object at 0x000002992E55FB50>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002992E55F690>
+
+    def test_model_plan_does_not_mutate(client,monkeypatch):
+     from app import model_runtime
+     create(client);before=client.get('/projects/Circuit/graph').json()
+     async def mocked(*args,**kw):return {'content':'{"kind":"voltage_divider"}','model':'mock','elapsed_seconds':0}
+     monkeypatch.setattr(model_runtime,'call',mocked)
+     r=client.post('/ai/plan',json={'project':'Circuit','message':'Create a divider V1 12, R1 10k, R2 22k'})
+     assert r.status_code==200 and len(r.json()['proposal']['nets'])==3
+     assert client.get('/projects/Circuit/graph').json()==before
+>    assert client.post('/projects/Circuit/import',json={'circuit':r.json()['proposal']}).status_code==200
+E    AssertionError: assert 422 == 200
+E     +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+E     +    where <Response [422 Unprocessable Entity]> = post('/projects/Circuit/import', json={'circuit': {'sheet_aspect': None, 'components': [{'ref': 'V1', 'value': '12', 'library': 'Simulation_SPICE:VDC', 'foo...'warnings': ['Synthesized circuit family with canonical KiCad symbols and pins. Review values before applying.'], ...}})
+E     +      where post = <starlette.testclient.TestClient object at 0x000002992E55FB50>.post
+
+tests\test_integrations.py:64: AssertionError
+_________________ test_divider_native_connectivity_and_solver _________________
+
+client = <starlette.testclient.TestClient object at 0x0000029934720FD0>
+
+    def test_divider_native_connectivity_and_solver(client):
+        create(client)
+>       r=command(client,'create voltage divider');assert r.status_code==200,r.text
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: {"detail": "KiCad symbol library Simulation_SPICE is unavailable."}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests\test_operations.py:65: AssertionError
+___________________ test_edit_is_executed_in_every_project ____________________
+
+client = <starlette.testclient.TestClient object at 0x00000299356EBF90>
+
+    def test_edit_is_executed_in_every_project(client):
+        for name in ['A','B']:
+>           create(client,name);assert command(client,'add R1 10k',name).status_code==200
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: assert 422 == 200
+E            +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+E            +    where <Response [422 Unprocessable Entity]> = command(<starlette.testclient.TestClient object at 0x00000299356EBF90>, 'add R1 10k', 'A')
+
+tests\test_operations.py:91: AssertionError
+____________________ test_remove_undo_redo_and_real_errors ____________________
+
+client = <starlette.testclient.TestClient object at 0x00000299356C2E90>
+
+    def test_remove_undo_redo_and_real_errors(client):
+>       create(client);r=command(client,'add R1 10k');assert r.status_code==200
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests\test_operations.py:96: AssertionError
+__________________________ test_spice_upload_import ___________________________
+
+client = <starlette.testclient.TestClient object at 0x00000299356A4790>
+
+    def test_spice_upload_import(client):
+        create(client)
+        r=client.post('/projects/Circuit/attachments?name=input.cir',content=b'V1 VIN 0 5\nR1 VIN VOUT 10k\nR2 VOUT 0 10k')
+        assert r.status_code==200
+        r=client.post('/ai/chat',json={'project':'Circuit','message':'Import reference','attachments':['references/input.cir']})
+>       assert r.status_code==200,r.text
+E       AssertionError: {"detail": "KiCad symbol library Simulation_SPICE is unavailable."}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests\test_operations.py:118: AssertionError
+______________________________ test_no_fake_bom _______________________________
+
+client = <starlette.testclient.TestClient object at 0x00000299356B2210>
+
+    def test_no_fake_bom(client):
+        create(client);command(client,'add R1 10k')
+>       c=client.get('/projects/Circuit/details').json()['components'][0]
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests\test_operations.py:151: IndexError
+__________________ test_native_ic_has_real_twenty_pin_symbol __________________
+
+client = <starlette.testclient.TestClient object at 0x0000029932838390>
+
+    def test_native_ic_has_real_twenty_pin_symbol(client):
+        create(client)
+>       r=command(client,'add U1 74LS244');assert r.status_code==200,r.text
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: {"detail": "KiCad symbol library 74xx is unavailable."}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests\test_operations.py:176: AssertionError
+_______________ test_generation_outputs_real_graph_and_exports ________________
+
+client = <starlette.testclient.TestClient object at 0x0000029933BF7850>
+
+    def test_generation_outputs_real_graph_and_exports(client):
+>       r=client.post('/datasets/synthetic/generate?count=2');assert r.status_code==200,r.text
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: {"detail": "KiCad symbol library Simulation_SPICE is unavailable."}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests\test_operations.py:192: AssertionError
+__________________ test_user_divider_selected_output[kicad] ___________________
+
+client = <starlette.testclient.TestClient object at 0x0000029934649C50>
+tool = 'kicad'
+
+    @pytest.mark.parametrize('tool',['kicad','ngspice','ltspice','qucs-s'])
+    def test_user_divider_selected_output(client,tool):
+        create(client)
+        response=client.post('/ai/chat',json={'project':'Circuit','message':'create a voltage divider','output_tool':tool,'create_new_on_conflict':True})
+>       assert response.status_code==200,response.text
+E       AssertionError: {"detail": "KiCad symbol library Simulation_SPICE is unavailable."}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests\test_workflow.py:13: AssertionError
+_________________ test_user_divider_selected_output[ngspice] __________________
+
+client = <starlette.testclient.TestClient object at 0x000002994DB38E10>
+tool = 'ngspice'
+
+    @pytest.mark.parametrize('tool',['kicad','ngspice','ltspice','qucs-s'])
+    def test_user_divider_selected_output(client,tool):
+        create(client)
+        response=client.post('/ai/chat',json={'project':'Circuit','message':'create a voltage divider','output_tool':tool,'create_new_on_conflict':True})
+>       assert response.status_code==200,response.text
+E       AssertionError: {"detail": "KiCad symbol library Simulation_SPICE is unavailable."}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests\test_workflow.py:13: AssertionError
+_________________ test_user_divider_selected_output[ltspice] __________________
+
+client = <starlette.testclient.TestClient object at 0x000002992E421A50>
+tool = 'ltspice'
+
+    @pytest.mark.parametrize('tool',['kicad','ngspice','ltspice','qucs-s'])
+    def test_user_divider_selected_output(client,tool):
+        create(client)
+        response=client.post('/ai/chat',json={'project':'Circuit','message':'create a voltage divider','output_tool':tool,'create_new_on_conflict':True})
+>       assert response.status_code==200,response.text
+E       AssertionError: {"detail": "KiCad symbol library Simulation_SPICE is unavailable."}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests\test_workflow.py:13: AssertionError
+__________________ test_user_divider_selected_output[qucs-s] __________________
+
+client = <starlette.testclient.TestClient object at 0x0000029933DC2890>
+tool = 'qucs-s'
+
+    @pytest.mark.parametrize('tool',['kicad','ngspice','ltspice','qucs-s'])
+    def test_user_divider_selected_output(client,tool):
+        create(client)
+        response=client.post('/ai/chat',json={'project':'Circuit','message':'create a voltage divider','output_tool':tool,'create_new_on_conflict':True})
+>       assert response.status_code==200,response.text
+E       AssertionError: {"detail": "KiCad symbol library Simulation_SPICE is unavailable."}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests\test_workflow.py:13: AssertionError
+_______________________ test_existing_design_preserved ________________________
+
+client = <starlette.testclient.TestClient object at 0x000002992E4219D0>
+
+    def test_existing_design_preserved(client):
+>       create(client);assert command(client,'add R1 4.7k').status_code==200
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+E        +    where <Response [422 Unprocessable Entity]> = command(<starlette.testclient.TestClient object at 0x000002992E4219D0>, 'add R1 4.7k')
+
+tests\test_workflow.py:27: AssertionError
+______________ test_creation_phrases[Describe a voltage divider] ______________
+
+client = <starlette.testclient.TestClient object at 0x000002992CECBF10>
+prompt = 'Describe a voltage divider'
+
+    @pytest.mark.parametrize('prompt',['Describe a voltage divider','I need a voltage divider','create divider'])
+    def test_creation_phrases(client,prompt):
+        create(client);response=command(client,prompt)
+>       assert response.status_code==200,response.text
+E       AssertionError: {"detail": "KiCad symbol library Simulation_SPICE is unavailable."}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests\test_workflow.py:38: AssertionError
+_______________ test_creation_phrases[I need a voltage divider] _______________
+
+client = <starlette.testclient.TestClient object at 0x0000029934648950>
+prompt = 'I need a voltage divider'
+
+    @pytest.mark.parametrize('prompt',['Describe a voltage divider','I need a voltage divider','create divider'])
+    def test_creation_phrases(client,prompt):
+        create(client);response=command(client,prompt)
+>       assert response.status_code==200,response.text
+E       AssertionError: {"detail": "KiCad symbol library Simulation_SPICE is unavailable."}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests\test_workflow.py:38: AssertionError
+____________________ test_creation_phrases[create divider] ____________________
+
+client = <starlette.testclient.TestClient object at 0x0000029934184750>
+prompt = 'create divider'
+
+    @pytest.mark.parametrize('prompt',['Describe a voltage divider','I need a voltage divider','create divider'])
+    def test_creation_phrases(client,prompt):
+        create(client);response=command(client,prompt)
+>       assert response.status_code==200,response.text
+E       AssertionError: {"detail": "KiCad symbol library Simulation_SPICE is unavailable."}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests\test_workflow.py:38: AssertionError
+_________________ test_spaced_image_upload_review_and_output __________________
+
+client = <starlette.testclient.TestClient object at 0x0000029934C1C6D0>
+
+    def test_spaced_image_upload_review_and_output(client):
+        create(client)
+        data=(Path(__file__).parent/'vision_fixtures/divider.png').read_bytes()
+        upload=client.post('/projects/Circuit/attachments',params={'name':'Sample 1.jpg.jpeg'},content=data)
+        assert upload.status_code==200,upload.text
+        path=upload.json()['path'];assert path=='references/Sample 1.jpg.jpeg'
+        response=client.post('/ai/chat',json={'project':'Circuit','message':'Analyze the attached schematic and create a design','attachments':[path],'recognition_mode':'circuit','output_tool':'ngspice'})
+        assert response.status_code==200,response.text
+        result=response.json();assert result['proposal'] and not result.get('edits')
+        applied=client.post('/projects/Circuit/import',json={'circuit':result['proposal'],'output_tool':'ngspice'})
+>       assert applied.status_code==200,applied.text
+E       AssertionError: {"detail": "KiCad symbol library Simulation_SPICE is unavailable."}
+E       assert 422 == 200
+E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests\test_workflow.py:52: AssertionError
+============================== warnings summary ===============================
+..\..\Jrk_DeCad\Schematic2SDN\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\DeCad-main\Jrk_DeCad\Schematic2SDN\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+backend/tests/test_faculty_xml.py::test_pin_metadata_value_edits_and_zero_pin_component_are_reported
+  D:\DeCad-main\Jrk_DeCad\Schematic2SDN\backend\.venv\Lib\site-packages\pydantic\main.py:520: UserWarning: Pydantic serializer warnings:
+    PydanticSerializationUnexpectedValue(Expected `Component` - serialized value may not be as expected [field_name='components', input_value={'ref': 'U999', 'value': 'NO OBSERVED PINS'}, input_type=dict])
+    return self.__pydantic_serializer__.to_python(
+
+backend/tests/test_intake.py::test_truncated_tiny_and_huge_images_are_refused
+  D:\DeCad-main\Jrk_DeCad\Schematic2SDN\backend\.venv\Lib\site-packages\PIL\Image.py:3578: DecompressionBombWarning: Image size (110000000 pixels) exceeds limit of 100000000 pixels, could be decompression bomb DOS attack.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests\test_cpu_circuit_vision.py::test_attachment_api_proposes_graph_then_applies_reviewed_import
+FAILED tests\test_footprints.py::test_installed_footprint_catalog_returns_native_pad_numbers
+FAILED tests\test_integrations.py::test_integration_authentication_and_output
+FAILED tests\test_integrations.py::test_source_conflict_preserves_newer_content
+FAILED tests\test_integrations.py::test_model_plan_does_not_mutate - Assertio...
+FAILED tests\test_operations.py::test_divider_native_connectivity_and_solver
+FAILED tests\test_operations.py::test_edit_is_executed_in_every_project - Ass...
+FAILED tests\test_operations.py::test_remove_undo_redo_and_real_errors - asse...
+FAILED tests\test_operations.py::test_spice_upload_import - AssertionError: {...
+FAILED tests\test_operations.py::test_no_fake_bom - IndexError: list index ou...
+FAILED tests\test_operations.py::test_native_ic_has_real_twenty_pin_symbol - ...
+FAILED tests\test_operations.py::test_generation_outputs_real_graph_and_exports
+FAILED tests\test_workflow.py::test_user_divider_selected_output[kicad] - Ass...
+FAILED tests\test_workflow.py::test_user_divider_selected_output[ngspice] - A...
+FAILED tests\test_workflow.py::test_user_divider_selected_output[ltspice] - A...
+FAILED tests\test_workflow.py::test_user_divider_selected_output[qucs-s] - As...
+FAILED tests\test_workflow.py::test_existing_design_preserved - AssertionErro...
+FAILED tests\test_workflow.py::test_creation_phrases[Describe a voltage divider]
+FAILED tests\test_workflow.py::test_creation_phrases[I need a voltage divider]
+FAILED tests\test_workflow.py::test_creation_phrases[create divider] - Assert...
+FAILED tests\test_workflow.py::test_spaced_image_upload_review_and_output - A...
+ERROR tests\test_integrations.py::test_application_bundles[kicad] - app.engin...
+ERROR tests\test_integrations.py::test_application_bundles[ngspice] - app.eng...
+ERROR tests\test_integrations.py::test_application_bundles[ltspice] - app.eng...
+ERROR tests\test_integrations.py::test_application_bundles[qucs-s] - app.engi...
+ERROR tests\test_integrations.py::test_bridge_queue_isolation - app.engine.Op...
+ERROR tests\test_integrations.py::test_stale_bridge_rejected - app.engine.Ope...
+21 failed, 498 passed, 6 skipped, 3 warnings, 6 errors in 679.23s (0:11:19)

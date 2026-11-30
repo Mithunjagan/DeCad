@@ -135,3 +135,34 @@ For the review screen's add-part picker; read-only and never used by recognition
         counts = sorted({len(t['pins']) for t in tables if t['pins']})
         found.append({'name': name, 'pins': counts[0] if len(counts) == 1 else None, 'pin_options': counts[:6]})
     return found
+
+
+def snap_marking(value, max_pin=None, path=None):
+    """Remove one extra character from an IC marking when that yields exactly one catalog part
+    whose known package holds the highest pin number read (74F103 with pins up to 6 -> 74F10).
+
+    Only deletions: OCR adds fused strokes (as in pin numbers, 113 -> 13). Substitutions and
+    insertions were tried and rejected: the catalog lacks real parts such as 74F161/74F163, and
+    one-substitution snapping turned six correct S3 values into 74F181/74S163. Exact catalog
+    names are never changed.
+    """
+    import re
+    text = str(value or '').strip().upper()
+    if not re.fullmatch(r'[A-Z0-9][A-Z0-9-]{4,}', text) or not re.search(r'\d{2}', text):
+        return None
+    try:
+        with connect(path) as db:
+            if db is None:
+                return None
+            known = lambda name: db.execute('SELECT 1 FROM names WHERE normalized=? LIMIT 1', (name,)).fetchone() is not None
+            if known(text):
+                return None
+            options = {text[:i] + text[i + 1:] for i in range(len(text)) if known(text[:i] + text[i + 1:])}
+    except (OSError, sqlite3.Error):
+        return None
+    fitting = []
+    for name in options:
+        counts = {len(t['pins']) for t in pin_tables(name, path) if t['pins']}
+        if counts and (max_pin is None or max(counts) >= max_pin):
+            fitting.append(name)
+    return fitting[0] if len(fitting) == 1 else None

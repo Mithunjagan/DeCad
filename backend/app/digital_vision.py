@@ -184,6 +184,91 @@ def soft_edge_ratio(gray):
     return float(((gray > 60) & (gray < 200)).sum()) / ink if ink else 0.0
 
 
+def upscale_method():
+    """S2SDN_UPSCALE: cubic (default, unchanged behaviour), lanczos, realesrgan, or fitz (PDF scans: renderer interpolation)."""
+    import os
+    return os.getenv('S2SDN_UPSCALE', 'cubic').lower()
+
+
+def scan_upscale_method():
+    """S2SDN_SCAN_UPSCALE for image-only PDF scans below 250 dpi: realesrgan (default; S4-scan200 exact pins
+    0 -> 22/72, wrong pin labels 11 -> 4), cubic, lanczos, or fitz (renderer interpolation, the old path)."""
+    import os
+    return os.getenv('S2SDN_SCAN_UPSCALE', 'realesrgan').lower()
+
+
+def upsample(gray, factor, method=None):
+    """Enlarge a small-text page before OCR and tracing; only called below the small-text thresholds.
+    Real-ESRGAN falls back to cubic (with the reason in SR_NOTES) when its model or runtime is unavailable."""
+    method = method or upscale_method()
+    if method == 'realesrgan':
+        try:
+            return sr_upsample(gray, factor)
+        except Exception as exc:                     # missing model / runtime: never fail recognition for it
+            SR_NOTES.append(f'Super-resolution unavailable ({type(exc).__name__}); used cubic enlargement.')
+            method = 'cubic'
+    method = cv2.INTER_LANCZOS4 if method == 'lanczos' else cv2.INTER_CUBIC
+    return cv2.resize(gray, None, fx=factor, fy=factor, interpolation=method)
+
+
+_SR = {}
+SR_NOTES = []
+
+
+def _sr_session():
+    """Real-ESRGAN compact x4 (BSD-3) on onnxruntime; GPU when available, bounded memory."""
+    if 'session' not in _SR:
+        import os
+        from pathlib import Path
+        import onnxruntime as ort
+        model = Path(os.getenv('S2SDN_SR_MODEL') or Path(__file__).resolve().parents[1] / '.state/models/realesr-general-x4v3.onnx')
+        if not model.is_file():
+            raise FileNotFoundError(f'Super-resolution model not found: {model}')
+        providers = ['CPUExecutionProvider']
+        if use_gpu():                                    # registers the CUDA DLLs the OCR sessions use
+            providers.insert(0, ('CUDAExecutionProvider', {'cudnn_conv_algo_search': 'HEURISTIC',
+                                 'arena_extend_strategy': 'kSameAsRequested', 'gpu_mem_limit': 1 << 30}))
+        _SR['session'] = ort.InferenceSession(str(model), providers=providers)
+    return _SR['session']
+
+
+def sr_upsample(gray, factor, tile=192, pad=12):
+    """Learned x4 super-resolution tile by tile, each tile reduced to `factor` at once (bounded RAM)."""
+    session = _sr_session()
+    h, w = gray.shape
+    out = np.empty((int(round(h * factor)), int(round(w * factor))), np.uint8)
+    for y in range(0, h, tile):
+        for x in range(0, w, tile):
+            y0, x0, y1, x1 = max(0, y - pad), max(0, x - pad), min(h, y + tile + pad), min(w, x + tile + pad)
+            crop = gray[y0:y1, x0:x1].astype(np.float32) / 255.0
+            batch = np.repeat(crop[None, None], 3, axis=1)
+            sr = session.run(None, {session.get_inputs()[0].name: batch})[0][0].mean(0)
+            core = sr[(y - y0) * 4:(min(h, y + tile) - y0) * 4, (x - x0) * 4:(min(w, x + tile) - x0) * 4]
+            ty0, tx0 = int(round(y * factor)), int(round(x * factor))
+            ty1, tx1 = int(round(min(h, y + tile) * factor)), int(round(min(w, x + tile) * factor))
+            interp = cv2.INTER_AREA if factor < 4 else cv2.INTER_CUBIC
+            out[ty0:ty1, tx0:tx1] = np.clip(cv2.resize(core, (tx1 - tx0, ty1 - ty0), interpolation=interp) * 255, 0, 255)
+    return out
+
+
+def scanned_page(doc_page, maximum_dpi=250):
+    """(gray image, dpi) of an image-only PDF page whose single embedded scan is below maximum_dpi, else None."""
+    if doc_page.get_text().strip() or doc_page.get_drawings():
+        return None
+    images = doc_page.get_images(full=True)
+    if len(images) != 1:
+        return None
+    import fitz
+    pix = fitz.Pixmap(doc_page.parent, images[0][0])
+    if pix.n - pix.alpha != 1:
+        pix = fitz.Pixmap(fitz.csGRAY, pix)
+    dpi = pix.width / (doc_page.rect.width / 72)
+    if dpi >= maximum_dpi:
+        return None
+    gray = np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width, pix.n)[..., 0].copy()
+    return gray, dpi
+
+
 def prepare(path, *, native_pdf=False):
     notes = []
     gray = load(path, notes)
@@ -217,7 +302,7 @@ def prepare(path, *, native_pdf=False):
     soft_mode = lowres or soft_edges > 0.3
     binarizer = (lambda g: binarize_lowres(g, 0.8 if lowres else 0.68)) if soft_mode else binarize
     if scale > 1.0:
-        gray = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
+        gray = upsample(gray, scale)
         if soft_mode:                     # smooth JPEG blocks / sensor noise into solid strokes
             gray = cv2.GaussianBlur(gray, (0, 0), max(0.6, 0.2 * scale))
         else:
@@ -866,6 +951,7 @@ def _is_outline(s, bxs, tol):
 
 
 def normalize_ref(text):
+    text = re.sub(r'^[^A-Za-z0-9]+|[^A-Za-z0-9]+$', '', text)   # '>R15': a label arrow fused to the reference
     t = text.upper().replace('O', '0') if text[:1].upper() in 'UR' else text.upper()
     t = re.sub(r'^(U|R|C|J|P)[\-_.]?', r'\1', t)
     return t if REF_RE.match(t) else None
@@ -1438,11 +1524,19 @@ def resolve_strip_rows(observations, vocab, ch):
 
 
 def passive_value(text):
-    """Resistor/capacitor values read with letter-for-digit slips: IKOO -> 1K00, 33OR -> 330R."""
+    """Resistor/capacitor values read with letter-for-digit slips: IKOO -> 1K00, 33OR -> 330R,
+    !x00 -> 1K00, 1K0C -> 1K00. Only inside the value grammar (digits, one multiplier, digits)."""
     t = text.upper()
-    if re.fullmatch(r'[0-9IOL]{1,4}[KMRUNP][0-9IOL]{0,3}', t) and re.search(r'\d', t.replace('O', '0').replace('I', '1')):
-        head = re.match(r'[0-9IOL]+', t).group(0)
-        return head.replace('O', '0').replace('I', '1').replace('L', '1') + t[len(head)] +             t[len(head) + 1:].replace('O', '0').replace('I', '1').replace('L', '1')
+    m = re.fullmatch(r'([0-9IOL!|]{1,4})([KMRUNPX])([0-9IOL!|CDQ]{0,3})', t)
+    slips = re.search(r'[!|X]', t) or re.search(r'[CDQ]', m.group(3)) if m else None
+    # The wider slips (! | for 1, C D Q for 0, X for K) only yield standard values: at most three
+    # significant digits (1K00, 4K7, 330R). A pin-name caption such as !4R15 stays unread.
+    if m and slips and len(m.group(1)) + len(m.group(3)) > 3:
+        return t
+    if m and re.search(r'\d', t.replace('O', '0').replace('I', '1')):
+        one = str.maketrans({'O': '0', 'I': '1', 'L': '1', '!': '1', '|': '1'})
+        tail = m.group(3).translate(one).translate(str.maketrans({'C': '0', 'D': '0', 'Q': '0'}))
+        return m.group(1).translate(one) + ('K' if m.group(2) == 'X' else m.group(2)) + tail
     return t
 
 
@@ -2291,8 +2385,16 @@ def extract(path, cache_dir=None):
                     from .vector_pdf import extract_page
                     vector = extract_page(doc[0], dpi=400, minimum=profile()['vector_min_primitives'])
                 image = Path(td) / 'page.png'
-                doc[0].get_pixmap(dpi=400, colorspace=fitz.csGRAY).save(image)
-                extra = [f'PDF has {len(doc)} pages; page 1 was recognized.'] if len(doc) > 1 else []
+                scan = scanned_page(doc[0]) if vector is None and scan_upscale_method() != 'fitz' else None
+                if scan is not None:
+                    # A low-dpi scan: enlarge the scan's own pixels 2x rather than resampling through the renderer.
+                    SR_NOTES.clear()
+                    cv2.imwrite(str(image), upsample(scan[0], 2.0, scan_upscale_method()))
+                    extra_scan = [f'Scanned PDF page at {scan[1]:.0f} dpi: embedded scan enlarged 2x ({scan_upscale_method()}).'] + SR_NOTES
+                else:
+                    doc[0].get_pixmap(dpi=400, colorspace=fitz.csGRAY).save(image)
+                    extra_scan = []
+                extra = ([f'PDF has {len(doc)} pages; page 1 was recognized.'] if len(doc) > 1 else []) + extra_scan
             page = prepare(image,native_pdf=vector is not None)
         else:
             extra = []
