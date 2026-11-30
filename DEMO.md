@@ -71,7 +71,17 @@ With a strict five-minute slot, disclose the live recognition time and agree on 
 Sample 2 has count-only annotations. This rehearsal checks the live workflow and native outputs. It does not establish recognition or wiring accuracy.
 
 <!-- sample2-timing:start -->
-Sample 2 timing pending.
+| Step | Result | Time | Evidence |
+|---|---|---:|---|
+| Upload → Review circuit | passed | 299.42 s | 24 parts and 121 nets returned; no full reference or wiring truth. |
+| Review and fix | passed | 3.45 s | Compared source and corrected U76 from UNKNOWN to TC514100. |
+| Generate and verify .DSN | passed | 35.99 s | 24 parts, 145 pins verified; exact pins + wires target. |
+| Open in OrCAD Capture | passed | 33.62 s | Capture window responsive (OrCAD X Capture); DEMO-S2-Capture-1796041988977.opj |
+| Generate native PCB netlist | failed | 1.35 s | HTTP 422: The Capture design changed during netlisting. Save it and generate the netlist again. |
+
+A failed stage does not establish the downstream result.
+
+[Complete step receipts](evidence/demo-s2-capture-20261130/stages.json) · [Run log](evidence/demo-s2-capture-20261130/run.log) · [Error log](evidence/demo-s2-capture-20261130/error.log)
 <!-- sample2-timing:end -->
 
 ## Symbol detector (stage 2)
