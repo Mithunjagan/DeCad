@@ -1983,6 +1983,7 @@ def recognize(page, toks):
           and box[0]<t.x0<t.x1<box[2] and box[1]<t.y0<t.y1<box[3]
           for owner,_,box in side_owned)]
     components, anchors, taken = {}, [], set()
+    switch_rings = {}                      # switch reference -> centres of its open terminal circles
     for ref,value,box in side_owned:
         components[ref]=value;anchors.append((ref,(box[0]+box[2])/2,(box[1]+box[3])/2,box))
     for t, r in refs:
@@ -2000,6 +2001,7 @@ def recognize(page, toks):
             taken.add(id(near[0]))
         if re.fullmatch(r'SW?\d{1,2}', r) and switch_terminals(page, t, ch):
             value = 'SWITCH'              # a switch carries no part number; its open terminal circles identify it
+            switch_rings[r] = switch_terminals(page, t, ch)
         if not value and box is not None and re.fullmatch(r'U\d{1,3}', r) and                 not any(_inside(box, a[1], a[2]) for a in anchors):
             value = 'UNKNOWN'             # an IC body with its reference but no printed part number (PROMs)
         if not value:
@@ -2232,6 +2234,26 @@ def recognize(page, toks):
     resolve_strip_rows(strip_observations, vocab, ch)
     for o in strip_observations:
         if o['active'] and o['fixed']:strip_labels[o['wire']] = o['fixed']
+    # Switch terminals: a pin number printed at a terminal circle is often read with the circle as a leading
+    # glyph ("63" for o3). The number whose box holds the circle gives that terminal's pin, minus the circle glyph,
+    # on the free wire end at the circle.
+    for ref, rings in switch_rings.items():
+        if ref not in components:
+            continue
+        for cx, cy in rings:
+            label = [(t, n) for t, n in numbers if _inside((t.x0, t.y0, t.x1, t.y1), cx, cy, 0.15 * ch)]
+            ends = [(math.hypot(x - cx, y - cy), k, i, x, y, ux, uy) for k, (i, x, y, (ux, uy)) in enumerate(free)
+                    if k not in used_ends and math.hypot(x - cx, y - cy) <= 1.2 * ch]
+            if len(label) != 1 or not ends:
+                continue
+            t, num = label[0]
+            pin = num[1:] if len(num) == 2 else num
+            _, k, i, x, y, ux, uy = min(ends)
+            if pin and (ref, pin) not in nodes:
+                nodes[(ref, pin)] = i
+                node_locations[(ref, pin)] = {'x': x, 'y': y, 'direction': [-ux, -uy], 'wire': i}
+                used_ends.add(k)
+                numbers = [(o, m) for o, m in numbers if o is not t]
     for k, (i, x, y, (ux, uy)) in enumerate(free):
         if k in used_ends:
             continue
