@@ -21,3 +21,4 @@ deliverables/
 tmp/
 training/*.zip
 *.dsnlck
+tools/eval/fuzz/cases/

@@ -195,10 +195,29 @@ async def extract_image(path,mode=None):
     if VISION_LOCK.locked():raise OperationError('Image recognition is already running. Retry after the current image finishes.')
     async with VISION_LOCK:
         from .recognition import finish
+        from . import intake
         path=Path(path)
-        if path.suffix.lower() in ('.pdf','.tif','.tiff'):
-            return await _extract_document(path,mode)
-        return finish(await _extract_image(path,mode))
+        try:
+            if path.suffix.lower()=='.pdf':
+                await asyncio.to_thread(intake.check_document,path)
+                return await _extract_document(path,mode)
+            if path.suffix.lower() in ('.tif','.tiff'):
+                intake.check_file(path)
+                from PIL import Image
+                try:
+                    with Image.open(path) as tiff:frames=getattr(tiff,'n_frames',1)
+                except Exception as exc:
+                    raise OperationError(f'"{path.name}" could not be decoded as a TIFF image. Export it again as PNG or JPEG.') from exc
+                if frames>1:return await _extract_document(path,mode)
+            prepared=await asyncio.to_thread(intake.prepare_image,path)
+            circuit=await _extract_image(prepared.path,mode)
+            circuit.warnings[:0]=prepared.notes
+            circuit.image_metadata.setdefault('intake',prepared.metadata)
+            if prepared.path!=path:circuit.image_metadata['prepared_source']=prepared.path.name
+            return finish(circuit)
+        except OperationError:raise
+        except Exception as exc:
+            raise OperationError(intake.friendly(exc)) from exc
 
 
 async def _extract_document(path,mode):
@@ -370,6 +389,10 @@ async def ingest(path,recognition_mode=None):
     async def visual():
         return await extract_image(path,mode=recognition_mode) if recognition_mode else await extract_image(path)
     suffix=path.suffix.lower()
+    if suffix in ('.heic','.heif','.avif','.gif','.svg'):
+        from .intake import check_file
+        check_file(path)
+        raise OperationError(f'{suffix} files are not supported. Save the schematic as PNG, JPEG or PDF.')
     if suffix=='.json':return parse_json(extract_text(path)),[]
     if suffix=='.xml':
         from .faculty_xml import parse,to_circuit
@@ -383,7 +406,13 @@ async def ingest(path,recognition_mode=None):
     if suffix in ['.cir','.spice','.net']:return parse_spice(extract_text(path))
     if suffix in ['.png','.jpg','.jpeg','.webp','.bmp','.tif','.tiff']:return await visual(),[]
     if suffix not in ['.txt','.csv','.pdf','.docx','.doc']:raise OperationError('Supported imports: JSON circuits, SPICE .cir/.net, text, PDF, DOCX, and images.')
-    text=extract_text(path)
+    if suffix=='.pdf':
+        from .intake import check_document
+        check_document(path)
+    try:text=extract_text(path)
+    except OperationError:raise
+    except UnicodeDecodeError as exc:raise OperationError(f'"{path.name}" is not UTF-8 text. Save it as UTF-8 or upload a PDF/image.') from exc
+    except Exception as exc:raise OperationError(f'"{path.name}" could not be read ({type(exc).__name__}). Export it again or upload a PDF/PNG.') from exc
     if suffix=='.pdf' and not re.search(r'^\s*\.(?:end|op|tran)\b',text,re.I|re.M):return await visual(),[]
     try:return parse_spice(text)
     except OperationError:
