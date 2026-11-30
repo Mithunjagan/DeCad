@@ -1,6 +1,8 @@
 """Bounded local model calls. Model output is validated data, never executable code."""
 from __future__ import annotations
 import asyncio,json,os,re,time
+from asyncio import sleep
+from time import monotonic
 import httpx
 from pydantic import BaseModel,Field
 from typing import Literal
@@ -10,6 +12,9 @@ from .ingestion import Circuit
 
 LOCK=asyncio.Lock()
 VISION_FALLBACK_ENV = Path(__file__).resolve().parents[1] / '.env'
+HOSTED_VISION_BACKOFF = (2, 5, 10)
+HOSTED_VISION_BUDGET = 60
+HOSTED_VISION_ATTEMPT_LIMIT = 20
 DEFAULTS={'chat':'qwen3:0.6b','vision':'qwen3-vl:2b-instruct','vision_large':'qwen2.5vl:7b'}
 
 def generation_schema(value):
@@ -148,16 +153,43 @@ async def _openai_vision(client, endpoint, model, key, prompt, images, timeout, 
 
 async def call_hosted_vision(provider, prompt, images, schema):
     endpoint, model, key = provider
-    timeout = httpx.Timeout(60, connect=10)
     # JSON mode accommodates the Circuit schema's optional and open dictionary fields.
     prompt += '\nMatch this circuit JSON schema:\n' + json.dumps(schema, separators=(',', ':'))
+    deadline = monotonic() + HOSTED_VISION_BUDGET
+    failure = None
     try:
-        async with httpx.AsyncClient(timeout=timeout) as client:
-            data = await _openai_vision(client, endpoint, model, key, prompt, images, timeout.read, 4096,
-                                        None, json_mode=True)
-        return {'content':data['message']['content']}
+        async with httpx.AsyncClient(timeout=httpx.Timeout(HOSTED_VISION_ATTEMPT_LIMIT, connect=10)) as client:
+            for delay in (0, *HOSTED_VISION_BACKOFF):
+                if deadline - monotonic() <= delay:
+                    break
+                if delay:
+                    await sleep(delay)
+                remaining = deadline - monotonic()
+                if remaining <= 0:
+                    break
+                try:
+                    data = await _openai_vision(client, endpoint, model, key, prompt, images,
+                                                min(remaining, HOSTED_VISION_ATTEMPT_LIMIT), 4096,
+                                                None, json_mode=True)
+                except (httpx.TimeoutException, asyncio.TimeoutError) as exc:
+                    failure = exc
+                except httpx.HTTPStatusError as exc:
+                    if exc.response.status_code not in (429, 503):
+                        raise
+                    failure = exc
+                else:
+                    return {'content':data['message']['content']}
+        if failure is not None:
+            raise failure
+        raise asyncio.TimeoutError
     except (httpx.TimeoutException, asyncio.TimeoutError) as exc:
         raise OperationError('The general vision model timed out. Try a smaller crop or a reviewed netlist.') from exc
+    except httpx.HTTPStatusError as exc:
+        if exc.response.status_code == 429:
+            raise OperationError('The general vision provider is rate limited or out of quota (HTTP 429). Try again later or check the provider quota.') from exc
+        if exc.response.status_code == 503:
+            raise OperationError('The general vision provider is temporarily unavailable (HTTP 503). Try again later or use a reviewed netlist.') from exc
+        raise OperationError('The general vision provider could not complete the request. Check its URL, model, and key in backend/.env.') from exc
     except OperationError:
         raise
     except (ValueError, TypeError, AttributeError, KeyError, IndexError) as exc:

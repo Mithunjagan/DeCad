@@ -41,8 +41,23 @@ def readers(tmp_path, monkeypatch):
     return image, env, calls
 
 
-def mock_provider(monkeypatch, calls, content=None, *, timeout=False):
+@pytest.fixture
+def retry_clock(monkeypatch):
+    now = [0]
+    delays = []
+
+    async def sleep(delay):
+        delays.append(delay)
+        now[0] += delay
+
+    monkeypatch.setattr(model_runtime, 'sleep', sleep)
+    monkeypatch.setattr(model_runtime, 'monotonic', lambda: now[0])
+    return now, delays
+
+
+def mock_provider(monkeypatch, calls, content=None, *, timeout=False, statuses=()):
     constructor = model_runtime.httpx.AsyncClient
+    outcomes = iter(statuses)
 
     def handle(request):
         calls.append(('vision', request.url.path))
@@ -53,8 +68,11 @@ def mock_provider(monkeypatch, calls, content=None, *, timeout=False):
         assert payload['response_format'] == {'type': 'json_object'}
         assert payload['messages'][1]['content'][0]['type'] == 'image_url'
         assert 'Match this circuit JSON schema' in payload['messages'][1]['content'][-1]['text']
-        if timeout:
+        status = next(outcomes, 200)
+        if timeout or status is None:
             raise httpx.ReadTimeout('mock timeout', request=request)
+        if status != 200:
+            return httpx.Response(status, json={'error': 'mock provider refusal'})
         return httpx.Response(200, json={'choices': [{'message': {'content': content}}]})
 
     monkeypatch.setattr(
@@ -148,21 +166,64 @@ def test_no_file_key_disables_hosted_fallback(readers, monkeypatch):
      False, 'invalid circuit JSON'),
     (None, True, 'timed out'),
 ])
-def test_hosted_failure_has_a_clear_message(readers, monkeypatch, content, timeout, message):
+def test_hosted_failure_has_a_clear_message(readers, monkeypatch, retry_clock, content, timeout, message):
     image, _, calls = readers
     mock_provider(monkeypatch, calls, content, timeout=timeout)
     with pytest.raises(OperationError, match=message):
         asyncio.run(ingestion.extract_image(image, MODE))
-    assert [name for name, _ in calls] == ['hybrid', 'analog', 'vision']
+    attempts = 4 if timeout else 1
+    assert [name for name, _ in calls] == ['hybrid', 'analog'] + ['vision'] * attempts
 
 
-def test_hosted_failure_keeps_partial_analog_with_message(readers, monkeypatch):
+def test_hosted_failure_keeps_partial_analog_with_message(readers, monkeypatch, retry_clock):
     image, _, calls = readers
     monkeypatch.setattr(circuit_vision, 'extract', lambda path: analog_proposal(3))
     mock_provider(monkeypatch, calls, timeout=True)
     result = asyncio.run(ingestion.extract_image(image, MODE))
     assert result.components[0].ref == 'R1'
     assert any('timed out' in warning for warning in result.warnings)
+
+
+def test_hosted_retries_429_503_and_timeout_in_order(readers, monkeypatch, retry_clock):
+    image, _, calls = readers
+    _, delays = retry_clock
+    mock_provider(monkeypatch, calls, '{"components":[{"ref":"U1","value":"555"}]}',
+                  statuses=(429, 503, None, 200))
+    result = asyncio.run(ingestion.extract_image(image, MODE))
+    assert result.components[0].ref == 'U1'
+    assert [name for name, _ in calls] == ['hybrid', 'analog'] + ['vision'] * 4
+    assert delays == [2, 5, 10]
+
+
+@pytest.mark.parametrize('status,attempts,message', [
+    (429, 4, 'out of quota'),
+    (503, 4, 'temporarily unavailable'),
+    (401, 1, 'Check its URL, model, and key'),
+])
+def test_hosted_http_failure_after_expected_attempts(readers, monkeypatch, retry_clock, status, attempts, message):
+    image, _, calls = readers
+    mock_provider(monkeypatch, calls, statuses=(status,) * 4)
+    with pytest.raises(OperationError, match=message):
+        asyncio.run(ingestion.extract_image(image, MODE))
+    assert [name for name, _ in calls] == ['hybrid', 'analog'] + ['vision'] * attempts
+
+
+def test_hosted_request_budget_includes_backoff(readers, monkeypatch, retry_clock):
+    image, _, _ = readers
+    now, delays = retry_clock
+    limits = []
+
+    async def request(client, endpoint, model, key, prompt, images, timeout, *args, **kwargs):
+        limits.append(timeout)
+        now[0] += timeout
+        raise asyncio.TimeoutError
+
+    monkeypatch.setattr(model_runtime, '_openai_vision', request)
+    with pytest.raises(OperationError, match='timed out'):
+        asyncio.run(ingestion.extract_image(image, MODE))
+    assert delays == [2, 5]
+    assert limits == [20, 20, 13]
+    assert now[0] == 60
 
 
 @pytest.mark.parametrize('runtime_failed', [False, True])

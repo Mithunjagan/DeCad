@@ -356,3 +356,10 @@ RISKS: Coverage is estimated from local evidence. Hosted mode sends page views t
        configured in backend/.env. Provider compatibility was exercised with mocked HTTP.
 NEXT: Read backend.log, frontend.log, replay.log and run.log after the serialized gate finishes.
 ```
+
+## Gemini benchmark and transient retries (2026-11-30)
+
+- The original paired run completed 29/29 images. It accepted 0/21 hosted proposals from its hosted calls. The one HTTP 200 reply correctly refused `web12.jpg`, a chip photo. OFF and ON each had 0/1 usable result and 0/1 image with parts returned on that pair, at 77.343 s and 98.297 s respectively. No KiCad case got an HTTP 200 response. The full six-case KiCad set measured 7/63 parts found and pooled raw F1 2/370 (0.005405) in both modes. Commands and results are in `evidence/gemini-ab-20261130/{run.log,benchmark.log,cases.jsonl,summary.json}`.
+- Hosted vision retries HTTP 429, HTTP 503 and timeouts after 2, 5 and 10 seconds, with the initial call plus up to three retries within a 60-second budget. Timeout and HTTP failure messages preserve any available analog proposal.
+- Targeted tests passed 23/23. From backend: `.venv/Scripts/python.exe -m pytest tests/test_vision_fallback.py tests/test_model_routes.py -q -p no:cacheprovider`.
+- Rerun scope is the 20/21 original hosted attempts that failed transiently. The serial rerun uses the same Flash model, and evaluates only their ON rows. From repo root with KiCad bin on PATH: `backend/.venv/Scripts/python.exe -u evidence/gemini-ab-20261130/retry_failed.py`. Its log and results are under `evidence/gemini-ab-20261130/retry/`.
