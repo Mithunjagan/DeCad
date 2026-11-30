@@ -8,9 +8,12 @@ from datetime import datetime
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import time
+from urllib.parse import quote
+import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
 
 HERE=Path(__file__).resolve().parent
@@ -38,7 +41,7 @@ def idle(deadline,owned=()):
         blockers=[p for p in active() if p['ProcessId'] not in owned]
         if not blockers:return
         print(json.dumps({'blocked_at':now.isoformat(),'processes':[(p['ProcessId'],p['Name']) for p in blockers]}),flush=True)
-        time.sleep(min(30,max(0,(deadline-now).total_seconds())))
+        time.sleep(min(15,max(0,(deadline-now).total_seconds())))
 
 
 def payload(response):
@@ -56,11 +59,34 @@ def capture_check(project,*options):
     return subprocess.check_output([*PS,'-File',str(script),'-ProjectPath',project,*options],encoding='utf-8',timeout=100).strip()
 
 
+def close_capture(project):
+    started=capture_pids(project)
+    forced=[]
+    if started:
+        try:
+            capture_check(project,'-Close')
+        except subprocess.SubprocessError:
+            pass  # The process may have exited between the check and the close.
+        for pid in capture_pids(project):
+            subprocess.run(['taskkill.exe','/PID',str(pid),'/F'],capture_output=True,timeout=20)
+            forced.append(pid)
+    until=time.monotonic()+10
+    while remaining:=capture_pids(project):
+        if time.monotonic()>=until:
+            raise RuntimeError(f'Capture still owns {Path(project).name}: PIDs {remaining}.')
+        time.sleep(0.5)
+    return {'closed_pids':started,'forced_pids':forced}
+
+
+class RecognizerRefusal(RuntimeError):
+    pass
+
+
 def run_case(client,mode,sample,source,deadline,rows,workspace):
     pid=f'{mode}-{source.stem.replace(" ","-")[:39]}-{sample}-{time.time_ns()}'
     base=f'/projects/{pid}'
     project_path=None
-    label=source.name if mode=='robust' else f'S{sample}'
+    label=f'S{sample}/{source.name}' if mode=='robust' else f'S{sample}'
 
     def step(name,operation):
         started=time.perf_counter()
@@ -69,6 +95,9 @@ def run_case(client,mode,sample,source,deadline,rows,workspace):
             value,detail=operation()
             row.update(status='passed',detail=detail)
             return value
+        except RecognizerRefusal as exc:
+            row.update(status='refused',detail=str(exc))
+            raise
         except Exception as exc:
             row.update(status='failed',detail=str(exc))
             raise
@@ -82,13 +111,25 @@ def run_case(client,mode,sample,source,deadline,rows,workspace):
         return data['path'],{'bytes':data['size']}
 
     def recognize():
-        reply=payload(client.post('/ai/chat',json={'project':pid,'message':'Analyze the attached schematic and create a design',
-                                                  'attachments':[attached],'create_new_on_conflict':False}))
+        request_started=time.time()
+        response=client.post('/ai/chat',json={'project':pid,'message':'Analyze the attached schematic and create a design',
+                                             'attachments':[attached],'create_new_on_conflict':False})
+        if mode=='robust' and response.status_code==422:
+            message=response.json().get('detail','')
+            if isinstance(message,str) and re.search(r'\b(upload|try|rotate|crop|scan|retry|export|close|resize|sharper)\b',message,re.I):
+                raise RecognizerRefusal(f'HTTP 422: {message}')
+        reply=payload(response)
         graph=reply.get('proposal')
         if graph is None:
             raise RuntimeError(reply.get('reply') or 'The app returned no review proposal.')
+        from app.ocr_runtime import runtime_status
+        runtime=runtime_status()
+        fresh_runtime=runtime if runtime.get('started',0)>=request_started else {}
+        (workspace/('S'+str(sample)+'-'+source.stem.replace(' ','-')+'.review.json')).write_text(json.dumps(graph),encoding='utf-8')
         return graph,{'parts':len(graph['components']),'nets':len(graph['nets']),
-                      'assigned_pins':sum(len(n['nodes']) for n in graph['nets']),'warnings':graph.get('warnings',[])+reply.get('warnings',[])}
+                      'assigned_pins':sum(len(n['nodes']) for n in graph['nets']),'warnings':graph.get('warnings',[])+reply.get('warnings',[]),
+                      'runtime':{key:fresh_runtime.get(key) for key in ('state','device','gpu_verified','elapsed_seconds','progress')},
+                      'intake':graph.get('image_metadata',{}).get('intake')}
 
     payload(client.post('/projects',json={'name':pid}))
     attached=step('upload',upload)
@@ -100,7 +141,6 @@ def run_case(client,mode,sample,source,deadline,rows,workspace):
             graph=json.loads((ROOT/f'evidence/fresh-20261130-step1/original/S{sample}/recognized.json').read_bytes())
         if mode=='robust':return  # Degraded proposals remain in review.
         name=graph.get('image_metadata',{}).get('prepared_source') or attached.split('/')[-1]
-        from urllib.parse import quote
         graph.setdefault('image_metadata',{})['review_source']={'name':name,'path':base+'/file?name='+quote('references/'+name,safe='')}
         if mode=='saved' and sample==2:
             for part in graph['components']:
@@ -119,43 +159,58 @@ def run_case(client,mode,sample,source,deadline,rows,workspace):
             design=payload(client.get(base+'/orcad'))['design']
             return design,{'verification':response.headers.get('X-Verification'),'footprints':design.get('footprints'),
                            'routing_ends':design.get('routing',{}).get('endpoint_verification',{}).get('free_end_count'),
-                           'preview_error':design.get('preview_error')}
+                           'preview_error':design.get('preview_error'),'pcb_readiness':design.get('pcb_readiness'),
+                           'corrections':design.get('corrections')}
         idle(deadline)
         step('DSN export and readback',export)
+        open_error=None
         if mode in ('saved','soak'):
             def open_design():
                 nonlocal project_path
                 project_path=payload(client.post(base+'/orcad/open'))['path']
-                capture_check(project_path)
-                return None,Path(project_path).name
+                detail=capture_check(project_path)
+                return None,detail
             idle(deadline)
-            step('open Capture',open_design)
+            try:
+                step('open Capture',open_design)
+            except (RuntimeError,subprocess.SubprocessError) as error:
+                open_error=error
+            finally:
+                if project_path:
+                    step('close Capture',lambda:(None,close_capture(project_path)))
+                    project_path=None
 
         def netlist():
             result=payload(client.post(base+'/orcad/netlist/generate'))
-            from app.capture_netlist import audit_native
+            from app.capture_netlist import audit_native,diff_nets,read_pstxnet
             physical=payload(client.get(base+'/orcad/netlist'))
             comparison=audit_native(graph['nets'],result['nets'],physical['nets'])
             if not comparison['passed']:raise RuntimeError(json.dumps(comparison))
             path=base+'/orcad/netlist/'+result['revision']+'/file'
-            for format in ('native','kicad-xml'):
-                response=client.get(path,params={'format':format})
+            native=client.get(path,params={'format':'native'})
+            xml=client.get(path,params={'format':'kicad-xml'})
+            for response in (native,xml):
                 if not response.is_success:payload(response)
-            return None,{'audit':comparison,'native_seconds':result['seconds'],'warnings':result['warnings']}
-        idle(deadline,capture_pids(project_path) if project_path else ())
+            native_facts=read_pstxnet(native.text)
+            xml_facts=[{'name':net.attrib['name'],'nodes':[node.attrib for node in net]}
+                       for net in ET.fromstring(xml.content).findall('./nets/net')]
+            if not diff_nets(result['nets'],native_facts,check_names=True)['passed'] or not diff_nets(physical['nets'],xml_facts,check_names=True)['passed']:
+                raise RuntimeError('A downloaded netlist differs from the native result.')
+            return None,{'audit':comparison,'native_seconds':result['seconds'],'warnings':result['warnings'],
+                         'download_bytes':{'pstxnet':len(native.content),'kicad_xml':len(xml.content)}}
+        idle(deadline)
         step('native PCB netlist and graph audit',netlist)
+        if open_error:raise open_error
     finally:
         if project_path:
-            try:capture_check(project_path,'-Close')
-            finally:
-                for pid in capture_pids(project_path):
-                    subprocess.run(['taskkill.exe','/PID',str(pid),'/T','/F'],capture_output=True,timeout=20)
+            close_capture(project_path)
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('mode',choices=['saved','audit','soak','robust'])
     parser.add_argument('--until',required=True,help='ISO finish time with offset, e.g. 2026-12-01T07:00:00+05:30')
+    parser.add_argument('--case',action='append',help='Run only a named case, e.g. S3 or S4/phone-style.jpg.')
     args=parser.parse_args()
     deadline=datetime.fromisoformat(args.until)
     if deadline.tzinfo is None:deadline=deadline.replace(tzinfo=ZoneInfo('Asia/Kolkata'))
@@ -165,14 +220,23 @@ def main():
     os.environ.update(WORKSPACE_ROOT=str(workspace/'projects'),STATE_ROOT=str(workspace/'state'),VISION_FALLBACK_API_KEY='')
     from fastapi.testclient import TestClient
     from app.main import app
+    from app import model_runtime
+    # General vision reads this file directly, so keep the opt-in provider disabled in this run.
+    model_runtime.VISION_FALLBACK_ENV=workspace/'local-only.env'
+    model_runtime.VISION_FALLBACK_ENV.write_text('VISION_FALLBACK_API_KEY=\n',encoding='utf-8')
     rows=[];failures=0
     samples=[1,4,2] if args.mode=='saved' else [1,3,4,5]
     cases=([(int(row['sample'][1:]),HERE/row['file']) for row in json.loads((HERE/'variants.json').read_bytes())]
            if args.mode=='robust' else [(n,ROOT/'samples/orcad'/f'Sample {n}.jpg.jpeg') for n in samples])
+    if args.case:
+        by_name={(f'S{n}/{source.name}' if args.mode=='robust' else f'S{n}'):(n,source) for n,source in cases}
+        if unknown:=set(args.case)-by_name.keys():parser.error('Unknown case(s): '+', '.join(sorted(unknown)))
+        cases=[by_name[name] for name in dict.fromkeys(args.case)]
     with TestClient(app) as client:
         payload(client.get('/auth/dev'))
         for sample,source in cases:
             try:run_case(client,args.mode,sample,source,deadline,rows,workspace)
+            except RecognizerRefusal:continue
             except (RuntimeError,subprocess.SubprocessError) as error:
                 print(f'{args.mode} {source.name}: {error}',file=sys.stderr,flush=True);failures+=1
     return bool(failures)

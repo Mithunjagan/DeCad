@@ -1,0 +1,375 @@
+[
+  {
+    "case": "S1",
+    "step": "upload",
+    "status": "passed",
+    "detail": {
+      "bytes": 4581464
+    },
+    "seconds": 0.025
+  },
+  {
+    "case": "S1",
+    "step": "save review",
+    "status": "passed",
+    "detail": {
+      "parts": 24,
+      "nets": 183
+    },
+    "seconds": 1.334
+  },
+  {
+    "case": "S1",
+    "step": "DSN export and readback",
+    "status": "passed",
+    "detail": {
+      "verification": "24 parts, 290 pins verified",
+      "footprints": {
+        "assigned": 24,
+        "total": 24,
+        "placed": 24,
+        "sources": {
+          "standard (by package and pin count)": 5,
+          "symbol library": 19
+        },
+        "without": [],
+        "placeholder": [],
+        "not_in_library": []
+      },
+      "routing_ends": 0,
+      "preview_error": null
+    },
+    "seconds": 90.27
+  },
+  {
+    "case": "S1",
+    "step": "native PCB netlist and graph audit",
+    "status": "passed",
+    "detail": {
+      "audit": {
+        "passed": true,
+        "expected_nets": 183,
+        "actual_nets": 183,
+        "matched_nets": 183,
+        "expected_pins": 290,
+        "actual_pins": 290,
+        "matched_pins": 290,
+        "missing_pins": [],
+        "extra_pins": [],
+        "regrouped_pins": [],
+        "renamed_nets": [],
+        "missing_nets": [],
+        "extra_nets": [],
+        "name_readback": {
+          "passed": true,
+          "expected_nets": 183,
+          "actual_nets": 183,
+          "matched_nets": 183,
+          "expected_pins": 290,
+          "actual_pins": 290,
+          "matched_pins": 290,
+          "missing_pins": [],
+          "extra_pins": [],
+          "regrouped_pins": [],
+          "renamed_nets": [],
+          "missing_nets": [],
+          "extra_nets": []
+        }
+      },
+      "native_seconds": 1.281,
+      "warnings": [
+        "#1 WARNING(ORCAP-36006): Part Name \"OBS_J1_BLKCON100VHTM2OEW20040_CONNECTOR\" is renamed to \"OBS_J1_BLKCON100VHTM2OEW20040_C\".",
+        "#2 WARNING(ORCAP-36006): Part Name \"OBS_U10_DIP10020W300L1050_74F244\" is renamed to \"OBS_U10_DIP10020W300L1050_74F24\".",
+        "#3 WARNING(ORCAP-36006): Part Name \"OBS_U11_DIP10020W300L1050_74F374\" is renamed to \"OBS_U11_DIP10020W300L1050_74F37\".",
+        "#4 WARNING(ORCAP-36006): Part Name \"OBS_U12_DIP10020W300L1050_74F374\" is renamed to \"OBS_U12_DIP10020W300L1050_74F37\".",
+        "#5 WARNING(ORCAP-36006): Part Name \"OBS_U62_DIP10016W300L900_74LS298\" is renamed to \"OBS_U62_DIP10016W300L900_74LS29\".",
+        "#6 WARNING(ORCAP-36006): Part Name \"OBS_U64_DIP10016W300L900_74LS298\" is renamed to \"OBS_U64_DIP10016W300L900_74LS29\".",
+        "#7 WARNING(ORCAP-36006): Part Name \"OBS_U73_DIP10016W300L900_74LS298\" is renamed to \"OBS_U73_DIP10016W300L900_74LS29\".",
+        "#8 WARNING(ORCAP-36006): Part Name \"OBS_U74_DIP10016W300L900_74LS298\" is renamed to \"OBS_U74_DIP10016W300L900_74LS29\".",
+        "#9 WARNING(ORCAP-36006): Part Name \"OBS_U85_DIP10020W300L1050_74F240\" is renamed to \"OBS_U85_DIP10020W300L1050_74F24\"."
+      ]
+    },
+    "seconds": 1.446
+  },
+  {
+    "case": "S3",
+    "step": "upload",
+    "status": "passed",
+    "detail": {
+      "bytes": 5332148
+    },
+    "seconds": 0.021
+  },
+  {
+    "case": "S3",
+    "step": "save review",
+    "status": "passed",
+    "detail": {
+      "parts": 43,
+      "nets": 295
+    },
+    "seconds": 1.205
+  },
+  {
+    "case": "S3",
+    "step": "DSN export and readback",
+    "status": "passed",
+    "detail": {
+      "verification": "43 parts, 520 pins verified",
+      "footprints": {
+        "assigned": 43,
+        "total": 43,
+        "placed": 43,
+        "sources": {
+          "standard (by package and pin count)": 23,
+          "symbol library": 18,
+          "placeholder header (review)": 2
+        },
+        "without": [],
+        "placeholder": [
+          "U28",
+          "U86"
+        ],
+        "not_in_library": []
+      },
+      "routing_ends": 0,
+      "preview_error": null
+    },
+    "seconds": 26.014
+  },
+  {
+    "case": "S3",
+    "step": "native PCB netlist and graph audit",
+    "status": "passed",
+    "detail": {
+      "audit": {
+        "passed": true,
+        "expected_nets": 295,
+        "actual_nets": 295,
+        "matched_nets": 295,
+        "expected_pins": 520,
+        "actual_pins": 520,
+        "matched_pins": 520,
+        "missing_pins": [],
+        "extra_pins": [],
+        "regrouped_pins": [],
+        "renamed_nets": [],
+        "missing_nets": [],
+        "extra_nets": [],
+        "name_readback": {
+          "passed": true,
+          "expected_nets": 295,
+          "actual_nets": 295,
+          "matched_nets": 295,
+          "expected_pins": 520,
+          "actual_pins": 520,
+          "matched_pins": 520,
+          "missing_pins": [],
+          "extra_pins": [],
+          "regrouped_pins": [],
+          "renamed_nets": [],
+          "missing_nets": [],
+          "extra_nets": []
+        }
+      },
+      "native_seconds": 0.609,
+      "warnings": [
+        "#1 WARNING(ORCAP-36006): Part Name \"OBS_U23_DIP10020W300L1050_74F374\" is renamed to \"OBS_U23_DIP10020W300L1050_74F37\".",
+        "#2 WARNING(ORCAP-36006): Part Name \"OBS_U24_DIP10020W300L1050_74F374\" is renamed to \"OBS_U24_DIP10020W300L1050_74F37\".",
+        "#3 WARNING(ORCAP-36006): Part Name \"OBS_U26_DIP10020W300L1050_74F374\" is renamed to \"OBS_U26_DIP10020W300L1050_74F37\".",
+        "#4 WARNING(ORCAP-36006): Part Name \"OBS_U28_BLKCON100VHTM2OEW20012_4000\" is renamed to \"OBS_U28_BLKCON100VHTM2OEW20012_\".",
+        "#5 WARNING(ORCAP-36006): Part Name \"OBS_U30_DIP10020W300L1050_74F244\" is renamed to \"OBS_U30_DIP10020W300L1050_74F24\".",
+        "#6 WARNING(ORCAP-36006): Part Name \"OBS_U31_DIP10020W300L1050_74F244\" is renamed to \"OBS_U31_DIP10020W300L1050_74F24\".",
+        "#7 WARNING(ORCAP-36006): Part Name \"OBS_U34_DIP10020W300L1050_74F244\" is renamed to \"OBS_U34_DIP10020W300L1050_74F24\".",
+        "#8 WARNING(ORCAP-36006): Part Name \"OBS_U38_DIP10020W300L1050_74F374\" is renamed to \"OBS_U38_DIP10020W300L1050_74F37\".",
+        "#9 WARNING(ORCAP-36006): Part Name \"OBS_U60_DIP10020W300L1050_74F240\" is renamed to \"OBS_U60_DIP10020W300L1050_74F24\".",
+        "#10 WARNING(ORCAP-36006): Part Name \"OBS_U68_DIP10016W300L900_74LS298\" is renamed to \"OBS_U68_DIP10016W300L900_74LS29\".",
+        "#11 WARNING(ORCAP-36006): Part Name \"OBS_U69_DIP10016W300L900_74LS298\" is renamed to \"OBS_U69_DIP10016W300L900_74LS29\".",
+        "#12 WARNING(ORCAP-36006): Part Name \"OBS_U85_DIP10020W300L1050_74F240\" is renamed to \"OBS_U85_DIP10020W300L1050_74F24\".",
+        "#13 WARNING(ORCAP-36006): Part Name \"OBS_U86_BLKCON100VHTM2OEW20012_4000\" is renamed to \"OBS_U86_BLKCON100VHTM2OEW20012_\".",
+        "#14 WARNING(ORCAP-36006): Part Name \"OBS_U87_DIP10020W300L1050_74F244\" is renamed to \"OBS_U87_DIP10020W300L1050_74F24\".",
+        "#15 WARNING(ORCAP-36006): Part Name \"OBS_U91_DIP10016W300L900_74LS298\" is renamed to \"OBS_U91_DIP10016W300L900_74LS29\"."
+      ]
+    },
+    "seconds": 0.803
+  },
+  {
+    "case": "S4",
+    "step": "upload",
+    "status": "passed",
+    "detail": {
+      "bytes": 5821342
+    },
+    "seconds": 0.026
+  },
+  {
+    "case": "S4",
+    "step": "save review",
+    "status": "passed",
+    "detail": {
+      "parts": 25,
+      "nets": 168
+    },
+    "seconds": 1.296
+  },
+  {
+    "case": "S4",
+    "step": "DSN export and readback",
+    "status": "passed",
+    "detail": {
+      "verification": "25 parts, 293 pins verified",
+      "footprints": {
+        "assigned": 25,
+        "total": 25,
+        "placed": 25,
+        "sources": {
+          "standard (by package and pin count)": 14,
+          "symbol library": 11
+        },
+        "without": [],
+        "placeholder": [],
+        "not_in_library": []
+      },
+      "routing_ends": 0,
+      "preview_error": null
+    },
+    "seconds": 20.04
+  },
+  {
+    "case": "S4",
+    "step": "native PCB netlist and graph audit",
+    "status": "passed",
+    "detail": {
+      "audit": {
+        "passed": true,
+        "expected_nets": 168,
+        "actual_nets": 168,
+        "matched_nets": 168,
+        "expected_pins": 293,
+        "actual_pins": 293,
+        "matched_pins": 293,
+        "missing_pins": [],
+        "extra_pins": [],
+        "regrouped_pins": [],
+        "renamed_nets": [],
+        "missing_nets": [],
+        "extra_nets": [],
+        "name_readback": {
+          "passed": true,
+          "expected_nets": 168,
+          "actual_nets": 168,
+          "matched_nets": 168,
+          "expected_pins": 293,
+          "actual_pins": 293,
+          "matched_pins": 293,
+          "missing_pins": [],
+          "extra_pins": [],
+          "regrouped_pins": [],
+          "renamed_nets": [],
+          "missing_nets": [],
+          "extra_nets": []
+        }
+      },
+      "native_seconds": 0.516,
+      "warnings": [
+        "#1 WARNING(ORCAP-36006): Part Name \"OBS_J1_BLKCON100VHTM2OEW20040_CONNECTOR\" is renamed to \"OBS_J1_BLKCON100VHTM2OEW20040_C\".",
+        "#2 WARNING(ORCAP-36006): Part Name \"OBS_U25_DIP10020W300L1050_74F240\" is renamed to \"OBS_U25_DIP10020W300L1050_74F24\".",
+        "#3 WARNING(ORCAP-36006): Part Name \"OBS_U33_DIP10020W300L1050_74F240\" is renamed to \"OBS_U33_DIP10020W300L1050_74F24\".",
+        "#4 WARNING(ORCAP-36006): Part Name \"OBS_U34_DIP10020W300L1050_74F240\" is renamed to \"OBS_U34_DIP10020W300L1050_74F24\"."
+      ]
+    },
+    "seconds": 0.709
+  },
+  {
+    "case": "S5",
+    "step": "upload",
+    "status": "passed",
+    "detail": {
+      "bytes": 4916634
+    },
+    "seconds": 0.032
+  },
+  {
+    "case": "S5",
+    "step": "save review",
+    "status": "passed",
+    "detail": {
+      "parts": 27,
+      "nets": 156
+    },
+    "seconds": 2.996
+  },
+  {
+    "case": "S5",
+    "step": "DSN export and readback",
+    "status": "passed",
+    "detail": {
+      "verification": "27 parts, 264 pins verified",
+      "footprints": {
+        "assigned": 27,
+        "total": 27,
+        "placed": 27,
+        "sources": {
+          "standard (by package and pin count)": 10,
+          "symbol library": 16,
+          "placeholder header (review)": 1
+        },
+        "without": [],
+        "placeholder": [
+          "U54"
+        ],
+        "not_in_library": []
+      },
+      "routing_ends": 0,
+      "preview_error": null
+    },
+    "seconds": 48.234
+  },
+  {
+    "case": "S5",
+    "step": "native PCB netlist and graph audit",
+    "status": "passed",
+    "detail": {
+      "audit": {
+        "passed": true,
+        "expected_nets": 156,
+        "actual_nets": 156,
+        "matched_nets": 156,
+        "expected_pins": 264,
+        "actual_pins": 264,
+        "matched_pins": 264,
+        "missing_pins": [],
+        "extra_pins": [],
+        "regrouped_pins": [],
+        "renamed_nets": [],
+        "missing_nets": [],
+        "extra_nets": [],
+        "name_readback": {
+          "passed": true,
+          "expected_nets": 156,
+          "actual_nets": 156,
+          "matched_nets": 156,
+          "expected_pins": 264,
+          "actual_pins": 264,
+          "matched_pins": 264,
+          "missing_pins": [],
+          "extra_pins": [],
+          "regrouped_pins": [],
+          "renamed_nets": [],
+          "missing_nets": [],
+          "extra_nets": []
+        }
+      },
+      "native_seconds": 0.86,
+      "warnings": [
+        "#1 WARNING(ORCAP-36006): Part Name \"OBS_J1_BLKCON100VHTM2OEW20040_CONNECTOR\" is renamed to \"OBS_J1_BLKCON100VHTM2OEW20040_C\".",
+        "#2 WARNING(ORCAP-36006): Part Name \"OBS_U36_DIP10024W300L1250_74F181\" is renamed to \"OBS_U36_DIP10024W300L1250_74F18\".",
+        "#3 WARNING(ORCAP-36006): Part Name \"OBS_U37_DIP10024W300L1250_74F181\" is renamed to \"OBS_U37_DIP10024W300L1250_74F18\".",
+        "#4 WARNING(ORCAP-36006): Part Name \"OBS_U49_DIP10024W300L1250_74F181\" is renamed to \"OBS_U49_DIP10024W300L1250_74F18\".",
+        "#5 WARNING(ORCAP-36006): Part Name \"OBS_U50_DIP10024W300L1250_74F181\" is renamed to \"OBS_U50_DIP10024W300L1250_74F18\".",
+        "#6 WARNING(ORCAP-36006): Part Name \"OBS_U54_BLKCON100VHTM2OEW20026_54321\" is renamed to \"OBS_U54_BLKCON100VHTM2OEW20026_\"."
+      ]
+    },
+    "seconds": 1.243
+  }
+]
