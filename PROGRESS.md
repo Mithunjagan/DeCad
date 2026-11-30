@@ -266,3 +266,21 @@ PATH="/d/KICAD/bin:$PATH" backend/.venv/Scripts/python.exe -u tools/eval/wiring_
 - Library-checked scope S3 59/69 (24 Oct 63): recovered value '4000' on PROM U28 drops real pins; time-boxed fix reverted.
 - Stress weak spots (evidence/stress-20261130/REPORT.md): analog/no-designator drawings, low-res sheets, phone photos read few parts.
 - Fallback reader only handles R/C/V symbols; expect few extra stress images rescued.
+
+
+## Takeover step 0 — repository and running jobs (2026-11-30)
+
+```
+PHASE: 0 — Repository and background job check
+STATUS: DONE
+BEFORE: Handoff reported a clean wip/fallback-handoff and a chained stress run followed by replay.
+AFTER: wip/fallback-handoff at 97fd721, repair/main-plan at 7edb42e. Zero status entries from
+       git status --short --branch. Get-CimInstance Win32_Process showed stress_run.py and
+       app.ocr_worker active under the handoff shell. The shell command queued the clear-sheet
+       replay after stress. Get-Content evidence/stress-20261130-fallback.log showed active progress.
+       evidence/fix-20261130/replay-fallback.log was absent at the initial check.
+REGRESSIONS: None measured in this phase.
+FILES CHANGED: PROGRESS.md.
+RISKS: The queued replay covers only the clear sheets. The three degraded inputs need a separate replay.
+NEXT: Wait for the chain to exit, then run the degraded replay and full test suites serially.
+```
