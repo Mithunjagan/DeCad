@@ -95,7 +95,7 @@ def point_on(p, s, tol):
     return min(y0, y1) - tol <= y <= max(y0, y1) + tol and abs(x - x0) <= tol
 
 
-def trace(gray, boxes, *, px_per_mm=None, ocr_tokens=()):
+def trace(gray, boxes, *, px_per_mm=None, ocr_tokens=(), roles=False):
     import cv2
     h, w = gray.shape
     px_per_mm = px_per_mm or w / 297.0
@@ -151,7 +151,7 @@ def trace(gray, boxes, *, px_per_mm=None, ocr_tokens=()):
             for x, y, k in points:
                 rail_roots[key].add(dsu.find(k))
             continue
-        for number, (x, y, k) in number_pins(b, points):
+        for number, (x, y, k) in number_pins(b, points, ink, roles):
             nodes[dsu.find(k)].append((refs[bi], number))
     for key, roots in rail_roots.items():
         roots = list(roots)
@@ -186,6 +186,8 @@ def trace(gray, boxes, *, px_per_mm=None, ocr_tokens=()):
     return {'components': components, 'nets': nets, 'sheet_aspect': round(w / h, 4),
             'warnings': ['Stage-2 geometry trace: symbol boxes + wire skeleton; pin numbers are inferred from position. '
                          'Confidence capped at 0.5; review every connection.'],
+            'review_flags': [f"{refs[bi]}: pin roles not decided from the drawing; numbers inferred from position."
+                             for bi, b in enumerate(parts) if b.get('_role_flag')],
             'image_metadata': {'recognizer': 'stage2_trace', 'segments': len(segs), 'junction_dots': len(dots),
                                'stroke_px': round(stroke, 2)}}
 
@@ -198,10 +200,121 @@ def dedupe(points, radius):
     return out
 
 
-def number_pins(box, points):
+# Role -> pin number by the usual KiCad conventions (diode K=1 A=2; Q_*_BCE; Q_*MOS_GDS; 8-pin op-amp unit A).
+ROLE_NUMBER = {'diode': {'K': '1', 'A': '2'}, 'led': {'K': '1', 'A': '2'}, 'bjt': {'B': '1', 'C': '2', 'E': '3'},
+               'mosfet': {'G': '1', 'D': '2', 'S': '3'}, 'opamp': {'OUT': '1', '-': '2', '+': '3', 'V-': '4', 'V+': '8'}}
+
+
+def _crop(ink, box):
+    x0, y0, x1, y1 = (int(round(v)) for v in box)
+    return ink[max(0, y0):max(0, y1), max(0, x0):max(0, x1)] > 0, max(0, x0), max(0, y0)
+
+
+def _side(box, p):
+    x0, y0, x1, y1 = box
+    d = {'left': abs(p[0] - x0), 'right': abs(p[0] - x1), 'top': abs(p[1] - y0), 'bottom': abs(p[1] - y1)}
+    return min(d, key=d.get)
+
+
+def pin_roles(cls, box, points, ink):
+    """{role: point} from the symbol's own ink, or None when the drawing does not decide it (flagged)."""
+    patch, ox, oy = _crop(ink, box)
+    if patch.size == 0:
+        return None
+    if cls in ('diode', 'led') and len(points) == 2:
+        horizontal = patch.shape[1] >= patch.shape[0]
+        body = patch if horizontal else patch.T                    # axis along columns
+        centre = body.shape[0] // 2
+        rows = np.arange(body.shape[0])[:, None]
+        off_axis = body & (np.abs(rows - centre) > 2)              # ignore the lead on the centre line
+        cols = np.where(off_axis.any(0))[0]
+        if len(cols) < 6:
+            return None
+        extent = np.array([np.ptp(np.where(off_axis[:, c])[0]) if off_axis[:, c].any() else 0 for c in range(body.shape[1])])
+        full = np.where(extent >= 0.8 * extent.max())[0]
+        if len(full) < 2 or full[-1] - full[0] < 4:
+            return None
+        a, b = full[0], full[-1]
+        span = max(2, int(0.3 * (b - a)))
+        near_a, near_b = extent[a + 1:a + span].mean(), extent[b - span:b].mean()
+        if abs(near_a - near_b) < 0.15 * max(near_a, near_b, 1):
+            return None
+        anode_low = near_a > near_b                                 # triangle base (wide) side is the anode
+        ordered = sorted(points, key=lambda p: p[0] if horizontal else p[1])
+        return {'A': ordered[0], 'K': ordered[-1]} if anode_low else {'K': ordered[0], 'A': ordered[-1]}
+    if cls in ('bjt', 'mosfet') and len(points) == 3:
+        sides = [_side(box, p) for p in points]
+        opposite = {'left': 'right', 'right': 'left', 'top': 'bottom', 'bottom': 'top'}
+        lone = []
+        for i in range(3):
+            j, k = [n for n in range(3) if n != i]
+            # The other two leave on one side, or on opposite sides (C/E or D/S at top and bottom).
+            if (sides[j] == sides[k] or sides[j] == opposite[sides[k]]) and sides[i] not in (sides[j], sides[k]):
+                lone.append(i)
+        if len(lone) != 1:
+            return None
+        control, pair = points[lone[0]], [p for i, p in enumerate(points) if i != lone[0]]
+        # The arrowhead (emitter / source) adds ink to its half of the symbol: split the box between the pair.
+        along_y = abs(pair[0][1] - pair[1][1]) >= abs(pair[0][0] - pair[1][0])
+        cut = (pair[0][1] + pair[1][1]) / 2 if along_y else (pair[0][0] + pair[1][0]) / 2
+        margin = 0.06 * ((box[3] - box[1]) if along_y else (box[2] - box[0]))   # skip the base/gate lead on the cut line
+        ink_near = []
+        for p in pair:
+            low = (p[1] if along_y else p[0]) < cut
+            lo, hi = (box[1], cut - margin) if along_y and low else (cut + margin, box[3]) if along_y else \
+                     (box[0], cut - margin) if low else (cut + margin, box[2])
+            half = patch[int(lo - oy):int(hi - oy), :] if along_y else patch[:, int(lo - ox):int(hi - ox)]
+            ink_near.append(int(half.sum()))
+        if max(ink_near) < 1.08 * max(1, min(ink_near)):
+            return None
+        heavy, light = (pair[0], pair[1]) if ink_near[0] > ink_near[1] else (pair[1], pair[0])
+        return {'B': control, 'E': heavy, 'C': light} if cls == 'bjt' else {'G': control, 'S': heavy, 'D': light}
+    if cls == 'opamp' and len(points) >= 3:
+        sides = [_side(box, p) for p in points]
+        flat = max(('left', 'right', 'top', 'bottom'), key=sides.count)
+        if sides.count(flat) != 2:
+            return None
+        opposite = {'left': 'right', 'right': 'left', 'top': 'bottom', 'bottom': 'top'}[flat]
+        inputs = [p for p, s in zip(points, sides) if s == flat]
+        outputs = [p for p, s in zip(points, sides) if s == opposite]
+        if len(outputs) != 1:
+            return None
+        horizontal = flat in ('left', 'right')
+        x0, y0, x1, y1 = box
+        depth = (x1 - x0) if horizontal else (y1 - y0)
+        votes = []
+        for p in inputs:                                            # '+' has a stroke across the axis, '-' does not
+            if horizontal:
+                inner = (x0 + 0.12 * depth, x0 + 0.38 * depth) if flat == 'left' else (x1 - 0.38 * depth, x1 - 0.12 * depth)
+                win = ink[int(p[1] - 0.08 * (y1 - y0)):int(p[1] + 0.08 * (y1 - y0)), int(inner[0]):int(inner[1])]
+                across = win.any(1).sum() if win.size else 0
+            else:
+                inner = (y0 + 0.12 * depth, y0 + 0.38 * depth) if flat == 'top' else (y1 - 0.38 * depth, y1 - 0.12 * depth)
+                win = ink[int(inner[0]):int(inner[1]), int(p[0] - 0.08 * (x1 - x0)):int(p[0] + 0.08 * (x1 - x0))]
+                across = win.any(0).sum() if win.size else 0
+            votes.append(int(across))
+        if votes[0] == votes[1]:
+            return None
+        plus, minus = (inputs[0], inputs[1]) if votes[0] > votes[1] else (inputs[1], inputs[0])
+        roles = {'+': plus, '-': minus, 'OUT': outputs[0]}
+        rails = [p for p, s in zip(points, sides) if s not in (flat, opposite)]
+        for p in rails:                                             # supply nearer the '+' input is V+
+            near_plus = math.hypot(p[0] - plus[0], p[1] - plus[1]) < math.hypot(p[0] - minus[0], p[1] - minus[1])
+            roles['V+' if near_plus and 'V+' not in roles else 'V-'] = p
+        return roles
+    return None
+
+
+def number_pins(box, points, ink=None, roles=False):
     """[(pin number, point)] for one symbol box."""
     if not points:
         return []
+    if roles and ink is not None and box['cls'] in ROLE_NUMBER and not box.get('pins'):
+        found = pin_roles(box['cls'], box['bbox'], points, ink)
+        box['_roles'] = found
+        if found:
+            return [(ROLE_NUMBER[box['cls']][role], point) for role, point in found.items()]
+        box['_role_flag'] = True                                    # undecided: fall back, flagged for review
     if box.get('pins'):                                     # oracle: nearest true pin point
         out = []
         for x, y, k in points:

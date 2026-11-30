@@ -67,7 +67,7 @@ def oracle_boxes(tree, sheet_uuid, px):
         sheet = md.transform(points, where, m)
         xs, ys = [p[0] for p in sheet], [p[1] for p in sheet]
         bbox = [(min(xs) - 0.4) * px, (min(ys) - 0.4) * px, (max(xs) + 0.4) * px, (max(ys) + 0.4) * px]
-        pin_xy = [{'number': p['number'], 'xy': [c * px for c in md.transform([p['xy']], where, m)[0]]} for p in pins]
+        pin_xy = [{'number': p['number'], 'name': p['name'], 'xy': [c * px for c in md.transform([p['xy']], where, m)[0]]} for p in pins]
         boxes.append({'cls': cls, 'bbox': bbox, 'ref': instance_ref(inst, sheet_uuid),
                       'text': md.prop(inst, 'Value') if cls in ('power', 'ground') else None, 'pins': pin_xy})
     for j in md.kids(tree, 'junction'):
@@ -77,12 +77,43 @@ def oracle_boxes(tree, sheet_uuid, px):
     return boxes
 
 
+ROLE_NAMES = {'K': {'K'}, 'A': {'A'}, 'B': {'B'}, 'C': {'C'}, 'E': {'E'}, 'G': {'G'}, 'D': {'D'}, 'S': {'S'},
+              '+': {'+'}, '-': {'-', '~'}}
+
+
+def role_accuracy(boxes):
+    """Per class: parts decided / flagged, and decided roles matching the true pin name of the nearest pin."""
+    import math
+    from collections import Counter
+    out = {}
+    for b in boxes:
+        if b['cls'] not in ('diode', 'led', 'bjt', 'mosfet', 'opamp') or not b.get('gt_pins'):
+            continue
+        stats = out.setdefault(b['cls'], Counter())
+        if b.get('_role_flag'):
+            stats['flagged'] += 1
+            continue
+        if not b.get('_roles'):
+            stats['no_wires'] += 1
+            continue
+        stats['decided'] += 1
+        for role, (x, y, _) in b['_roles'].items():
+            if role not in ROLE_NAMES:
+                continue
+            pin = min(b['gt_pins'], key=lambda p: math.hypot(p['xy'][0] - x, p['xy'][1] - y))
+            name = str(pin.get('name', '')).upper().replace('−', '-')
+            stats['role_checked'] += 1
+            stats['role_correct'] += name in ROLE_NAMES[role]
+    return {k: dict(v) for k, v in out.items()}
+
+
 def main():
     import cv2
     from wiring_metric import wiring_scores
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--cases', type=Path, default=ROOT / 'tools/eval/wiring_gt/cases')
     ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--modes', nargs='+', default=['heuristic', 'gt_pins'])
     args = ap.parse_args()
     demos = Path(md.kicad_cli()).parents[1] / 'share' / 'kicad' / 'demos'
     manifest = json.loads((args.cases / 'manifest.json').read_text(encoding='utf-8'))
@@ -97,9 +128,11 @@ def main():
             size_mm, _ = md.sheet_items(tree)
             px = gray.shape[1] / size_mm[0]
             boxes = oracle_boxes(tree, sheet_uuid, px)
-            for mode in ('heuristic', 'gt_pins'):
-                use = boxes if mode == 'gt_pins' else [{k: v for k, v in b.items() if k != 'pins'} for b in boxes]
-                circuit = trace(gray, use, px_per_mm=px)
+            for mode in args.modes:
+                use = boxes if mode == 'gt_pins' else [{**{k: v for k, v in b.items() if k != 'pins'}, 'gt_pins': b.get('pins')} for b in boxes]
+                circuit = trace(gray, use, px_per_mm=px, roles=mode == 'roles')
+                if mode == 'roles':
+                    row['role_check'] = role_accuracy(use)
                 (args.out / f"{case['id']}.{mode}.json").write_text(json.dumps(circuit), encoding='utf-8')
                 s = wiring_scores(truth, circuit)
                 row[mode] = {'raw_f1': s['raw']['pair_f1'], 'raw_p': s['raw']['pair_precision'], 'raw_r': s['raw']['pair_recall'],
@@ -112,7 +145,7 @@ def main():
         print(f"{case['id']:38s} heuristic F1 {h.get('raw_f1')} (tol {h.get('tolerant_f1')})  gt_pins F1 {g.get('raw_f1')}  "
               f"pairs {g.get('correct')}/{g.get('truth')} found {g.get('found')} {row.get('error', '')}", flush=True)
     pooled = {}
-    for mode in ('heuristic', 'gt_pins'):
+    for mode in args.modes:
         c = sum(r.get(mode, {}).get('correct', 0) or 0 for r in rows)
         f = sum(r.get(mode, {}).get('found', 0) or 0 for r in rows)
         t = sum(r.get(mode, {}).get('truth', 0) or 0 for r in rows)
