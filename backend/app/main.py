@@ -648,13 +648,13 @@ class OrcadAuto(BaseModel):
 @app.post('/projects/{pid}/orcad/auto')
 async def orcad_auto(pid:str,body:OrcadAuto,u:dict=Depends(user)):
     """One click: schematic image/PDF -> recognition -> library check -> native verified OrCAD design."""
-    from .ingestion import extract_image
+    from .ingestion import extract_upload
     from . import orcad_library
     orcad_module()
     p=pdir(u,pid);path=public_file(p,body.attachment)
     orcad_library.activate(user_root(u))
     if path.suffix.lower() not in ['.png','.jpg','.jpeg','.webp','.bmp','.tif','.tiff','.pdf']:raise HTTPException(400,'Choose an image or PDF schematic.')
-    circuit=await extract_image(path,body.recognition_mode)
+    circuit=await extract_upload(path,body.recognition_mode)
     graph=circuit.model_dump(exclude={'warnings'})
     graph['nets']=[n for n in graph['nets'] if n['nodes']]
     data,status=await asyncio.to_thread(orcad_build,p,pid,graph,body.attachment)
@@ -981,6 +981,26 @@ async def attachment(pid:str,name:str,request:Request,u:dict=Depends(user)):
     if not data:raise HTTPException(400,'Empty upload.')
     folder=p/'references';folder.mkdir(exist_ok=True);path=public_file(p,'references/'+name,must_exist=False);path.write_bytes(data)
     return {'path':'references/'+name,'size':len(data)}
+
+@app.get('/catalog/parts')
+def catalog_parts(q:str='',u:dict=Depends(user)):
+    """Part-name suggestions for adding a missed part during review."""
+    from .recognition_catalog import search_names
+    if len(q)>60:raise HTTPException(400,'Search is limited to 60 characters.')
+    return {'items':search_names(q)}
+
+class RotateAttachment(BaseModel):
+    path:str=Field(min_length=1,max_length=300)
+    quarter_turns:int=Field(1,ge=1,le=3)
+
+@app.post('/projects/{pid}/attachments/rotate')
+def rotate_attachment(pid:str,body:RotateAttachment,u:dict=Depends(user)):
+    """Write an upright copy of an uploaded image (clockwise quarter turns) beside the original."""
+    from .intake import rotate_upload
+    p=pdir(u,pid);source=public_file(p,body.path)
+    if source.suffix.lower() not in ['.png','.jpg','.jpeg','.webp','.bmp','.tif','.tiff']:raise HTTPException(400,'Only images can be rotated; rotate PDF pages in a PDF viewer.')
+    target=rotate_upload(source,body.quarter_turns)
+    return {'path':target.relative_to(p).as_posix()}
 
 class Chat(BaseModel):
     project:str | None=None

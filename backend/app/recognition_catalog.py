@@ -107,3 +107,31 @@ def pin_tables(value, path=None):
             return [{'source': row[1], 'package': row[2], 'pins': inherited(row)} for row in rows]
     except (OSError, sqlite3.Error, ValueError, TypeError):
         return []
+
+
+def search_names(query, limit=12, path=None):
+    """Catalog part names starting with query, with the pin count of each name's first package.
+
+For the review screen's add-part picker; read-only and never used by recognition.
+"""
+    import re
+    value = re.sub(r'\s+', '', str(query or '')).upper()
+    if not 2 <= len(value) <= 60:
+        return []
+    try:
+        with connect(path) as connection:
+            if connection is None:
+                return []
+            # Prefix match without LIKE wildcards, so _ and % in part names stay literal.
+            rows = connection.execute("SELECT normalized, MIN(package) FROM names WHERE substr(normalized, 1, ?) = ? "
+                                      "GROUP BY normalized ORDER BY length(normalized), normalized LIMIT ?",
+                                      (len(value), value, max(1, min(int(limit), 50)))).fetchall()
+            names = [name for name, _ in rows]
+    except (OSError, sqlite3.Error, ValueError):
+        return []
+    found = []
+    for name in names:
+        tables = pin_tables(name, path)  # resolves KiCad symbol inheritance
+        counts = sorted({len(t['pins']) for t in tables if t['pins']})
+        found.append({'name': name, 'pins': counts[0] if len(counts) == 1 else None, 'pin_options': counts[:6]})
+    return found

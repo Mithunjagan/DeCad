@@ -7,7 +7,7 @@ def test_explicit_vision_override_does_not_change_default(tmp_path,monkeypatch):
  p=tmp_path/'image.png';p.write_bytes(b'fixture');monkeypatch.setenv('IMAGE_MODE','ocr');calls=[]
  async def extract(path,mode=None):
   calls.append(mode);return ingestion.Circuit(components=[{'ref':'R1','value':'10k'}])
- monkeypatch.setattr(ingestion,'extract_image',extract)
+ monkeypatch.setattr(ingestion,'extract_upload',extract)
  asyncio.run(ingestion.ingest(p,recognition_mode='vision'));asyncio.run(ingestion.ingest(p))
  assert calls==['vision',None]
 

@@ -195,29 +195,35 @@ async def extract_image(path,mode=None):
     if VISION_LOCK.locked():raise OperationError('Image recognition is already running. Retry after the current image finishes.')
     async with VISION_LOCK:
         from .recognition import finish
-        from . import intake
         path=Path(path)
-        try:
-            if path.suffix.lower()=='.pdf':
-                await asyncio.to_thread(intake.check_document,path)
-                return await _extract_document(path,mode)
-            if path.suffix.lower() in ('.tif','.tiff'):
-                intake.check_file(path)
-                from PIL import Image
-                try:
-                    with Image.open(path) as tiff:frames=getattr(tiff,'n_frames',1)
-                except Exception as exc:
-                    raise OperationError(f'"{path.name}" could not be decoded as a TIFF image. Export it again as PNG or JPEG.') from exc
-                if frames>1:return await _extract_document(path,mode)
-            prepared=await asyncio.to_thread(intake.prepare_image,path)
-            circuit=await _extract_image(prepared.path,mode)
-            circuit.warnings[:0]=prepared.notes
-            circuit.image_metadata.setdefault('intake',prepared.metadata)
-            if prepared.path!=path:circuit.image_metadata['prepared_source']=prepared.path.name
-            return finish(circuit)
-        except OperationError:raise
-        except Exception as exc:
-            raise OperationError(intake.friendly(exc)) from exc
+        if path.suffix.lower() in ('.pdf','.tif','.tiff'):
+            return await _extract_document(path,mode)
+        return finish(await _extract_image(path,mode))
+
+
+async def extract_upload(path,mode=None):
+    """A user's file: intake checks first (clear refusal, photo normalisation), then recognition.
+
+Unexpected recognizer exceptions become an actionable message instead of HTTP 500.
+"""
+    from . import intake
+    path=Path(path)
+    try:
+        if path.suffix.lower()=='.pdf':
+            await asyncio.to_thread(intake.check_document,path)
+            return await extract_image(path,mode)
+        if path.suffix.lower() in ('.tif','.tiff'):
+            frames=await asyncio.to_thread(intake.frame_count,path)
+            if frames>1:return await extract_image(path,mode)
+        prepared=await asyncio.to_thread(intake.prepare_image,path)
+        circuit=await extract_image(prepared.path,mode)
+        circuit.warnings[:0]=prepared.notes
+        circuit.image_metadata.setdefault('intake',prepared.metadata)
+        if prepared.path!=path:circuit.image_metadata['prepared_source']=prepared.path.name
+        return circuit
+    except OperationError:raise
+    except Exception as exc:
+        raise OperationError(intake.friendly(exc)) from exc
 
 
 async def _extract_document(path,mode):
@@ -387,7 +393,7 @@ async def _extract_image(path,mode=None):
 
 async def ingest(path,recognition_mode=None):
     async def visual():
-        return await extract_image(path,mode=recognition_mode) if recognition_mode else await extract_image(path)
+        return await extract_upload(path,mode=recognition_mode) if recognition_mode else await extract_upload(path)
     suffix=path.suffix.lower()
     if suffix in ('.heic','.heif','.avif','.gif','.svg'):
         from .intake import check_file

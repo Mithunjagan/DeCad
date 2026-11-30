@@ -118,4 +118,4 @@ def test_unexpected_recognizer_errors_become_clear_messages(tmp_path, monkeypatc
     monkeypatch.setattr(ingestion, '_extract_image', broken)
     path = save(tmp_path, 'clean.png', schematic())
     with pytest.raises(OperationError, match='Recognition stopped on this file'):
-        asyncio.run(ingestion.extract_image(path))
+        asyncio.run(ingestion.extract_upload(path))

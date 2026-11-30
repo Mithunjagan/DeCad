@@ -14,8 +14,8 @@ from .engine import OperationError
 
 MAX_BYTES = 25 * 1024 * 1024
 MAX_PIXELS = 100_000_000
-MIN_LONG_SIDE = 600
-MIN_SHORT_SIDE = 300
+MIN_LONG_SIDE = 320
+MIN_SHORT_SIDE = 120
 IMAGE_SUFFIXES = ('.png', '.jpg', '.jpeg', '.webp', '.bmp', '.tif', '.tiff')
 DOCUMENT_SUFFIXES = ('.pdf',)
 ANALYSIS_SIDE = 1600
@@ -450,6 +450,17 @@ def prepare_image(path) -> Prepared:
     if exif_turned and not changed:
         notes.append('Applied the camera orientation tag so the page is upright.')
     return Prepared(target, notes, metadata)
+
+
+def frame_count(path) -> int:
+    """Frames in a TIFF after the format check; a damaged file raises a clear OperationError."""
+    from PIL import Image
+    check_file(path)
+    try:
+        with Image.open(path) as image:
+            return getattr(image, 'n_frames', 1)
+    except Exception as exc:
+        raise OperationError(f'"{Path(path).name}" could not be decoded as a TIFF image. Export it again as PNG or JPEG.') from exc
 
 
 def check_document(path) -> None:
