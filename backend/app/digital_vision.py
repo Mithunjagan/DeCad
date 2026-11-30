@@ -2055,7 +2055,7 @@ def recognize(page, toks):
         anchors.append((ref, (box[0] + box[2]) / 2, (box[1] + box[3]) / 2, box))
     if proposals:
         warnings.append(f'Detector proposal — confirm: {len(proposals)} IC bodies with traced pin wires but no readable '
-                        f'reference or part number, placed as {", ".join(r for r, _, _ in proposals)} (confidence ≤ '
+                        f'reference or part number, placed as {", ".join(r for r, _, _ in proposals)} (confidence at most '
                         f'{PROPOSAL_CONFIDENCE}). Confirm or delete each against the source.')
     from .pipeline_profile import enabled
     if enabled():
