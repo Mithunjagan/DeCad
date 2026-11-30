@@ -363,3 +363,7 @@ NEXT: Read backend.log, frontend.log, replay.log and run.log after the serialize
 - Hosted vision retries HTTP 429, HTTP 503 and timeouts after 2, 5 and 10 seconds, with the initial call plus up to three retries within a 60-second budget. Timeout and HTTP failure messages preserve any available analog proposal.
 - Targeted tests passed 23/23. From backend: `.venv/Scripts/python.exe -m pytest tests/test_vision_fallback.py tests/test_model_routes.py -q -p no:cacheprovider`.
 - Rerun scope is the 20/21 original hosted attempts that failed transiently. The serial rerun uses the same Flash model, and evaluates only their ON rows. From repo root with KiCad bin on PATH: `backend/.venv/Scripts/python.exe -u evidence/gemini-ab-20261130/retry_failed.py`. Its log and results are under `evidence/gemini-ab-20261130/retry/`.
+
+### Gemini demo decision
+
+Gemini fallback: 0/22 accepted circuits, 77–98 s/image, frequent 429/503 → disabled for the demo.
