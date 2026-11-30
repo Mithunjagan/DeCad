@@ -1,0 +1,974 @@
+[
+  {
+    "case": "S1",
+    "step": "upload",
+    "status": "passed",
+    "detail": {
+      "bytes": 4581464
+    },
+    "seconds": 0.026
+  },
+  {
+    "case": "S1",
+    "step": "fresh recognition",
+    "status": "passed",
+    "detail": {
+      "parts": 25,
+      "nets": 184,
+      "assigned_pins": 292,
+      "warnings": [
+        "Recognized 25 parts and 292 pin connections in 184 nets. Check them against the source before generating the design.",
+        "Input assessment: clear scan (9917 px, text ~31 px); no enhancement needed.",
+        "4 pin numbers completed from the numbering along their body edge (e.g. U43:33->34, U43:1->27, U43:25->26, U43:10->20). Check them.",
+        "2 faint pin numbers taken from other copies of the same part drawn identically (e.g. 5->15, 7->4). Check them.",
+        "One or more configured RoI helpers were unavailable. Unresolved crop interpretations were retained for review.",
+        "U13 pin 6 was read on two different wires; kept the first. Check it.",
+        "U12 pin 8 was read on two different wires; kept the first. Check it.",
+        "U11 pin 3 was read on two different wires; kept the first. Check it.",
+        "U61 pin 6 was read on two different wires; kept the first. Check it.",
+        "U62 pin 7 was read on two different wires; kept the first. Check it.",
+        "U62 pin 4 was read on two different wires; kept the first. Check it.",
+        "U64 pin 9 was read on two different wires; kept the first. Check it.",
+        "U64 pin 3 was read on two different wires; kept the first. Check it.",
+        "U64 pin 7 was read on two different wires; kept the first. Check it.",
+        "U74 pin 4 was read on two different wires; kept the first. Check it.",
+        "U73 pin 9 was read on two different wires; kept the first. Check it.",
+        "U73 pin 4 was read on two different wires; kept the first. Check it.",
+        "U73 pin 7 was read on two different wires; kept the first. Check it.",
+        "U90 pin 6 was read on two different wires; kept the first. Check it.",
+        "U15 pin 7 was read on two different wires; kept the first. Check it.",
+        "U61 pin 2 was read on two different wires; kept the first. Check it.",
+        "U61 pin 1 was read on two different wires; kept the first. Check it.",
+        "U90 pin 13 was read on two different wires; kept the first. Check it.",
+        "U61 pin 1 was read on two different wires; kept the first. Check it.",
+        "U61 pin 1 was read on two different wires; kept the first. Check it.",
+        "U61 pin 1 was read on two different wires; kept the first. Check it.",
+        "U13 pin 7 was read on two different wires; kept the first. Check it.",
+        "U12 pin 8 was read on two different wires; kept the first. Check it.",
+        "U88 pin 1 was read on two different wires; kept the first. Check it.",
+        "U61 pin 2 was read on two different wires; kept the first. Check it.",
+        "U61 pin 3 was read on two different wires; kept the first. Check it.",
+        "U88 pin 1 was read on two different wires; kept the first. Check it.",
+        "U88 pin 1 was read on two different wires; kept the first. Check it.",
+        "U85 pin 17 was read on two different wires; kept the first. Check it.",
+        "U85 pin 15 was read on two different wires; kept the first. Check it.",
+        "U88 pin 1 was read on two different wires; kept the first. Check it.",
+        "U88 pin 1 was read on two different wires; kept the first. Check it.",
+        "U85 pin 2 was read on two different wires; kept the first. Check it.",
+        "U90 pin 7 was read on two different wires; kept the first. Check it.",
+        "U90 pin 7 was read on two different wires; kept the first. Check it.",
+        "112 pins connect to nothing else that was recognized; review them.",
+        "12 local pin/label observations recovered; review highlighted source evidence."
+      ],
+      "runtime": {
+        "state": "completed",
+        "device": "cuda",
+        "gpu_verified": true,
+        "elapsed_seconds": 98.24772453308105,
+        "progress": {
+          "phase": "checking",
+          "parts_found": 25,
+          "pins_read": 296,
+          "nets_traced": 184
+        }
+      },
+      "intake": {
+        "text_lines": 470,
+        "text_reads": 19,
+        "text_height_px": 70.2,
+        "skew_degrees": 0.07,
+        "quality": {
+          "ink_fraction": 0.0566,
+          "line_fraction": 0.02548,
+          "line_share_of_ink": 0.45,
+          "colourfulness": 0.0,
+          "sharpness": 1020.0
+        },
+        "source_size": [
+          9917,
+          7016
+        ],
+        "source_format": "JPEG",
+        "source_mode": "RGB"
+      }
+    },
+    "seconds": 114.346
+  },
+  {
+    "case": "S1",
+    "step": "save review",
+    "status": "passed",
+    "detail": {
+      "parts": 25,
+      "nets": 184
+    },
+    "seconds": 1.289
+  },
+  {
+    "case": "S1",
+    "step": "DSN export and readback",
+    "status": "passed",
+    "detail": {
+      "verification": "25 parts, 292 pins verified",
+      "footprints": {
+        "assigned": 25,
+        "total": 25,
+        "placed": 25,
+        "sources": {
+          "standard (by package and pin count)": 6,
+          "symbol library": 19
+        },
+        "without": [],
+        "placeholder": [],
+        "not_in_library": []
+      },
+      "routing_ends": 0,
+      "preview_error": null,
+      "pcb_readiness": {
+        "footprint_properties_complete": true,
+        "ready": false,
+        "missing": [],
+        "readback_mismatches": [],
+        "needs_review": [
+          "J1",
+          "P1",
+          "P2",
+          "R3",
+          "R5",
+          "U43"
+        ],
+        "not_in_library": [],
+        "native_pcb_netlisting_verified": false,
+        "scope": "Footprint properties and library availability; physical package suitability requires review"
+      },
+      "corrections": []
+    },
+    "seconds": 75.09
+  },
+  {
+    "case": "S1",
+    "step": "open Capture",
+    "status": "passed",
+    "detail": "Capture PID 110908, window OrCAD X Professional Plus, design lock SOAK-SAMPLE-1_JPG-1-1796078471699002500.DSNlck",
+    "seconds": 23.186
+  },
+  {
+    "case": "S1",
+    "step": "close Capture",
+    "status": "passed",
+    "detail": {
+      "closed_pids": [
+        110908
+      ],
+      "forced_pids": [
+        110908
+      ]
+    },
+    "seconds": 16.228
+  },
+  {
+    "case": "S1",
+    "step": "native PCB netlist and graph audit",
+    "status": "passed",
+    "detail": {
+      "audit": {
+        "passed": true,
+        "expected_nets": 184,
+        "actual_nets": 184,
+        "matched_nets": 184,
+        "expected_pins": 292,
+        "actual_pins": 292,
+        "matched_pins": 292,
+        "missing_pins": [],
+        "extra_pins": [],
+        "regrouped_pins": [],
+        "renamed_nets": [],
+        "missing_nets": [],
+        "extra_nets": [],
+        "name_readback": {
+          "passed": true,
+          "expected_nets": 184,
+          "actual_nets": 184,
+          "matched_nets": 184,
+          "expected_pins": 292,
+          "actual_pins": 292,
+          "matched_pins": 292,
+          "missing_pins": [],
+          "extra_pins": [],
+          "regrouped_pins": [],
+          "renamed_nets": [],
+          "missing_nets": [],
+          "extra_nets": []
+        }
+      },
+      "native_seconds": 0.36,
+      "warnings": [
+        "#1 WARNING(ORCAP-36006): Part Name \"OBS_J1_BLKCON100VHTM2OEW20040_CONNECTOR\" is renamed to \"OBS_J1_BLKCON100VHTM2OEW20040_C\".",
+        "#2 WARNING(ORCAP-36006): Part Name \"OBS_U10_DIP10020W300L1050_74F244\" is renamed to \"OBS_U10_DIP10020W300L1050_74F24\".",
+        "#3 WARNING(ORCAP-36006): Part Name \"OBS_U11_DIP10020W300L1050_74F374\" is renamed to \"OBS_U11_DIP10020W300L1050_74F37\".",
+        "#4 WARNING(ORCAP-36006): Part Name \"OBS_U12_DIP10020W300L1050_74F374\" is renamed to \"OBS_U12_DIP10020W300L1050_74F37\".",
+        "#5 WARNING(ORCAP-36006): Part Name \"OBS_U62_DIP10016W300L900_74LS298\" is renamed to \"OBS_U62_DIP10016W300L900_74LS29\".",
+        "#6 WARNING(ORCAP-36006): Part Name \"OBS_U64_DIP10016W300L900_74LS298\" is renamed to \"OBS_U64_DIP10016W300L900_74LS29\".",
+        "#7 WARNING(ORCAP-36006): Part Name \"OBS_U73_DIP10016W300L900_74LS298\" is renamed to \"OBS_U73_DIP10016W300L900_74LS29\".",
+        "#8 WARNING(ORCAP-36006): Part Name \"OBS_U74_DIP10016W300L900_74LS298\" is renamed to \"OBS_U74_DIP10016W300L900_74LS29\".",
+        "#9 WARNING(ORCAP-36006): Part Name \"OBS_U85_DIP10020W300L1050_74F240\" is renamed to \"OBS_U85_DIP10020W300L1050_74F24\"."
+      ],
+      "download_bytes": {
+        "pstxnet": 69247,
+        "kicad_xml": 20886
+      }
+    },
+    "seconds": 0.603
+  },
+  {
+    "case": "S3",
+    "step": "upload",
+    "status": "passed",
+    "detail": {
+      "bytes": 5332148
+    },
+    "seconds": 0.027
+  },
+  {
+    "case": "S3",
+    "step": "fresh recognition",
+    "status": "passed",
+    "detail": {
+      "parts": 43,
+      "nets": 295,
+      "assigned_pins": 520,
+      "warnings": [
+        "Recognized 43 parts and 520 pin connections in 295 nets. Check them against the source before generating the design.",
+        "Input assessment: clear scan (9917 px, text ~26 px); no enhancement needed.",
+        "References read again beside their part numbers: U35, U7, U84, U89. Check them.",
+        "U32: no exact catalog package for 29520; physical pin numbers require source review.",
+        "U29: no exact catalog package for UNKNOWN; physical pin numbers require source review.",
+        "U36: no exact catalog package for 74F163; physical pin numbers require source review.",
+        "U33: no exact catalog package for 29520; physical pin numbers require source review.",
+        "U83: no exact catalog package for 74BCI2244; physical pin numbers require source review.",
+        "U54: no exact catalog package for UNKNOWN; physical pin numbers require source review.",
+        "U27: no exact catalog package for UNKNOWN; physical pin numbers require source review.",
+        "U20: no exact catalog package for UNKNOWN; physical pin numbers require source review.",
+        "U21: no exact catalog package for UNKNOWN; physical pin numbers require source review.",
+        "U4: no exact catalog package for 74F161; physical pin numbers require source review.",
+        "U6: no exact catalog package for 74F161; physical pin numbers require source review.",
+        "U8: no exact catalog package for 74F161; physical pin numbers require source review.",
+        "U35: no exact catalog package for 74F163; physical pin numbers require source review.",
+        "U7: no exact catalog package for 74F161; physical pin numbers require source review.",
+        "U84: no exact catalog package for 74F161; physical pin numbers require source review.",
+        "11 pin numbers completed from the numbering along their body edge (e.g. U20:13->12, U27:82->2, U29:6->8, U33:20->19, U33:4->5). Check them.",
+        "13 faint pin numbers taken from other copies of the same part drawn identically (e.g. 13->14, 6->16, 8->13, 75->15, 119->19). Check them.",
+        "One or more configured RoI helpers were unavailable. Unresolved crop interpretations were retained for review.",
+        "U1 pin 4 was read on two different wires; kept the first. Check it.",
+        "U24 pin 9 was read on two different wires; kept the first. Check it.",
+        "U68 pin 3 was read on two different wires; kept the first. Check it.",
+        "U27 pin 7 was read on two different wires; kept the first. Check it.",
+        "U91 pin 5 was read on two different wires; kept the first. Check it.",
+        "U86 pin 7 was read on two different wires; kept the first. Check it.",
+        "U86 pin 19 was read on two different wires; kept the first. Check it.",
+        "U91 pin 1 was read on two different wires; kept the first. Check it.",
+        "U91 pin 2 was read on two different wires; kept the first. Check it.",
+        "U38 pin 9 was read on two different wires; kept the first. Check it.",
+        "U4 pin 5 was read on two different wires; kept the first. Check it.",
+        "U4 pin 5 was read on two different wires; kept the first. Check it.",
+        "U8 pin 14 was read on two different wires; kept the first. Check it.",
+        "U6 pin 5 was read on two different wires; kept the first. Check it.",
+        "U8 pin 13 was read on two different wires; kept the first. Check it.",
+        "U8 pin 14 was read on two different wires; kept the first. Check it.",
+        "U33 pin 3 was read on two different wires; kept the first. Check it.",
+        "U30 pin 14 was read on two different wires; kept the first. Check it.",
+        "U31 pin 3 was read on two different wires; kept the first. Check it.",
+        "U31 pin 13 was read on two different wires; kept the first. Check it.",
+        "U3 pin 1 was read on two different wires; kept the first. Check it.",
+        "U1 pin 3 was read on two different wires; kept the first. Check it.",
+        "U26 pin 12 was read on two different wires; kept the first. Check it.",
+        "U24 pin 9 was read on two different wires; kept the first. Check it.",
+        "U3 pin 1 was read on two different wires; kept the first. Check it.",
+        "U31 pin 7 was read on two different wires; kept the first. Check it.",
+        "U31 pin 7 was read on two different wires; kept the first. Check it.",
+        "U31 pin 7 was read on two different wires; kept the first. Check it.",
+        "U72 pin 1 was read on two different wires; kept the first. Check it.",
+        "U72 pin 1 was read on two different wires; kept the first. Check it.",
+        "U1 pin 7 was read on two different wires; kept the first. Check it.",
+        "U86 pin 7 was read on two different wires; kept the first. Check it.",
+        "U86 pin 9 was read on two different wires; kept the first. Check it.",
+        "U1 pin 11 was read on two different wires; kept the first. Check it.",
+        "R7 pin 1 was read on two different wires; kept the first. Check it.",
+        "U91 pin 169 was read on two different wires; kept the first. Check it.",
+        "U91 pin 169 was read on two different wires; kept the first. Check it.",
+        "U60 pin 11 was read on two different wires; kept the first. Check it.",
+        "U87 pin 6 was read on two different wires; kept the first. Check it.",
+        "U60 pin 5 was read on two different wires; kept the first. Check it.",
+        "U60 pin 11 was read on two different wires; kept the first. Check it.",
+        "U1 pin 7 was read on two different wires; kept the first. Check it.",
+        "U1 pin 3 was read on two different wires; kept the first. Check it.",
+        "U60 pin 6 was read on two different wires; kept the first. Check it.",
+        "U60 pin 8 was read on two different wires; kept the first. Check it.",
+        "U60 pin 12 was read on two different wires; kept the first. Check it.",
+        "U8 pin 14 was read on two different wires; kept the first. Check it.",
+        "U85 pin 1 was read on two different wires; kept the first. Check it.",
+        "U3 pin 1 was read on two different wires; kept the first. Check it.",
+        "U60 pin 5 was read on two different wires; kept the first. Check it.",
+        "U3 pin 13 was read on two different wires; kept the first. Check it.",
+        "U3 pin 2 was read on two different wires; kept the first. Check it.",
+        "U3 pin 15 was read on two different wires; kept the first. Check it.",
+        "U3 pin 4 was read on two different wires; kept the first. Check it.",
+        "U72 pin 1 was read on two different wires; kept the first. Check it.",
+        "U60 pin 2 was read on two different wires; kept the first. Check it.",
+        "U26 pin 7 was read on two different wires; kept the first. Check it.",
+        "U33 pin 3 was read on two different wires; kept the first. Check it.",
+        "U32 pin 2 was read on two different wires; kept the first. Check it.",
+        "U3 pin 1 was read on two different wires; kept the first. Check it.",
+        "177 pins connect to nothing else that was recognized; review them.",
+        "15 local pin/label observations recovered; review highlighted source evidence.",
+        "Unresolved reference or value for: U20, U21, U27, U29, U54."
+      ],
+      "runtime": {
+        "state": "completed",
+        "device": "cuda",
+        "gpu_verified": true,
+        "elapsed_seconds": 134.3360879421234,
+        "progress": {
+          "phase": "checking",
+          "parts_found": 43,
+          "pins_read": 514,
+          "nets_traced": 291
+        }
+      },
+      "intake": {
+        "text_lines": 471,
+        "text_reads": 9,
+        "text_height_px": 62.0,
+        "skew_degrees": -0.06,
+        "quality": {
+          "ink_fraction": 0.0615,
+          "line_fraction": 0.02504,
+          "line_share_of_ink": 0.407,
+          "colourfulness": 0.0,
+          "sharpness": 1020.0
+        },
+        "source_size": [
+          9917,
+          7016
+        ],
+        "source_format": "JPEG",
+        "source_mode": "RGB"
+      }
+    },
+    "seconds": 144.066
+  },
+  {
+    "case": "S3",
+    "step": "save review",
+    "status": "passed",
+    "detail": {
+      "parts": 43,
+      "nets": 295
+    },
+    "seconds": 2.568
+  },
+  {
+    "case": "S3",
+    "step": "DSN export and readback",
+    "status": "passed",
+    "detail": {
+      "verification": "43 parts, 520 pins verified",
+      "footprints": {
+        "assigned": 43,
+        "total": 43,
+        "placed": 43,
+        "sources": {
+          "standard (by package and pin count)": 23,
+          "symbol library": 18,
+          "placeholder header (review)": 2
+        },
+        "without": [],
+        "placeholder": [
+          "U28",
+          "U86"
+        ],
+        "not_in_library": []
+      },
+      "routing_ends": 0,
+      "preview_error": null,
+      "pcb_readiness": {
+        "footprint_properties_complete": true,
+        "ready": false,
+        "missing": [],
+        "readback_mismatches": [],
+        "needs_review": [
+          "P1",
+          "P2",
+          "R1",
+          "R12",
+          "R13",
+          "R6",
+          "R7",
+          "R9",
+          "U20",
+          "U21",
+          "U27",
+          "U28",
+          "U29",
+          "U32",
+          "U33",
+          "U35",
+          "U36",
+          "U4",
+          "U54",
+          "U6",
+          "U7",
+          "U8",
+          "U83",
+          "U84",
+          "U86"
+        ],
+        "not_in_library": [],
+        "native_pcb_netlisting_verified": false,
+        "scope": "Footprint properties and library availability; physical package suitability requires review"
+      },
+      "corrections": []
+    },
+    "seconds": 35.619
+  },
+  {
+    "case": "S3",
+    "step": "open Capture",
+    "status": "passed",
+    "detail": "Capture PID 106004, window OrCAD X Professional Plus, design lock SOAK-SAMPLE-3_JPG-3-1796078959595993000.DSNlck",
+    "seconds": 14.12
+  },
+  {
+    "case": "S3",
+    "step": "close Capture",
+    "status": "passed",
+    "detail": {
+      "closed_pids": [
+        106004
+      ],
+      "forced_pids": []
+    },
+    "seconds": 10.795
+  },
+  {
+    "case": "S3",
+    "step": "native PCB netlist and graph audit",
+    "status": "passed",
+    "detail": {
+      "audit": {
+        "passed": true,
+        "expected_nets": 295,
+        "actual_nets": 295,
+        "matched_nets": 295,
+        "expected_pins": 520,
+        "actual_pins": 520,
+        "matched_pins": 520,
+        "missing_pins": [],
+        "extra_pins": [],
+        "regrouped_pins": [],
+        "renamed_nets": [],
+        "missing_nets": [],
+        "extra_nets": [],
+        "name_readback": {
+          "passed": true,
+          "expected_nets": 295,
+          "actual_nets": 295,
+          "matched_nets": 295,
+          "expected_pins": 520,
+          "actual_pins": 520,
+          "matched_pins": 520,
+          "missing_pins": [],
+          "extra_pins": [],
+          "regrouped_pins": [],
+          "renamed_nets": [],
+          "missing_nets": [],
+          "extra_nets": []
+        }
+      },
+      "native_seconds": 0.454,
+      "warnings": [
+        "#1 WARNING(ORCAP-36006): Part Name \"OBS_U23_DIP10020W300L1050_74F374\" is renamed to \"OBS_U23_DIP10020W300L1050_74F37\".",
+        "#2 WARNING(ORCAP-36006): Part Name \"OBS_U24_DIP10020W300L1050_74F374\" is renamed to \"OBS_U24_DIP10020W300L1050_74F37\".",
+        "#3 WARNING(ORCAP-36006): Part Name \"OBS_U26_DIP10020W300L1050_74F374\" is renamed to \"OBS_U26_DIP10020W300L1050_74F37\".",
+        "#4 WARNING(ORCAP-36006): Part Name \"OBS_U28_BLKCON100VHTM2OEW20012_4000\" is renamed to \"OBS_U28_BLKCON100VHTM2OEW20012_\".",
+        "#5 WARNING(ORCAP-36006): Part Name \"OBS_U30_DIP10020W300L1050_74F244\" is renamed to \"OBS_U30_DIP10020W300L1050_74F24\".",
+        "#6 WARNING(ORCAP-36006): Part Name \"OBS_U31_DIP10020W300L1050_74F244\" is renamed to \"OBS_U31_DIP10020W300L1050_74F24\".",
+        "#7 WARNING(ORCAP-36006): Part Name \"OBS_U34_DIP10020W300L1050_74F244\" is renamed to \"OBS_U34_DIP10020W300L1050_74F24\".",
+        "#8 WARNING(ORCAP-36006): Part Name \"OBS_U38_DIP10020W300L1050_74F374\" is renamed to \"OBS_U38_DIP10020W300L1050_74F37\".",
+        "#9 WARNING(ORCAP-36006): Part Name \"OBS_U60_DIP10020W300L1050_74F240\" is renamed to \"OBS_U60_DIP10020W300L1050_74F24\".",
+        "#10 WARNING(ORCAP-36006): Part Name \"OBS_U68_DIP10016W300L900_74LS298\" is renamed to \"OBS_U68_DIP10016W300L900_74LS29\".",
+        "#11 WARNING(ORCAP-36006): Part Name \"OBS_U69_DIP10016W300L900_74LS298\" is renamed to \"OBS_U69_DIP10016W300L900_74LS29\".",
+        "#12 WARNING(ORCAP-36006): Part Name \"OBS_U85_DIP10020W300L1050_74F240\" is renamed to \"OBS_U85_DIP10020W300L1050_74F24\".",
+        "#13 WARNING(ORCAP-36006): Part Name \"OBS_U86_BLKCON100VHTM2OEW20012_4000\" is renamed to \"OBS_U86_BLKCON100VHTM2OEW20012_\".",
+        "#14 WARNING(ORCAP-36006): Part Name \"OBS_U87_DIP10020W300L1050_74F244\" is renamed to \"OBS_U87_DIP10020W300L1050_74F24\".",
+        "#15 WARNING(ORCAP-36006): Part Name \"OBS_U91_DIP10016W300L900_74LS298\" is renamed to \"OBS_U91_DIP10016W300L900_74LS29\"."
+      ],
+      "download_bytes": {
+        "pstxnet": 118292,
+        "kicad_xml": 35354
+      }
+    },
+    "seconds": 0.762
+  },
+  {
+    "case": "S4",
+    "step": "upload",
+    "status": "passed",
+    "detail": {
+      "bytes": 5821342
+    },
+    "seconds": 0.017
+  },
+  {
+    "case": "S4",
+    "step": "fresh recognition",
+    "status": "passed",
+    "detail": {
+      "parts": 25,
+      "nets": 168,
+      "assigned_pins": 293,
+      "warnings": [
+        "Recognized 25 parts and 293 pin connections in 168 nets. Check them against the source before generating the design.",
+        "Input assessment: clear scan (9917 px, text ~31 px); no enhancement needed.",
+        "References read again beside their part numbers: U17. Check them.",
+        "U31: no exact catalog package for AM291C; physical pin numbers require source review.",
+        "U40: no exact catalog package for 74F103; physical pin numbers require source review.",
+        "U13: no exact catalog package for UNKNOWN; physical pin numbers require source review.",
+        "U15: no exact catalog package for UNKNOWN; physical pin numbers require source review.",
+        "U2: no exact catalog package for UNKNOWN; physical pin numbers require source review.",
+        "U3: no exact catalog package for UNKNOWN; physical pin numbers require source review.",
+        "U1: no exact catalog package for UNKNOWN; physical pin numbers require source review.",
+        "4 pin numbers completed from the numbering along their body edge (e.g. U2:12->7, U25:15->13, U3:10->12, U3:10->11). Check them.",
+        "7 faint pin numbers taken from other copies of the same part drawn identically (e.g. 5->7, ?->3, 10->12, ?->14, 41->6). Check them.",
+        "Pin digits split into their adjacent net labels recovered by both OCR readers: U31:1->19. Check them.",
+        "Clipped pin digits reread by both OCR readers at two crop widths and checked against library pin numbers: U31:68->38. Check them.",
+        "One or more configured RoI helpers were unavailable. Unresolved crop interpretations were retained for review.",
+        "U13 pin 19 was read on two different wires; kept the first. Check it.",
+        "U2 pin 19 was read on two different wires; kept the first. Check it.",
+        "U15 pin 19 was read on two different wires; kept the first. Check it.",
+        "U39 pin 1 was read on two different wires; kept the first. Check it.",
+        "U33 pin 15 was read on two different wires; kept the first. Check it.",
+        "U31 pin 33 was read on two different wires; kept the first. Check it.",
+        "U31 pin 22 was read on two different wires; kept the first. Check it.",
+        "U38 pin 10 was read on two different wires; kept the first. Check it.",
+        "U2 pin 11 was read on two different wires; kept the first. Check it.",
+        "U34 pin 7 was read on two different wires; kept the first. Check it.",
+        "U15 pin 19 was read on two different wires; kept the first. Check it.",
+        "U25 pin 4 was read on two different wires; kept the first. Check it.",
+        "U40 pin 4 was read on two different wires; kept the first. Check it.",
+        "U25 pin 98 was read on two different wires; kept the first. Check it.",
+        "U25 pin 98 was read on two different wires; kept the first. Check it.",
+        "U33 pin 151 was read on two different wires; kept the first. Check it.",
+        "U39 pin 9 was read on two different wires; kept the first. Check it.",
+        "U17 pin 17 was read on two different wires; kept the first. Check it.",
+        "U19 pin 1 was read on two different wires; kept the first. Check it.",
+        "98 pins connect to nothing else that was recognized; review them.",
+        "9 local pin/label observations recovered; review highlighted source evidence.",
+        "U40: read '74F103', corrected to catalog part 74F10 (one extra character; package fits the pins read).",
+        "Unresolved reference or value for: U1, U13, U15, U2, U3."
+      ],
+      "runtime": {
+        "state": "completed",
+        "device": "cuda",
+        "gpu_verified": true,
+        "elapsed_seconds": 100.91840386390686,
+        "progress": {
+          "phase": "checking",
+          "parts_found": 26,
+          "pins_read": 289,
+          "nets_traced": 162
+        }
+      },
+      "intake": {
+        "text_lines": 270,
+        "text_reads": 5,
+        "text_height_px": 70.2,
+        "skew_degrees": 0.11,
+        "quality": {
+          "ink_fraction": 0.0747,
+          "line_fraction": 0.03807,
+          "line_share_of_ink": 0.51,
+          "colourfulness": 0.0,
+          "sharpness": 1020.0
+        },
+        "source_size": [
+          9917,
+          7016
+        ],
+        "source_format": "JPEG",
+        "source_mode": "RGB"
+      }
+    },
+    "seconds": 109.133
+  },
+  {
+    "case": "S4",
+    "step": "save review",
+    "status": "passed",
+    "detail": {
+      "parts": 25,
+      "nets": 168
+    },
+    "seconds": 2.351
+  },
+  {
+    "case": "S4",
+    "step": "DSN export and readback",
+    "status": "passed",
+    "detail": {
+      "verification": "25 parts, 293 pins verified",
+      "footprints": {
+        "assigned": 25,
+        "total": 25,
+        "placed": 25,
+        "sources": {
+          "standard (by package and pin count)": 13,
+          "symbol library": 12
+        },
+        "without": [],
+        "placeholder": [],
+        "not_in_library": []
+      },
+      "routing_ends": 0,
+      "preview_error": null,
+      "pcb_readiness": {
+        "footprint_properties_complete": true,
+        "ready": false,
+        "missing": [],
+        "readback_mismatches": [],
+        "needs_review": [
+          "J1",
+          "P1",
+          "P2",
+          "R11",
+          "R13",
+          "R18",
+          "R20",
+          "U1",
+          "U13",
+          "U15",
+          "U2",
+          "U3",
+          "U31"
+        ],
+        "not_in_library": [],
+        "native_pcb_netlisting_verified": false,
+        "scope": "Footprint properties and library availability; physical package suitability requires review"
+      },
+      "corrections": []
+    },
+    "seconds": 25.112
+  },
+  {
+    "case": "S4",
+    "step": "open Capture",
+    "status": "passed",
+    "detail": "Capture PID 111600, window OrCAD X Professional Plus, design lock SOAK-SAMPLE-4_JPG-4-1796079314112595700.DSNlck",
+    "seconds": 10.546
+  },
+  {
+    "case": "S4",
+    "step": "close Capture",
+    "status": "passed",
+    "detail": {
+      "closed_pids": [
+        111600
+      ],
+      "forced_pids": [
+        111600
+      ]
+    },
+    "seconds": 15.463
+  },
+  {
+    "case": "S4",
+    "step": "native PCB netlist and graph audit",
+    "status": "passed",
+    "detail": {
+      "audit": {
+        "passed": true,
+        "expected_nets": 168,
+        "actual_nets": 168,
+        "matched_nets": 168,
+        "expected_pins": 293,
+        "actual_pins": 293,
+        "matched_pins": 293,
+        "missing_pins": [],
+        "extra_pins": [],
+        "regrouped_pins": [],
+        "renamed_nets": [],
+        "missing_nets": [],
+        "extra_nets": [],
+        "name_readback": {
+          "passed": true,
+          "expected_nets": 168,
+          "actual_nets": 168,
+          "matched_nets": 168,
+          "expected_pins": 293,
+          "actual_pins": 293,
+          "matched_pins": 293,
+          "missing_pins": [],
+          "extra_pins": [],
+          "regrouped_pins": [],
+          "renamed_nets": [],
+          "missing_nets": [],
+          "extra_nets": []
+        }
+      },
+      "native_seconds": 0.625,
+      "warnings": [
+        "#1 WARNING(ORCAP-36006): Part Name \"OBS_J1_BLKCON100VHTM2OEW20040_CONNECTOR\" is renamed to \"OBS_J1_BLKCON100VHTM2OEW20040_C\".",
+        "#2 WARNING(ORCAP-36006): Part Name \"OBS_U25_DIP10020W300L1050_74F240\" is renamed to \"OBS_U25_DIP10020W300L1050_74F24\".",
+        "#3 WARNING(ORCAP-36006): Part Name \"OBS_U33_DIP10020W300L1050_74F240\" is renamed to \"OBS_U33_DIP10020W300L1050_74F24\".",
+        "#4 WARNING(ORCAP-36006): Part Name \"OBS_U34_DIP10020W300L1050_74F240\" is renamed to \"OBS_U34_DIP10020W300L1050_74F24\"."
+      ],
+      "download_bytes": {
+        "pstxnet": 67236,
+        "kicad_xml": 20271
+      }
+    },
+    "seconds": 0.781
+  },
+  {
+    "case": "S5",
+    "step": "upload",
+    "status": "passed",
+    "detail": {
+      "bytes": 4916634
+    },
+    "seconds": 0.026
+  },
+  {
+    "case": "S5",
+    "step": "fresh recognition",
+    "status": "passed",
+    "detail": {
+      "parts": 27,
+      "nets": 156,
+      "assigned_pins": 264,
+      "warnings": [
+        "Recognized 27 parts and 264 pin connections in 156 nets. Check them against the source before generating the design.",
+        "Input assessment: scan with small text (~24 px); upscaled 1.7x automatically.",
+        "Scan deskewed by 0.28 degrees.",
+        "References read again beside their part numbers: U58, U59, U61. Check them.",
+        "U54: no exact catalog package for 54321; physical pin numbers require source review.",
+        "U22: no exact catalog package for 2148; physical pin numbers require source review.",
+        "U21: no exact catalog package for 2148; physical pin numbers require source review.",
+        "U53: no exact catalog package for UNKNOWN; physical pin numbers require source review.",
+        "U35: no exact catalog package for UNKNOWN; physical pin numbers require source review.",
+        "U10: no exact catalog package for 2148; physical pin numbers require source review.",
+        "10 pin numbers completed from the numbering along their body edge (e.g. U35:10->12, U35:10->11, U37:6->5, U53:?->9, U53:?->8). Check them.",
+        "3 faint pin numbers taken from other copies of the same part drawn identically (e.g. 5->6, 13->12, 7->4). Check them.",
+        "One or more configured RoI helpers were unavailable. Unresolved crop interpretations were retained for review.",
+        "U8 pin 4 was read on two different wires; kept the first. Check it.",
+        "U36 pin 23 was read on two different wires; kept the first. Check it.",
+        "U22 pin 10 was read on two different wires; kept the first. Check it.",
+        "U49 pin 2 was read on two different wires; kept the first. Check it.",
+        "U49 pin 2 was read on two different wires; kept the first. Check it.",
+        "U4 pin 1 was read on two different wires; kept the first. Check it.",
+        "U49 pin 19 was read on two different wires; kept the first. Check it.",
+        "U37 pin 7 was read on two different wires; kept the first. Check it.",
+        "U4 pin 1 was read on two different wires; kept the first. Check it.",
+        "U37 pin 7 was read on two different wires; kept the first. Check it.",
+        "U37 pin 19 was read on two different wires; kept the first. Check it.",
+        "U64 pin 3 was read on two different wires; kept the first. Check it.",
+        "U64 pin 6 was read on two different wires; kept the first. Check it.",
+        "U19 pin 1 was read on two different wires; kept the first. Check it.",
+        "U19 pin 1 was read on two different wires; kept the first. Check it.",
+        "U8 pin 1 was read on two different wires; kept the first. Check it.",
+        "U4 pin 1 was read on two different wires; kept the first. Check it.",
+        "U4 pin 1 was read on two different wires; kept the first. Check it.",
+        "U4 pin 1 was read on two different wires; kept the first. Check it.",
+        "U54 pin 1 was read on two different wires; kept the first. Check it.",
+        "U21 pin 121 was read on two different wires; kept the first. Check it.",
+        "U54 pin 9 was read on two different wires; kept the first. Check it.",
+        "U49 pin 6 was read on two different wires; kept the first. Check it.",
+        "U19 pin 1 was read on two different wires; kept the first. Check it.",
+        "U22 pin 10 was read on two different wires; kept the first. Check it.",
+        "U4 pin 1 was read on two different wires; kept the first. Check it.",
+        "U17 pin 10 was read on two different wires; kept the first. Check it.",
+        "U37 pin 19 was read on two different wires; kept the first. Check it.",
+        "U64 pin 5 was read on two different wires; kept the first. Check it.",
+        "U64 pin 6 was read on two different wires; kept the first. Check it.",
+        "U8 pin 7 was read on two different wires; kept the first. Check it.",
+        "U19 pin 3 was read on two different wires; kept the first. Check it.",
+        "U8 pin 9 was read on two different wires; kept the first. Check it.",
+        "U19 pin 3 was read on two different wires; kept the first. Check it.",
+        "U19 pin 1 was read on two different wires; kept the first. Check it.",
+        "U4 pin 1 was read on two different wires; kept the first. Check it.",
+        "U54 pin 1 was read on two different wires; kept the first. Check it.",
+        "U5 pin 4 was read on two different wires; kept the first. Check it.",
+        "U54 pin 1 was read on two different wires; kept the first. Check it.",
+        "U54 pin 9 was read on two different wires; kept the first. Check it.",
+        "U36 pin 11 was read on two different wires; kept the first. Check it.",
+        "U60 pin 1 was read on two different wires; kept the first. Check it.",
+        "Connector pin J1-40 has no wire next to it.",
+        "90 pins connect to nothing else that was recognized; review them.",
+        "4 local pin/label observations recovered; review highlighted source evidence.",
+        "2 provisional isolated terminals require source review before electrical use.",
+        "Unresolved reference or value for: U35, U53."
+      ],
+      "runtime": {
+        "state": "completed",
+        "device": "cuda",
+        "gpu_verified": true,
+        "elapsed_seconds": 113.50090050697327,
+        "progress": {
+          "phase": "checking",
+          "parts_found": 27,
+          "pins_read": 267,
+          "nets_traced": 152
+        }
+      },
+      "intake": {
+        "text_lines": 174,
+        "text_reads": 3,
+        "text_height_px": 57.8,
+        "skew_degrees": 0.18,
+        "quality": {
+          "ink_fraction": 0.0599,
+          "line_fraction": 0.03577,
+          "line_share_of_ink": 0.597,
+          "colourfulness": 0.0,
+          "sharpness": 1020.0
+        },
+        "source_size": [
+          9917,
+          7016
+        ],
+        "source_format": "JPEG",
+        "source_mode": "RGB"
+      }
+    },
+    "seconds": 121.364
+  },
+  {
+    "case": "S5",
+    "step": "save review",
+    "status": "passed",
+    "detail": {
+      "parts": 27,
+      "nets": 156
+    },
+    "seconds": 3.538
+  },
+  {
+    "case": "S5",
+    "step": "DSN export and readback",
+    "status": "passed",
+    "detail": {
+      "verification": "27 parts, 264 pins verified",
+      "footprints": {
+        "assigned": 27,
+        "total": 27,
+        "placed": 27,
+        "sources": {
+          "standard (by package and pin count)": 10,
+          "symbol library": 16,
+          "placeholder header (review)": 1
+        },
+        "without": [],
+        "placeholder": [
+          "U54"
+        ],
+        "not_in_library": []
+      },
+      "routing_ends": 0,
+      "preview_error": null,
+      "pcb_readiness": {
+        "footprint_properties_complete": true,
+        "ready": false,
+        "missing": [],
+        "readback_mismatches": [],
+        "needs_review": [
+          "J1",
+          "P1",
+          "P2",
+          "R12",
+          "R19",
+          "U10",
+          "U21",
+          "U22",
+          "U35",
+          "U53",
+          "U54"
+        ],
+        "not_in_library": [],
+        "native_pcb_netlisting_verified": false,
+        "scope": "Footprint properties and library availability; physical package suitability requires review"
+      },
+      "corrections": []
+    },
+    "seconds": 34.341
+  },
+  {
+    "case": "S5",
+    "step": "open Capture",
+    "status": "passed",
+    "detail": "Capture PID 114640, window OrCAD X Professional Plus, design lock SOAK-SAMPLE-5_JPG-5-1796079780709535700.DSNlck",
+    "seconds": 11.556
+  },
+  {
+    "case": "S5",
+    "step": "close Capture",
+    "status": "passed",
+    "detail": {
+      "closed_pids": [
+        114640
+      ],
+      "forced_pids": []
+    },
+    "seconds": 9.602
+  },
+  {
+    "case": "S5",
+    "step": "native PCB netlist and graph audit",
+    "status": "passed",
+    "detail": {
+      "audit": {
+        "passed": true,
+        "expected_nets": 156,
+        "actual_nets": 156,
+        "matched_nets": 156,
+        "expected_pins": 264,
+        "actual_pins": 264,
+        "matched_pins": 264,
+        "missing_pins": [],
+        "extra_pins": [],
+        "regrouped_pins": [],
+        "renamed_nets": [],
+        "missing_nets": [],
+        "extra_nets": [],
+        "name_readback": {
+          "passed": true,
+          "expected_nets": 156,
+          "actual_nets": 156,
+          "matched_nets": 156,
+          "expected_pins": 264,
+          "actual_pins": 264,
+          "matched_pins": 264,
+          "missing_pins": [],
+          "extra_pins": [],
+          "regrouped_pins": [],
+          "renamed_nets": [],
+          "missing_nets": [],
+          "extra_nets": []
+        }
+      },
+      "native_seconds": 0.344,
+      "warnings": [
+        "#1 WARNING(ORCAP-36006): Part Name \"OBS_J1_BLKCON100VHTM2OEW20040_CONNECTOR\" is renamed to \"OBS_J1_BLKCON100VHTM2OEW20040_C\".",
+        "#2 WARNING(ORCAP-36006): Part Name \"OBS_U36_DIP10024W300L1250_74F181\" is renamed to \"OBS_U36_DIP10024W300L1250_74F18\".",
+        "#3 WARNING(ORCAP-36006): Part Name \"OBS_U37_DIP10024W300L1250_74F181\" is renamed to \"OBS_U37_DIP10024W300L1250_74F18\".",
+        "#4 WARNING(ORCAP-36006): Part Name \"OBS_U49_DIP10024W300L1250_74F181\" is renamed to \"OBS_U49_DIP10024W300L1250_74F18\".",
+        "#5 WARNING(ORCAP-36006): Part Name \"OBS_U50_DIP10024W300L1250_74F181\" is renamed to \"OBS_U50_DIP10024W300L1250_74F18\".",
+        "#6 WARNING(ORCAP-36006): Part Name \"OBS_U54_BLKCON100VHTM2OEW20026_54321\" is renamed to \"OBS_U54_BLKCON100VHTM2OEW20026_\"."
+      ],
+      "download_bytes": {
+        "pstxnet": 61189,
+        "kicad_xml": 18974
+      }
+    },
+    "seconds": 0.723
+  }
+]

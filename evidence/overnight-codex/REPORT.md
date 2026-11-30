@@ -6,7 +6,7 @@ Branch `repair/main-plan`, started at `demo-v0.4` (`90b99fb`) on 30 November 202
 | --- | --- | --- | --- |
 | 1. Saved recognition | Partial | Added JSON + matching sheet import. The sheet opens locally, while project backup and source validation run in the background. Autosave and explicit save use the resulting revision. Fixed a Windows SQLite session-file lock found during teardown. | Edge used the real review endpoints in-process. S1 0.56 s, S4 0.65 s and S2 0.47 s from **Open review** to the dialog. Images decoded by 0.71 s across all three runs. IC hover, Quick Fix and reopen passed 3/3. Capture open and netlist button checks used fixtures. |
 | 2. Export fidelity audit | Done | The exact exporter preserves reviewed pin IDs and groups. Each reviewed singleton has a labeled stub. Native generation withholds mismatched PCB artifacts. | The licensed rerun matched **802/802 nets and 1,367/1,367 pin assignments** across S1, S3, S4 and S5. DSN export and readback took 20.04–90.27 s per sheet. PCB netlist and comparison took 0.71–1.45 s. [Stage receipts](audit-stages.json) |
-| 3. Fresh live soak | Blocked | The machine had a pre-existing Capture process and intermittent OCR work. The guarded runner prepares an isolated workspace only once the machine is idle. | 0/4 new full-flow runs at this report's checkpoint. Historical S4 live upload after speed changes took 117.7 s. Historical native open and netlist timings are in the demo. [Demo timings](../../DEMO.md#working-flow-timings) |
+| 3. Fresh live soak | Done | All four real app flows completed. The runner closed its own Capture process before netlisting. S1 and S4 required a force-close of the verified session after the normal close timed out. | 4/4 fresh CUDA OCR, 4/4 DSN readbacks, 4/4 native opens and verified closes, and 4/4 PCB comparisons. The PCB files matched 803/803 nets and 1,369/1,369 pin assignments. [Stage receipts](soak-stages.json) |
 | 4. Judge-input robustness | Partial | Generated the six specified copies for each of S1 and S4. The robustness runner retains any returned proposal at the review step. | 12/12 S1/S4 copies passed file-header and format checks. The two source hashes match `demo-v0.4`. Fresh recognition stayed at 0/12. [Variant receipts](variant-headers.json) |
 | 5. Netlist viewer | Done for the viewer and downloads | Search by net, reference or `ref.pin`, show net and pin counts, show native warnings, download exact `pstxnet.dat` bytes and connectivity as KiCad XML. The design archive includes netlists for the current DSN revision. | Edge passed the viewer and both fixture-backed downloads on 3/3 flows. KiCad XML reproduced 121/121 connected nets and 145/145 pins from the old S2 native file, and 162/162 and 287/287 from the old S4 native file. These are XML fidelity checks against native files. |
 | 6. Demo docs | Done | Updated the walkthrough and added a one-page judge cheat sheet. Licensed preflight checks running Capture and OCR jobs before probing. | [Demo](../../DEMO.md) · [Judge cheat sheet](../../JUDGE_CHEATSHEET.md) |
@@ -23,6 +23,21 @@ Each net is one group of exact `ref.pin` assignments. The pin count is the total
 | S5 | 152/156 nets, 260/264 pins | — | 90/90 singleton stubs, 66 multi-pin nets | 156/156 nets, 264/264 pins |
 
 The archived S4 PCB file placed `R11.1`, `R11.2`, `R13.1`, `R13.2`, `R20.1` and `R20.2` in `NC`. The licensed rerun preserved all six as separate nets. Each of the four fresh DSN readbacks and PCB files had zero missing, extra, or regrouped pins. The PCB names also matched the fresh DSN readback. Capture issued 34 `ORCAP-36006` package-name truncation notices. S3 used provisional footprints on U28 and U86, and S5 on U54. These package properties still need review. The archived S2 backup matched 121/121 nets and 145/145 pin assignments. [Pin-level audit](audit-before.json) · [Routing check](routing-check.json) · [Licensed stage receipts](audit-stages.json)
+
+## Fresh OCR soak
+
+One fresh run per clear sheet used the application's real endpoints through an in-process API client and opened the saved design in the licensed desktop application. Times are seconds per stage and exclude shared-machine waits. The test saved the recognition as a review draft and verified the exported electrical memberships against that draft.
+
+| Sheet | Upload | OCR → review proposal | Save review | DSN + readback | Open Capture | Close Capture | PCB + compare | Matched PCB nets / pins |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| S1 | 0.03 | 114.35 | 1.29 | 75.09 | 23.19 | 16.23 | 0.60 | 184/184 · 292/292 |
+| S3 | 0.03 | 144.07 | 2.57 | 35.62 | 14.12 | 10.79 | 0.76 | 295/295 · 520/520 |
+| S4 | 0.02 | 109.13 | 2.35 | 25.11 | 10.55 | 15.46 | 0.78 | 168/168 · 293/293 |
+| S5 | 0.03 | 121.36 | 3.54 | 34.34 | 11.56 | 9.60 | 0.72 | 156/156 · 264/264 |
+
+The four fresh proposals scored **228/245 exact pin checkpoints**, **102/117 annotated parts**, and **99/102 exact values among matched parts**, using `tools/eval/score_review.py` on each raw proposal. Capture emitted 34 package-name truncation notices. The stage receipts contain all 224 returned recognition notices, plus footprint, placement, and native netlist diagnostics. Typical recognition notices flag incomplete package matches, duplicate or inferred pin reads, unavailable ROI helpers, and small-text upscaling on S5. [Soak receipts](soak-stages.json)
+
+In a separate fresh S3 rehearsal, the visible source label established U83 as `74BCT2244`. The review correction from `74BCI2244` took 0.97 s through the review API. The corrected value appeared in the licensed DSN readback and in KiCad XML derived from the native PCB files. The run preserved 295/295 nets and 520/520 assigned pins. The Capture process opened and closed before netlisting. [Source crop](S3-U83-review.jpg) · [Review correction receipts](soak-review-fix-stages.json)
 
 ## Verification and reproduction
 

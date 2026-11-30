@@ -82,7 +82,7 @@ class RecognizerRefusal(RuntimeError):
     pass
 
 
-def run_case(client,mode,sample,source,deadline,rows,workspace):
+def run_case(client,mode,sample,source,deadline,rows,workspace,value_fix=None):
     pid=f'{mode}-{source.stem.replace(" ","-")[:39]}-{sample}-{time.time_ns()}'
     base=f'/projects/{pid}'
     project_path=None
@@ -119,6 +119,8 @@ def run_case(client,mode,sample,source,deadline,rows,workspace):
             if isinstance(message,str) and re.search(r'\b(upload|try|rotate|crop|scan|retry|export|close|resize|sharper)\b',message,re.I):
                 raise RecognizerRefusal(f'HTTP 422: {message}')
         reply=payload(response)
+        if mode=='robust' and (reply.get('edits') or reply.get('output',{}).get('ready')):
+            raise RuntimeError('Recognition applied or exported a judge variant before review.')
         graph=reply.get('proposal')
         if graph is None:
             raise RuntimeError(reply.get('reply') or 'The app returned no review proposal.')
@@ -149,9 +151,20 @@ def run_case(client,mode,sample,source,deadline,rows,workspace):
             response=(client.post(base+'/review/load',json=graph) if mode in ('audit','saved')
                       else client.put(base+'/review',json={'circuit':graph}))
             payload(response)
-            saved=payload(client.get(base+'/review'))['circuit']
-            return saved,{'parts':len(saved['components']),'nets':len(saved['nets'])}
-        graph=step('save review',save)
+            saved=payload(client.get(base+'/review'))
+            return saved,{'parts':len(saved['circuit']['components']),'nets':len(saved['circuit']['nets'])}
+        saved=step('save review',save)
+        graph=saved['circuit']
+
+        if value_fix:
+            def correct_value():
+                ref,replacement=value_fix
+                component=next((part for part in graph['components'] if part['ref']==ref),None)
+                if component is None:raise RuntimeError(f'The review has no {ref} to correct.')
+                before=component['value'];component['value']=replacement
+                edited=payload(client.put(base+'/review',json={'circuit':graph,'expected_revision':saved['revision']}))
+                return edited['circuit'],{'ref':ref,'before':before,'after':replacement,'revision':edited['revision']}
+            graph=step('correct reviewed value',correct_value)
 
         def export():
             response=client.post(base+'/export/orcad-dsn',json={'circuit':graph,'preserve_connections':True})
@@ -211,9 +224,16 @@ def main():
     parser.add_argument('mode',choices=['saved','audit','soak','robust'])
     parser.add_argument('--until',required=True,help='ISO finish time with offset, e.g. 2026-12-01T07:00:00+05:30')
     parser.add_argument('--case',action='append',help='Run only a named case, e.g. S3 or S4/phone-style.jpg.')
+    parser.add_argument('--value-fix',help='Apply a source-checked REF=VALUE correction to a single soak review.')
     args=parser.parse_args()
     deadline=datetime.fromisoformat(args.until)
     if deadline.tzinfo is None:deadline=deadline.replace(tzinfo=ZoneInfo('Asia/Kolkata'))
+    value_fix=None
+    if args.value_fix:
+        ref,separator,value=args.value_fix.partition('=')
+        if args.mode!='soak' or len(args.case or [])!=1 or not separator or not ref or not value:
+            parser.error('--value-fix REF=VALUE requires a single soak --case.')
+        value_fix=(ref,value)
     idle(deadline)
     workspace=HERE/(args.mode+'-'+str(time.time_ns()))
     workspace.mkdir()
@@ -235,7 +255,7 @@ def main():
     with TestClient(app) as client:
         payload(client.get('/auth/dev'))
         for sample,source in cases:
-            try:run_case(client,args.mode,sample,source,deadline,rows,workspace)
+            try:run_case(client,args.mode,sample,source,deadline,rows,workspace,value_fix)
             except RecognizerRefusal:continue
             except (RuntimeError,subprocess.SubprocessError) as error:
                 print(f'{args.mode} {source.name}: {error}',file=sys.stderr,flush=True);failures+=1

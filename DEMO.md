@@ -6,6 +6,8 @@ Show how a clean OrCAD schematic image becomes a circuit proposal that a reviewe
 
 The `demo-v0.4` merge replay used saved OCR reads. It scored **228/245 exact pin checkpoints**, **102/117 annotated parts**, and **99/102 exact values among matched parts** across S1, S3, S4 and S5. The table below records the earlier fresh run and its wiring breakdown. [Merge replay receipt](evidence/merge-20261130/merge-gate.log)
 
+The 1 December live soak reproduced those three scores with fresh CUDA OCR on all four clear sheets. Recognition through the app returned review proposals in **109–144 s**. Each design opened in Capture, the process was closed, and the native PCB netlist matched the saved review. [Fresh soak receipts](evidence/overnight-codex/REPORT.md#fresh-ocr-soak)
+
 | Input | Exact pin checkpoints | Parts found / annotated | Value matches / found | Restricted raw wiring F1 |
 |---|---:|---:|---:|---:|
 | S1 | 54/56 | 24/28 | 24/24 | Undefined (0 truth pairs) |
@@ -67,7 +69,7 @@ Low-resolution whole sheets, phone photos, blurred scans, and 200 dpi scans can 
 2. Use **Compare source → Show ICs** to inspect a part and its observed pins. Correct source-supported errors in **Components** or **Fix on sheet**, then save the review.
 3. Select **OrCAD · exact pins + wires**, confirm the review, and click **Generate & verify OrCAD .DSN**. Show the Capture readback result and any routing or footprint warnings.
 4. Click **Open in OrCAD Capture**. In the Capture project tree, expand the design and **SCHEMATIC1**, then open **PAGE1** to show the schematic.
-5. Keep the design open in Capture. Save any edits you want included, return to the result dialog, and click **Generate netlist**. DeCad runs Capture's native `pstswp.exe` on a private copy of the saved .DSN. For the original exact-pin export revision, the app checks the netlist against the review and the saved DSN readback. A new Capture save produces a separate revision and a notice to review the changes.
+5. Save any edits you want included and close the Capture process you opened. Return to the result dialog and click **Generate netlist**. DeCad runs Capture's native `pstswp.exe` on a private copy of the saved .DSN. For the original exact-pin export revision, the app checks the netlist against the review and the saved DSN readback. A new Capture save produces a separate revision and a notice to review the changes.
 6. Filter the generated netlist by net name, reference or `ref.pin`. Show the net and pin counts, then download **pstxnet.dat** or **KiCad XML**. The design ZIP includes all three native PCB netlist files for the current saved revision once generated. Use **Saved OrCAD design** to reopen the result dialog.
 
 With a strict five-minute slot, disclose the live recognition time and agree on the format up front. Keep a saved review ready to demonstrate the review and export steps if the judge chooses to skip the wait. Use the refused `tools/eval/stress/web/web02.jpg` only if there is time after showing the native netlist. [Recorded refusal and message](evidence/stress-20261130-fallback/web02.jpg.json)
