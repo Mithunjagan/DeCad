@@ -612,10 +612,14 @@ def orcad_preview(pid:str,u:dict=Depends(user)):
 def orcad_download(pid:str,u:dict=Depends(user)):
     out=pdir(u,pid)/'orcad'
     if not out.is_dir() or not any(out.glob('*.DSN')):raise HTTPException(404,'No OrCAD design has been generated for this project.')
+    dsn=next(out.glob('*.DSN'))
+    revision=hashlib.sha256(dsn.read_bytes()).hexdigest()
     buf=io.BytesIO()
     with zipfile.ZipFile(buf,'w',zipfile.ZIP_DEFLATED) as z:
         for f in sorted(out.rglob('*')):
-            if f.is_file() and not f.name.endswith('lck'):z.write(f,arcname=f.relative_to(out).as_posix())
+            rel=f.relative_to(out)
+            if rel.parts[0]=='pcb-netlist' and rel.parts[1:2]!=(revision,):continue
+            if f.is_file() and not f.name.endswith('lck'):z.write(f,arcname=rel.as_posix())
     return Response(buf.getvalue(),media_type='application/zip',headers={'Content-Disposition':f'attachment; filename="{pid}-orcad-dsn.zip"'})
 
 @app.get('/projects/{pid}/orcad/netlist')
@@ -634,7 +638,35 @@ def generate_orcad_netlist(pid:str,u:dict=Depends(user)):
         dsn=out/name if name and Path(name).name==name else None
         if dsn is None or not dsn.is_file():
             raise HTTPException(404,'Generate the OrCAD design first.')
-        return generate(dsn)
+        review=None
+        proof=out/'verification.json'
+        if status.get('sha256') and proof.is_file():
+            verified=json.loads(proof.read_bytes())
+            if verified.get('symbol_mode')=='literal observed pin IDs':
+                review={'revision':status['sha256'],'nets':json.loads((out/'circuit.json').read_bytes())['nets'],
+                        'physical_nets':json.loads((out/'netlist.json').read_bytes())['nets']}
+        return generate(dsn,review)
+
+
+@app.get('/projects/{pid}/orcad/netlist/{revision}/file')
+def download_orcad_netlist(pid:str,revision:str,format:Literal['native','kicad-xml']='native',u:dict=Depends(user)):
+    from .capture_netlist import kicad_xml,read_pstxnet
+    out=pdir(u,pid)/'orcad'
+    if not re.fullmatch('[a-f0-9]{64}',revision):raise HTTPException(404,'No Capture netlist for this design revision.')
+    folder=out/'pcb-netlist'/revision
+    try:
+        native=(folder/'pstxnet.dat').read_bytes()
+        if format=='kicad-xml':
+            parts=(folder/'pstxprt.dat').read_text(encoding='utf-8',errors='replace')
+            chips=(folder/'pstchip.dat').read_text(encoding='utf-8',errors='replace')
+    except FileNotFoundError as exc:
+        raise HTTPException(404,'Generate the Capture netlist to download this design revision.') from exc
+    name='pstxnet.dat';content_type='application/octet-stream';data=native
+    if format=='kicad-xml':
+        nets=read_pstxnet(native.decode('utf-8',errors='replace'))
+        data=kicad_xml(pid,nets,parts,chips)
+        name=f'{pid}-capture-netlist.xml';content_type='application/xml'
+    return Response(data,media_type=content_type,headers={'Content-Disposition':f'attachment; filename="{name}"'})
 
 
 @app.get('/projects/{pid}/orcad/file')

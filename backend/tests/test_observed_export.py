@@ -48,6 +48,28 @@ def test_complete_comparison_rejects_extra_connections_and_changed_values():
     assert not compare(source,{**parts,'R1':'changed'},pins)['passed']
 
 
+def test_exact_orcad_dispatch_does_not_rewrite_reviewed_pin_ids(tmp_path,monkeypatch):
+    from app import catalog_pin_solver,observed_export,wire_graph
+    source=graph()
+    monkeypatch.setattr(catalog_pin_solver,'normalize_graph',lambda graph:pytest.fail('Exact export normalized the review'))
+    monkeypatch.setattr(wire_graph,'recover_unlabelled_trees',lambda graph:pytest.fail('Exact export regrouped the review'))
+    def export(name,graph,cache_dir,**options):
+        assert graph==source and options['preserve_connections']
+        raise RuntimeError('Native dispatch verified')
+    monkeypatch.setattr(observed_export,'orcad_bundle',export)
+    with pytest.raises(RuntimeError,match='Native dispatch verified'):
+        oc.save_to_project(tmp_path,'exact',source,tmp_path,preserve_connections=True)
+
+
+def test_observed_routing_names_all_reviewed_singletons_and_reserves_nc():
+    from app.orcad_source_wires import named_nets
+    source={'nets':[{'name':'N_IMPLICIT_R1_1','nodes':[{'ref':'R1','pin':'1'}]},
+                    {'name':'N_LOCAL','nodes':[{'ref':'R1','pin':'2'},{'ref':'U1','pin':'1'}]},
+                    {'name':'NC','nodes':[{'ref':'U1','pin':'2'}]}]}
+    assert named_nets(source,include_singletons=True)=={'N_IMPLICIT_R1_1','NC'}
+    assert oc.net_aliases(source)['NC']=='NC_2'
+
+
 def test_actual_kicad_preserves_literal_pins_and_zero_pin_component(tmp_path):
     report=write_kicad(graph(),tmp_path/'native')
     assert report['passed'] and report['components']==3 and report['matched_pins']==4

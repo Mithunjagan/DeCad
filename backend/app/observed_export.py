@@ -100,13 +100,14 @@ def write_kicad(graph,folder,name='observed'):
     return report
 
 
-def orcad_bundle(name,graph,cache_dir,*,source_image=None,wiring_mode='wires'):
+def orcad_bundle(name,graph,cache_dir,*,source_image=None,wiring_mode='wires',preserve_connections=False):
     """Capture-native exact-pin symbols, no substitutions/remaps/dropped pins."""
     from . import orcad_capture as oc
     from .ingestion import Circuit
     from .catalog_pin_solver import normalize_graph
+    from .orcad_source_wires import named_nets
     labels=wiring_mode=='labels'
-    graph=Circuit.model_validate(graph if labels else normalize_graph(graph)).model_dump()
+    graph=Circuit.model_validate(graph if labels or preserve_connections else normalize_graph(graph)).model_dump()
     if not labels:
         from .orcad_source_raster import enrich
         routing_graph=enrich(graph,source_image)
@@ -162,6 +163,7 @@ def orcad_bundle(name,graph,cache_dir,*,source_image=None,wiring_mode='wires'):
                 raise OperationError('Saved OrCAD pin positions changed the measured source layout: '+json.dumps(source_layout['position_verification']))
         dump=oc._run(root,'orcad_dump.tcl',dsn)
         parts={};pins={};placed_footprints={}
+        explicit_names=set(aliases) if labels else named_nets(graph,include_singletons=True)
         for line in dump.splitlines():
             words=oc._tcl_list(line)
             if not words:continue
@@ -173,8 +175,11 @@ def orcad_bundle(name,graph,cache_dir,*,source_image=None,wiring_mode='wires'):
                 if labels and not words[3] and key in unassigned:
                     unassigned.remove(key)
                     continue
-                # A physical pin with no net is a distinct isolated vertex,
-                # never an invented wire stub or a shared empty-name net.
+                if not words[3] and key in observed:
+                    raise OperationError(f'Saved OrCAD design has no net for {key[0]}.{key[1]}. Review its connection and regenerate.')
+                desired=observed.get(key)
+                if desired in explicit_names and words[3].upper()!=aliases[desired]:
+                    raise OperationError(f'Saved OrCAD net {desired} changed at {key[0]}.{key[1]}. Review its connection and regenerate.')
                 native=words[3] or f'UNCONNECTED::{words[1]}::{words[2]}'
                 pins[key]=inverse.get(native.upper(),native)
         # Unnamed source nets intentionally have no synthetic aliases. Match their
@@ -256,7 +261,7 @@ def _write_wired_design(root,temporary,dsn,library,graph,resolved,generate,expec
             oc.compress_source_spacing(drawing,source_symbols,source_layout['source_scale'])
             source_layout['spacing_policy']='rigid source-order placement with empty bands compressed to 600 mil'
             oc._write(root,temporary,dsn,library,drawing,resolved,generate,expected,footprints=footprints,literal_pins=True,wiring=True,source_symbols=source_symbols,source_scale=source_layout['source_scale'])
-            routing=oc._wire(root,temporary,dsn,expected,require_wires=True,source_graph=routing_graph,source_scale=source_layout['source_scale'],source_image=source_image)
+            routing=oc._wire(root,temporary,dsn,expected,require_wires=True,source_graph=routing_graph,source_scale=source_layout['source_scale'],source_image=source_image,label_singletons=True)
             attempts.append({'strategy':strategy,'passed':True})
             source_layout['native_build_attempts']=attempts
             return routing,source_layout,source_symbols

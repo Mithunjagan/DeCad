@@ -26,14 +26,14 @@ def point_transform(metadata, scale, margin=300, grid=10):
     return lambda p: tuple(round((margin + scale * float(v) / width) / grid) * grid for v in p)
 
 
-def named_nets(graph):
+def named_nets(graph,*,include_singletons=False):
     """Allow real source names; suppress generated OCR bookkeeping aliases."""
     meta = graph.get('image_metadata', {})
     source_names = {name for row in meta.get('physical_labels', []) for name in row.get('labels', [])}
     names = set()
     for net in graph['nets']:
         name = net['name']
-        if name in source_names or net.get('source') == 'net_label' or net.get('metadata', {}).get('explicit_name'):
+        if (include_singletons and len(net['nodes'])==1) or name in source_names or net.get('source') == 'net_label' or net.get('metadata', {}).get('explicit_name'):
             names.add(name)
         elif real_net_name(name):
             # Preserve arbitrary reviewed/source signal names. No particular

@@ -474,3 +474,4 @@ switches need symbol geometry; detector branch detector/train awaits best.onnx.
 ## Overnight Codex rehearsal (2026-11-30 → 2026-12-01 IST)
 
 - Saved recognition opens the selected local sheet immediately and saves a revision in the project. Review operations await that revision before writing. Edge checked IC hover, Quick Fix and saved review reopen on S1, S4 and S2. The first fast run opened the dialogs in 0.55, 0.82 and 0.49 s. Native buttons used fixture responses while an existing Capture process held the machine.
+- Export fidelity audit found 14 reviewed single-pin nets missing in archived DSN readback across S3, S4 and S5. The archived S4 PCB netlist grouped six of those pins under `NC`. Exact export now preserves the review graph, emits labeled singleton stubs and withholds mismatched PCB artifacts. The offline router planned 516/516 singleton stubs across the four sheets. Fresh Capture readback and PCB retests require the shared machine to be idle.

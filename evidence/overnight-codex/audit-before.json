@@ -1,0 +1,280 @@
+{
+  "S1": {
+    "review": "evidence/fresh-20261130-step1/original/S1/recognized.json",
+    "dsn_readback": {
+      "passed": true,
+      "expected_nets": 183,
+      "actual_nets": 183,
+      "matched_nets": 183,
+      "expected_pins": 290,
+      "actual_pins": 290,
+      "matched_pins": 290,
+      "missing_pins": [],
+      "extra_pins": [],
+      "regrouped_pins": [],
+      "renamed_nets": [],
+      "missing_nets": [],
+      "extra_nets": []
+    }
+  },
+  "S3": {
+    "review": "evidence/fresh-20261130-step1/original/S3/recognized.json",
+    "dsn_readback": {
+      "passed": false,
+      "expected_nets": 295,
+      "actual_nets": 291,
+      "matched_nets": 291,
+      "expected_pins": 520,
+      "actual_pins": 516,
+      "matched_pins": 516,
+      "missing_pins": [
+        [
+          "R1",
+          "1"
+        ],
+        [
+          "R1",
+          "2"
+        ],
+        [
+          "R6",
+          "1"
+        ],
+        [
+          "R6",
+          "2"
+        ]
+      ],
+      "extra_pins": [],
+      "regrouped_pins": [],
+      "renamed_nets": [],
+      "missing_nets": [
+        "N_IMPLICIT_R1_1",
+        "N_IMPLICIT_R1_2",
+        "N_IMPLICIT_R6_1",
+        "N_IMPLICIT_R6_2"
+      ],
+      "extra_nets": []
+    }
+  },
+  "S4": {
+    "review": "evidence/fresh-20261130-step1/original/S4/recognized.json",
+    "dsn_readback": {
+      "passed": false,
+      "expected_nets": 168,
+      "actual_nets": 162,
+      "matched_nets": 162,
+      "expected_pins": 293,
+      "actual_pins": 287,
+      "matched_pins": 287,
+      "missing_pins": [
+        [
+          "R11",
+          "1"
+        ],
+        [
+          "R11",
+          "2"
+        ],
+        [
+          "R13",
+          "1"
+        ],
+        [
+          "R13",
+          "2"
+        ],
+        [
+          "R20",
+          "1"
+        ],
+        [
+          "R20",
+          "2"
+        ]
+      ],
+      "extra_pins": [],
+      "regrouped_pins": [],
+      "renamed_nets": [],
+      "missing_nets": [
+        "N_IMPLICIT_R11_1",
+        "N_IMPLICIT_R11_2",
+        "N_IMPLICIT_R13_1",
+        "N_IMPLICIT_R13_2",
+        "N_IMPLICIT_R20_1",
+        "N_IMPLICIT_R20_2"
+      ],
+      "extra_nets": []
+    },
+    "native_receipt": "tmp/netlist-qa-heNcTy/local/Netlist-QA-S4/orcad/pcb-netlist/3e5e3526ddd6a701a5c2d5c838c3e6edf30d08d654ed76e76730dc93cb6afe74/pstxnet.dat",
+    "native_pcb": {
+      "passed": false,
+      "expected_nets": 168,
+      "actual_nets": 162,
+      "matched_nets": 162,
+      "expected_pins": 293,
+      "actual_pins": 287,
+      "matched_pins": 287,
+      "missing_pins": [
+        [
+          "R11",
+          "1"
+        ],
+        [
+          "R11",
+          "2"
+        ],
+        [
+          "R13",
+          "1"
+        ],
+        [
+          "R13",
+          "2"
+        ],
+        [
+          "R20",
+          "1"
+        ],
+        [
+          "R20",
+          "2"
+        ]
+      ],
+      "extra_pins": [],
+      "regrouped_pins": [],
+      "renamed_nets": [],
+      "missing_nets": [
+        "N_IMPLICIT_R11_1",
+        "N_IMPLICIT_R11_2",
+        "N_IMPLICIT_R13_1",
+        "N_IMPLICIT_R13_2",
+        "N_IMPLICIT_R20_1",
+        "N_IMPLICIT_R20_2"
+      ],
+      "extra_nets": [],
+      "name_readback": {
+        "passed": true,
+        "expected_nets": 162,
+        "actual_nets": 162,
+        "matched_nets": 162,
+        "expected_pins": 287,
+        "actual_pins": 287,
+        "matched_pins": 287,
+        "missing_pins": [],
+        "extra_pins": [],
+        "regrouped_pins": [],
+        "renamed_nets": [],
+        "missing_nets": [],
+        "extra_nets": []
+      }
+    },
+    "as_kicad_xml": {
+      "passed": true,
+      "expected_nets": 162,
+      "actual_nets": 162,
+      "matched_nets": 162,
+      "expected_pins": 287,
+      "actual_pins": 287,
+      "matched_pins": 287,
+      "missing_pins": [],
+      "extra_pins": [],
+      "regrouped_pins": [],
+      "renamed_nets": [],
+      "missing_nets": [],
+      "extra_nets": []
+    },
+    "open_pins": 6,
+    "xml_parts": 25
+  },
+  "S5": {
+    "review": "evidence/fresh-20261130-step1/original/S5/recognized.json",
+    "dsn_readback": {
+      "passed": false,
+      "expected_nets": 156,
+      "actual_nets": 152,
+      "matched_nets": 152,
+      "expected_pins": 264,
+      "actual_pins": 260,
+      "matched_pins": 260,
+      "missing_pins": [
+        [
+          "R12",
+          "1"
+        ],
+        [
+          "R12",
+          "2"
+        ],
+        [
+          "R19",
+          "1"
+        ],
+        [
+          "R19",
+          "2"
+        ]
+      ],
+      "extra_pins": [],
+      "regrouped_pins": [],
+      "renamed_nets": [],
+      "missing_nets": [
+        "N_IMPLICIT_R12_1",
+        "N_IMPLICIT_R12_2",
+        "N_PROVISIONAL_R19_1",
+        "N_PROVISIONAL_R19_2"
+      ],
+      "extra_nets": []
+    }
+  },
+  "S2": {
+    "native_receipt": "tmp/netlist-qa-heNcTy/local/Netlist-QA-S2/orcad/pcb-netlist/4d18e3cdb5bb18ba9a0ed6c987fd1584b5f65085ab1990f7a8fe3eea3d04a154/pstxnet.dat",
+    "native_pcb": {
+      "passed": true,
+      "expected_nets": 121,
+      "actual_nets": 121,
+      "matched_nets": 121,
+      "expected_pins": 145,
+      "actual_pins": 145,
+      "matched_pins": 145,
+      "missing_pins": [],
+      "extra_pins": [],
+      "regrouped_pins": [],
+      "renamed_nets": [],
+      "missing_nets": [],
+      "extra_nets": [],
+      "name_readback": {
+        "passed": true,
+        "expected_nets": 121,
+        "actual_nets": 121,
+        "matched_nets": 121,
+        "expected_pins": 145,
+        "actual_pins": 145,
+        "matched_pins": 145,
+        "missing_pins": [],
+        "extra_pins": [],
+        "regrouped_pins": [],
+        "renamed_nets": [],
+        "missing_nets": [],
+        "extra_nets": []
+      }
+    },
+    "as_kicad_xml": {
+      "passed": true,
+      "expected_nets": 121,
+      "actual_nets": 121,
+      "matched_nets": 121,
+      "expected_pins": 145,
+      "actual_pins": 145,
+      "matched_pins": 145,
+      "missing_pins": [],
+      "extra_pins": [],
+      "regrouped_pins": [],
+      "renamed_nets": [],
+      "missing_nets": [],
+      "extra_nets": []
+    },
+    "open_pins": 0,
+    "xml_parts": 24
+  }
+}

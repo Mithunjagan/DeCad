@@ -375,7 +375,7 @@ def generated_pins(pins):
 
 def net_aliases(graph):
     """Capture alias names: no spaces/brackets (brackets mean buses). Keeps names unique."""
-    used, out = set(), {}
+    used, out = {'NC'}, {}  # Capture PCB uses NC for pins without a net.
     for net in graph.get('nets', []):
         base = re.sub(r'[^A-Za-z0-9_+\-./]', '_', net['name'].strip()) or 'NET'
         if base[0].isdigit():base = 'N' + base
@@ -394,12 +394,12 @@ def tcl_word(text):
 
 
 def export(name, graph, cache_dir, *, preserve_connections=False,source_image=None,wiring_mode='wires'):
-    if wiring_mode == 'labels':
+    if wiring_mode == 'labels' or preserve_connections:
         from .observed_export import orcad_bundle
-        return orcad_bundle(name,graph,cache_dir,wiring_mode=wiring_mode)
+        return orcad_bundle(name,graph,cache_dir,source_image=source_image,wiring_mode=wiring_mode,preserve_connections=True)
     from .catalog_pin_solver import normalize_graph
     graph=normalize_graph(graph)
-    if preserve_connections or graph.get('image_metadata', {}).get('pin_anchors'):
+    if graph.get('image_metadata', {}).get('pin_anchors'):
         from .observed_export import orcad_bundle
         return orcad_bundle(name,graph,cache_dir,source_image=source_image)
     root = orcad_root()
@@ -548,7 +548,7 @@ def placement(components, *, scale=SOURCE_SCALE):
             for c in components if c.get('x') is not None and c.get('y') is not None}
 
 
-def _wire(root, td, dsn, pin_net, *, require_wires=False, source_graph=None, source_scale=SOURCE_SCALE, source_image=None):
+def _wire(root, td, dsn, pin_net, *, require_wires=False, source_graph=None, source_scale=SOURCE_SCALE, source_image=None, label_singletons=False):
     """Route the saved page and add its wires and labels (orcad_wire.tcl). Returns the routing summary."""
     from . import orcad_route
     for lock in Path(td).glob('*lck'):lock.unlink(missing_ok=True)
@@ -559,7 +559,7 @@ def _wire(root, td, dsn, pin_net, *, require_wires=False, source_graph=None, sou
         from .orcad_source_wires import routing_hints,named_nets
         source_report=routing_hints(source_graph)
         aliases={old:new.upper() for old,new in net_aliases(source_graph).items()}
-        named_aliases={aliases[name] for name in named_nets(source_graph)}
+        named_aliases={aliases[name] for name in named_nets(source_graph,include_singletons=label_singletons)}
     from .orcad_wire_gaps import endpoints
     observed_stub_nets=set()
     for a in (source_graph or {}).get('image_metadata',{}).get('pin_anchors',[]):
@@ -956,7 +956,7 @@ def launch(dsn):
 def save_to_project(project_dir, name, graph, cache_dir, source=None,*,preserve_connections=False,wiring_mode='wires'):
     """Export, verify and keep the design, rendered preview and status record in the project."""
     from .wire_graph import recover_unlabelled_trees
-    if wiring_mode == 'wires':
+    if wiring_mode == 'wires' and not preserve_connections:
         graph=recover_unlabelled_trees(graph)
     source_name=graph.get('image_metadata',{}).get('review_source',{}).get('name')
     source_image=None

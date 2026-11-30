@@ -1,0 +1,34 @@
+{
+  "S1": {
+    "passed": true,
+    "singletons_planned": 129,
+    "singleton_count": 129,
+    "multi_pin_nets": 54,
+    "free_ends": 0,
+    "seconds": 9.75
+  },
+  "S3": {
+    "passed": true,
+    "singletons_planned": 187,
+    "singleton_count": 187,
+    "multi_pin_nets": 108,
+    "free_ends": 0,
+    "seconds": 3.315
+  },
+  "S4": {
+    "passed": true,
+    "singletons_planned": 110,
+    "singleton_count": 110,
+    "multi_pin_nets": 58,
+    "free_ends": 0,
+    "seconds": 1.945
+  },
+  "S5": {
+    "passed": true,
+    "singletons_planned": 90,
+    "singleton_count": 90,
+    "multi_pin_nets": 66,
+    "free_ends": 0,
+    "seconds": 0.548
+  }
+}
