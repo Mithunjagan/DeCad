@@ -25,7 +25,19 @@ function Test-DemoCheck([string]$Name, [scriptblock]$Probe) {
     }
 }
 
+function Get-DemoRecognitionWorkers {
+    Get-CimInstance Win32_Process | Where-Object {
+        $_.Name -eq 'tesseract.exe' -or ($_.Name -match '^python' -and
+            $_.CommandLine -match '(?i)\bocr_worker\b|\b(?:replay_with_progress|profile_eval|(?:native_)?recognition_gate[\w]*|baseline_run|run_eval|stress_run|wiring_run|claude_verify)\.py\b')
+    }
+}
+
 function Test-CaptureLicense {
+    $busy = @(Get-DemoRecognitionWorkers) + @(Get-CimInstance Win32_Process | Where-Object {
+        $_.Name -in @('Capture.exe','pstswp.exe') -or ($_.Name -match '^tclsh' -and $_.CommandLine -match '(?i)orcad|capture|orDb')
+    })
+    if ($busy.Count) { throw ('Capture licence probe waits for recognition and Capture jobs. Active PID(s) ' + ($busy.ProcessId -join ', ') + '.') }
+
     $roots = @((Get-DemoSetting 'ORCAD_ROOT'), (Get-DemoSetting 'CDSROOT'))
     $bin = $roots | Where-Object { $_ } | ForEach-Object { Join-Path $_ 'tools\bin' } | Where-Object {
         (Test-Path -LiteralPath (Join-Path $_ 'Capture.exe') -PathType Leaf) -and
@@ -114,9 +126,7 @@ $checks = @(
         "$version ($cli)"
     }
     Test-DemoCheck 'OCR workers' {
-        $workers = @(Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe' OR Name='tesseract.exe'" | Where-Object {
-            $_.Name -eq 'tesseract.exe' -or $_.CommandLine -match '(?i)\bocr_worker\b|\b(?:replay_with_progress|profile_eval|recognition_gate|native_recognition_gate|baseline_run|run_eval|stress_run|wiring_run|claude_verify)\.py\b'
-        })
+        $workers = @(Get-DemoRecognitionWorkers)
         if ($workers.Count) { throw ('Recognition is active in PID(s) ' + ($workers.ProcessId -join ', ') + '. Wait for it to finish.') }
         $vision = $null
         try { $vision = Invoke-RestMethod 'http://127.0.0.1:8100/vision/status' -TimeoutSec 5 } catch { }

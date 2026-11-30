@@ -4,6 +4,8 @@ Show how a clean OrCAD schematic image becomes a circuit proposal that a reviewe
 
 ## Measured recognition
 
+The `demo-v0.4` merge replay used saved OCR reads. It scored **228/245 exact pin checkpoints**, **102/117 annotated parts**, and **99/102 exact values among matched parts** across S1, S3, S4 and S5. The table below records the earlier fresh run and its wiring breakdown. [Merge replay receipt](evidence/merge-20261130/merge-gate.log)
+
 | Input | Exact pin checkpoints | Parts found / annotated | Value matches / found | Restricted raw wiring F1 |
 |---|---:|---:|---:|---:|
 | S1 | 54/56 | 24/28 | 24/24 | Undefined (0 truth pairs) |
@@ -15,7 +17,7 @@ Show how a clean OrCAD schematic image becomes a circuit proposal that a reviewe
 | S4, 200 dpi scan | 0/72 | 18/30 | 17/18 | Undefined (0 predicted, 43 truth pairs) |
 | S4, blurred 300 dpi scan | 0/72 | 12/30 | 12/12 | 0.0000 (0/44) |
 
-The four annotated clear sheets scored **228/245 pin checkpoints**, **101/117 annotated parts**, and **97/101 values among matched parts**. S2 has count-only annotations. The recognizer returned **9/16 TC514100**, **5/8 74F374**, and **2/4 74F244** by value count. Restricted wiring compares co-net pin pairs on annotated checkpoints, using twice the correct pairs divided by predicted plus truth pairs. These results describe the annotated scope. The CAD-library check on S3 retained 59/69 scored pins. [Fresh recognition receipt](evidence/fresh-20261130-step1/baseline-table.md) · [Restricted wiring scorer](tools/eval/wiring_metric.py) · [Replay commands](PROGRESS.md#takeover-step-1--replay-stress-and-release-gate-2026-11-30)
+The four annotated clear sheets in that fresh run scored **228/245 pin checkpoints**, **101/117 annotated parts**, and **97/101 values among matched parts**. S2 has count-only annotations. The recognizer returned **9/16 TC514100**, **5/8 74F374**, and **2/4 74F244** by value count. Restricted wiring compares co-net pin pairs on annotated checkpoints, using twice the correct pairs divided by predicted plus truth pairs. The CAD-library check on S3 retained 59/69 scored pins. The later low-resolution PDF experiment returned **22/72** scored pins on the 200 dpi S4 scan and introduced **5–7 false parts** across two runs. [Fresh recognition receipt](evidence/fresh-20261130-step1/baseline-table.md) · [Restricted wiring scorer](tools/eval/wiring_metric.py) · [Replay commands](PROGRESS.md#takeover-step-1--replay-stress-and-release-gate-2026-11-30) · [Low-resolution experiment](PROGRESS.md#low-resolution-scans--learned-super-resolution-for-scanned-pdfs-2026-11-30)
 
 | Check | Recorded result |
 |---|---|
@@ -34,7 +36,7 @@ backend/.venv/Scripts/python.exe tools/eval/wiring_metric.py tools/eval/ground_t
 
 1. Use the [native setup guide](docs/SETUP.md) to configure KiCad, the CUDA OCR Python, and OrCAD Capture if showing native export. Keep `VISION_FALLBACK_API_KEY=` blank in `backend/.env` for the demo.
 2. From the repository root, run the setup check and launcher. Restart the local servers if switching from an earlier build. Open the local workspace and create a demo project. [Workbench](http://localhost:3100)
-3. Run **Demo preflight** once the servers are up. It checks both services, NVIDIA visibility, more than 3 GB free RAM, the OrCAD licence by opening and closing a test DSN through Capture's licensed reader, KiCad CLI, and idle OCR. A failed check produces exit code `1`. Keep a reviewed S4 proposal in a separate demo project for the walkthrough.
+3. Check Task Manager for other recognition, OCR, uvicorn and Capture jobs before you start your demo services or the native preflight. Run **Demo preflight** once the demo servers are up and the other jobs have finished. It checks both services, NVIDIA visibility, more than 3 GB free RAM, the OrCAD licence by opening and closing a test DSN through Capture's licensed reader, KiCad CLI, and idle OCR. A failed check produces exit code `1`. Keep a reviewed S4 proposal in a separate demo project for the walkthrough.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\check_setup.ps1
@@ -53,6 +55,8 @@ Two real uploads per sheet, measured from file selection until **Review circuit*
 
 All four exceeded 90 s. Wiring recognition and worker finalization dominated at **161.36–251.81 s per upload**, followed by OCR/token extraction at **25.41–30.34 s per upload**. [Stage timings](evidence/demo-timing-20261130/summary.md)
 
+The later speed branch recorded one real S4 upload at **117.7 s** before its merge into `demo-v0.4`. The four runs above predate that change. [Speed receipt](evidence/fix-digital-20261130/upload-s4.log)
+
 ## Known weak inputs
 
 Low-resolution whole sheets, phone photos, blurred scans, and 200 dpi scans can lose pin labels or be refused. Clean analog and mixed-symbol drawings can also be incomplete when references and part numbers are unclear. A proposal can look plausible with missing parts or wiring. Use the source comparison and review notes before approving export.
@@ -63,10 +67,20 @@ Low-resolution whole sheets, phone photos, blurred scans, and 200 dpi scans can 
 2. Use **Compare source → Show ICs** to inspect a part and its observed pins. Correct source-supported errors in **Components** or **Fix on sheet**, then save the review.
 3. Select **OrCAD · exact pins + wires**, confirm the review, and click **Generate & verify OrCAD .DSN**. Show the Capture readback result and any routing or footprint warnings.
 4. Click **Open in OrCAD Capture**. In the Capture project tree, expand the design and **SCHEMATIC1**, then open **PAGE1** to show the schematic.
-5. Keep the design open in Capture. Save any edits you want included, return to the result dialog, and click **Generate netlist**. DeCad runs Capture's native `pstswp.exe` on a private copy of the saved .DSN.
-6. Show `pstxnet.dat` in the result dialog. The design ZIP includes all three native PCB netlist files. A Capture netlist can describe the saved design while still reflecting recognition or footprint errors in that design. Use **Saved OrCAD design** to reopen the result dialog from the project toolbar.
+5. Keep the design open in Capture. Save any edits you want included, return to the result dialog, and click **Generate netlist**. DeCad runs Capture's native `pstswp.exe` on a private copy of the saved .DSN. For the original exact-pin export revision, the app checks the netlist against the review and the saved DSN readback. A new Capture save produces a separate revision and a notice to review the changes.
+6. Filter the generated netlist by net name, reference or `ref.pin`. Show the net and pin counts, then download **pstxnet.dat** or **KiCad XML**. The design ZIP includes all three native PCB netlist files for the current saved revision once generated. Use **Saved OrCAD design** to reopen the result dialog.
 
 With a strict five-minute slot, disclose the live recognition time and agree on the format up front. Keep a saved review ready to demonstrate the review and export steps if the judge chooses to skip the wait. Use the refused `tools/eval/stress/web/web02.jpg` only if there is time after showing the native netlist. [Recorded refusal and message](evidence/stress-20261130-fallback/web02.jpg.json)
+
+### Saved recognition fallback
+
+Create or select a separate demo project. On the schematic toolbar, click **Load saved recognition** and choose the saved `recognized.json` and its matching source image or PDF. Use the prepared source if the recognizer created one. Select **Open review**. The sheet opens locally while the app saves the backup to the project. Quick Fix and Compare source remain available while it saves. Review exports wait for the saved backup. Use **Saved review** to reopen it later.
+
+Local rehearsal files for S1, S4 and S2 are in `evidence/fresh-20261130-step1/original/S1`, `S4` and `S2`, with the corresponding images in `samples/orcad`. Those recognition JSON files are generated artifacts. Keep the demo copy and source together on the presentation machine.
+
+### Capture net names
+
+Capture aliases are uppercase. Spaces, brackets and unsupported characters become underscores, names that start with a digit acquire an `N` prefix, and colliding names receive a numeric suffix. `NC` is reserved for Capture's open pins, so an explicit reviewed net named `NC` receives a suffixed alias. Reviewed single-pin nets have a labeled stub so the PCB netlister preserves each one individually. Capture can number unnamed multi-pin wires. `net-aliases.json` lists the candidate aliases and `netlist.json` records the verified DSN names. Compare net memberships by the entire set of exact `reference.pin` pairs. [Export audit and validation scope](evidence/overnight-codex/REPORT.md)
 
 ### Sample 2 rehearsal
 
