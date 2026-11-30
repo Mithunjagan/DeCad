@@ -5,6 +5,7 @@ import CommandPalette from './CommandPalette';
 import WorkbenchDialog from './WorkbenchDialog';
 import IntegrationsPanel from './IntegrationsPanel';
 import CircuitReview from './CircuitReview';
+import LoadRecognition from './LoadRecognition';
 import OrcadResult from './OrcadResult';
 import BoardExport from './BoardExport';
 import LibraryPanel from './LibraryPanel';
@@ -73,6 +74,7 @@ export default function Page() {
   const [vision, setVision] = useState({ready:false});
   const [proposal, setProposal] = useState(null);
   const [proposalSource, setProposalSource] = useState(null);
+  const [loadRecognition, setLoadRecognition] = useState(false);
   const [boardGraph, setBoardGraph] = useState(null);
   const [busy, setBusy] = useState(false);
   const [activity, setActivity] = useState('design');
@@ -165,8 +167,13 @@ export default function Page() {
     try { setActivity('apply');setBusy(true); const result=await (await f(`/projects/${pid}/import`, {method:'POST',body:JSON.stringify({circuit,output_tool:outputTool})})).json(); setProposal(null); setEditorMode('kicad'); await refresh(); setStatus('Reviewed import applied'); if(result.output?.ready)await downloadServer(result.output.url,result.output.filename); else if(result.output?.error)setStatus(result.output.error); }
     catch (e) { setStatus(e.message); throw e; } finally {setBusy(false);}
   };
+  const showSavedReview=result=>{
+    setProposal({...result.circuit,_reviewRevision:result.revision,_recognitionBackup:result.backup});
+    setProposalSource(result.localSource||result.circuit.image_metadata?.review_source||null);
+    setStatus('Saved review opened');
+  };
   const reopenReview=async()=>{
-    try{const result=await (await f(`/projects/${pid}/review`)).json();setProposal({...result.circuit,_reviewRevision:result.revision});setProposalSource(result.circuit.image_metadata?.review_source||null);setStatus('Saved canonical review reopened');}
+    try{const result=await (await f(`/projects/${pid}/review`)).json();if(currentProject.current===pid)showSavedReview(result);}
     catch(e){setStatus(e.message);}
   };
   // Reviewed recognition -> native OrCAD design, verified by reopening it in Capture's database.
@@ -1195,6 +1202,7 @@ export default function Page() {
           {/* Secondary schematic controls toolbar with SVG icons */}
           <div className={`schematic-secondary-toolbar ${editorMode==='native'?'has-native-editor':''}`} style={tab!=='schematic'?{display:'none'}:undefined}>
             <button disabled={!pid||busy} onClick={reopenReview}>Saved review</button>
+            <button disabled={!pid||busy||uploading} onClick={()=>setLoadRecognition(true)}>Load saved recognition</button>
             {pid&&hasOrcadDesign&&<button disabled={busy} onClick={()=>setOrcadResult(true)}>Saved OrCAD design</button>}
             <div className="toolbar-button-group">
               <button className="tool-btn" title="New file" onClick={openNewProjectDialog}>
@@ -1666,6 +1674,7 @@ export default function Page() {
 
       {commandOpen && <CommandPalette actions={commands} onClose={()=>setCommandOpen(false)}/>}
       {orcadResult && pid && <OrcadResult pid={pid} api={API} request={f} onDownload={()=>downloadServer(`/projects/${pid}/orcad/download`,`${pid}-orcad-dsn.zip`)} onClose={()=>setOrcadResult(false)}/>}
+      {loadRecognition&&pid&&<LoadRecognition pid={pid} request={f} onClose={()=>setLoadRecognition(false)} onLoad={result=>{setLoadRecognition(false);if(currentProject.current===pid)showSavedReview(result);}}/>}
       {proposal && <CircuitReview initial={proposal} source={proposalSource} request={f} onApply={applyProposal} onOrcad={generateOrcad} onClose={()=>setProposal(null)} busy={busy} projectId={pid} initialRevision={proposal._reviewRevision}/>}
       {boardGraph && <BoardExport graph={boardGraph} request={f} onClose={()=>setBoardGraph(null)} onExport={async plan=>{
         const r=await f(`/projects/${pid}/export/specctra`,{method:'POST',body:JSON.stringify(plan)});

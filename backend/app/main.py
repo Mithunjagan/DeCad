@@ -2,6 +2,7 @@
 from __future__ import annotations
 import asyncio
 import csv
+from contextlib import closing, contextmanager
 import io
 import math
 import hashlib
@@ -54,10 +55,11 @@ if not SECRET:
     SECRET=secret_file.read_text()
 DB=STATE/'sessions.sqlite3'
 
+@contextmanager
 def db():
-    c=sqlite3.connect(DB)
-    c.execute('CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, data TEXT NOT NULL, expires REAL NOT NULL)')
-    return c
+    with closing(sqlite3.connect(DB)) as c, c:
+        c.execute('CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, data TEXT NOT NULL, expires REAL NOT NULL)')
+        yield c
 
 with db() as c:c.execute('DELETE FROM sessions WHERE expires < ?',(time.time(),))
 DB.chmod(0o600)
@@ -1098,6 +1100,19 @@ def get_review(pid:str,u:dict=Depends(user)):
 def save_review(pid:str,body:ReviewDraft,u:dict=Depends(user)):
     from .review_store import save
     return save(pdir(u,pid),body.circuit,body.expected_revision)
+
+
+@app.post('/projects/{pid}/review/load')
+async def load_saved_recognition(pid:str,request:Request,u:dict=Depends(user)):
+    from .review_store import import_recognition
+    project=pdir(u,pid)
+    data=bytearray()
+    async for chunk in request.stream():
+        data.extend(chunk)
+        if len(data)>25*1024*1024:
+            raise HTTPException(413,'Choose a recognition JSON file smaller than 25 MB.')
+    saved=await asyncio.to_thread(import_recognition,project,pid,bytes(data))
+    return {'revision':saved['revision'],'source':saved['circuit']['image_metadata']['review_source']}
 
 
 class ReviewUndo(BaseModel):

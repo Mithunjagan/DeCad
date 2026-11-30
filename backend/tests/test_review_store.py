@@ -1,5 +1,8 @@
+import io
+
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from app import main
 from app.faculty_xml import parse,to_circuit,semantic_diff
@@ -40,3 +43,37 @@ def test_duplicate_assignment_rejected_without_overwriting_saved_graph(client):
     assert client.put('/projects/Circuit/review',json={'circuit':graph}).status_code==422
     assert client.post('/projects/Circuit/export/faculty-xml',json={'circuit':graph}).status_code==422
     assert client.get('/projects/Circuit/export/faculty-xml').status_code==200
+
+
+def test_import_saved_recognition_binds_source_and_preserves_previous_review(client):
+    create(client)
+    endpoint='/projects/Circuit/review'
+    graph={'components':[{'ref':'U1','value':'74F10'}],
+           'nets':[{'name':'Q','nodes':[{'ref':'U1','pin':'1'}]}]}
+    original=client.put(endpoint,json={'circuit':graph}).json()
+    graph['components'][0]['value']='74F20'
+    graph['image_metadata']={'source_frames':[{'width':32,'height':24}],
+                             'review_source':{'name':'review-saved sheet.png','path':'/wrong/project'}}
+    with io.BytesIO() as image:
+        Image.new('RGB',(32,24)).save(image,'PNG')
+        assert client.post('/projects/Circuit/attachments',params={'name':'review-saved sheet.png'},content=image.getvalue()).is_success
+    assert TestClient(main.app).post(endpoint+'/load',json=graph).status_code==401
+    loaded=client.post(endpoint+'/load',json=graph)
+    assert loaded.is_success,loaded.text
+    result=client.get(endpoint).json()
+    source=result['circuit']['image_metadata']['review_source']
+    assert loaded.json()=={'revision':result['revision'],'source':source}
+    assert source['path']=='/projects/Circuit/file?name=references%2Freview-saved%20sheet.png'
+    assert client.get(source['path']).content.startswith(b'\x89PNG')
+    assert result['circuit']['components'][0]['value']=='74F20'
+    assert result['circuit']['nets'][0]['nodes'][0]['pin']=='1'
+    assert client.get(endpoint).json()==result
+
+    graph['image_metadata']['source_frames'][0]['height']=25
+    rejected=client.post(endpoint+'/load',json=graph)
+    assert rejected.status_code==422 and '32 × 25' in rejected.json()['detail']
+    graph['nets'][0]['nodes'][0]['ref']='U2'
+    rejected=client.post(endpoint+'/load',json=graph)
+    assert rejected.status_code==422 and 'Unknown ref U2' in rejected.json()['detail']
+    assert client.get(endpoint).json()==result
+    assert client.post(endpoint+'/undo',json={'expected_revision':result['revision']}).json()['circuit']==original['circuit']

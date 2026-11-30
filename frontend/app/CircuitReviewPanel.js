@@ -10,7 +10,8 @@ import {VerificationRibbon,ComparisonImages,useCadProof} from './EngineeringProo
 import {circuitSignature} from './engineering-proof.mjs';
 
 export default function CircuitReviewPanel({initial,source,request,onApply,onOrcad,onClose,busy:externalBusy,projectId,initialRevision}){
- const [circuit,setCircuit]=useState(()=>structuredClone({...initial,nets:initial.nets||[]}));
+ const { _recognitionBackup:backup,_reviewRevision:_,...initialCircuit }=initial;
+ const [circuit,setCircuit]=useState(()=>structuredClone({...initialCircuit,nets:initialCircuit.nets||[]}));
  const [error,setError]=useState(''),[reviewed,setReviewed]=useState(false),[preview,setPreview]=useState(null),[sourceError,setSourceError]=useState('');
  const [tab,setTab]=useState(()=>source&&(initial.image_metadata?.pin_anchors?.length||initial.image_metadata?.pages?.length)?'sheet':'components'),[query,setQuery]=useState(''),[activeNet,setActiveNet]=useState(0);
  const [showSource,setShowSource]=useState(false),[zoom,setZoom]=useState(1),[target,setTarget]=useState(projectId?'faculty-xml':'kicad');
@@ -20,7 +21,9 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
  const [sourceDetail,setSourceDetail]=useState(null),[selectedComponent,setSelectedComponent]=useState(null);
  const [raw,setRaw]=useState(''),[rawDirty,setRawDirty]=useState(false),[history,setHistory]=useState([]);
  const [sourcePage,setSourcePage]=useState(1),[rasterPreview,setRasterPreview]=useState(null),[hotspotLimit,setHotspotLimit]=useState(50);
- const [revision,setRevision]=useState(initialRevision||null),[saving,setSaving]=useState(false),[savedMessage,setSavedMessage]=useState('');
+ const [saving,setSaving]=useState(false),[savedMessage,setSavedMessage]=useState('');
+ const [backupPending,setBackupPending]=useState(!!backup),[backupError,setBackupError]=useState('');
+ const revision=useRef(initialRevision||null),saveTimer=useRef(null),saveQueue=useRef(Promise.resolve());
  const busy=externalBusy||saving;
  const proof=useCadProof(request,projectId,busy,target==='kicad'||target==='kicad-observed'?'kicad':'orcad');
  const currentProof=proof?.signature===circuitSignature(circuit)?proof:null;
@@ -31,6 +34,13 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
  const panel=useRef(null),sourceViewport=useRef(null),componentRow=useRef(null),detailTimer=useRef(null),id=useId();
  useEffect(()=>()=>clearTimeout(detailTimer.current),[]);
  useEffect(()=>{
+  if(!backup)return;
+  let active=true;
+  backup.then(result=>{revision.current??=result.revision;}).catch(e=>{if(active)setBackupError(e.message);})
+   .finally(()=>{if(active)setBackupPending(false);});
+  return()=>{active=false;};
+ },[backup]);
+ useEffect(()=>{
   if(tab!=='components'||!selectedComponent)return;
   componentRow.current?.scrollIntoView({block:'nearest'});
   componentRow.current?.focus({preventScroll:true});
@@ -38,7 +48,8 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
  useEffect(()=>{
   setPreview(null);setSourceError('');
   if(!source)return;let active=true,url;
-  request(source.path).then(r=>r.blob()).then(blob=>{
+  const image=source.file?Promise.resolve(source.file):request(source.path).then(r=>r.blob());
+  image.then(blob=>{
    const ext=source.name.split('.').at(-1).toLowerCase(),type={pdf:'application/pdf',tif:'image/tiff',tiff:'image/tiff',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',bmp:'image/bmp',svg:'image/svg+xml'}[ext];
    if(!active)return;url=URL.createObjectURL(type?new Blob([blob],{type}):blob);setPreview({url,type});
   }).catch(e=>{if(active)setSourceError(e.message);});
@@ -46,13 +57,13 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
  },[source,request]);
  useEffect(()=>{if(!sourcePages.includes(sourcePage))setSourcePage(sourcePages[0]);},[sourcePage,sourcePages.join(',')]);
  useEffect(()=>{
-  setRasterPreview(null);if(!source||!['application/pdf','image/tiff'].includes(preview?.type))return;
+  setRasterPreview(null);if(!source||backupPending||!['application/pdf','image/tiff'].includes(preview?.type))return;
   let active=true,url;setSourceError('');
   request(`${source.path}${source.path.includes('?')?'&':'?'}preview=true&page=${sourcePage}`).then(r=>r.blob()).then(blob=>{
    if(!active)return;url=URL.createObjectURL(blob);setRasterPreview(url);
   }).catch(e=>{if(active)setSourceError(e.message);});
   return()=>{active=false;if(url)URL.revokeObjectURL(url);};
- },[source,request,preview?.type,sourcePage]);
+ },[source,request,preview?.type,sourcePage,backupPending]);
  const update=next=>{if(next===circuit)return;setHistory(h=>[...h.slice(-99),circuit]);setCircuit(next);setReviewed(false);setError('');setSavedMessage('');};
  const undo=()=>{if(!history.length)return;setCircuit(history.at(-1));setHistory(h=>h.slice(0,-1));setReviewed(false);setError('');};
  const errors=useMemo(()=>circuitErrors(circuit),[circuit]),warnings=[...(circuit.warnings||[]),...electricalWarnings(circuit)];
@@ -71,32 +82,39 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
  const addComponent=()=>{selectTab('components');update({...circuit,components:[...circuit.components,{ref:'',value:'',library:''}]});};
  const addNet=()=>{let index=circuit.nets.length+1;while(circuit.nets.some(n=>n.name===`NET_${index}`))index++;selectTab('connections');setActiveNet(circuit.nets.length);update({...circuit,nets:[...circuit.nets,{name:`NET_${index}`,nodes:[]}]});};
  const applyRaw=()=>{try{const value=JSON.parse(raw),problems=circuitErrors(value);if(problems.length)throw Error(problems.join(' '));update({...value,nets:value.nets.map(n=>({...n,metadata:{...n.metadata,evidence_stale:true},confidence:null,source:null,nodes:n.nodes.map(p=>({...p,confidence:null,source:null}))})),review_hotspots:(value.review_hotspots||[]).map(h=>({...h,stale:true,reviewed:false}))});setRawDirty(false);setTab('components');setQuery('');}catch(e){setError(e.message);}};
- const saveDraft=async()=>{
-  const value={...circuit,image_metadata:{...circuit.image_metadata,...(source?{review_source:source}:{})}};
-  const response=await request(`/projects/${projectId}/review`,{method:'PUT',body:JSON.stringify({circuit:value,expected_revision:revision})});
-  const result=await response.json();setRevision(result.revision);setSavedMessage('Review saved. Reopen it from Saved review.');return result;
+ const saveDraft=()=>{
+  clearTimeout(saveTimer.current);
+  const value={...circuit,image_metadata:{...circuit.image_metadata,...(source?{review_source:{name:source.name,path:source.path}}:{})}};
+  const result=saveQueue.current.then(async()=>{
+   if(backup)revision.current??=(await backup).revision;
+   const response=await request(`/projects/${projectId}/review`,{method:'PUT',body:JSON.stringify({circuit:value,expected_revision:revision.current})});
+   const saved=await response.json();revision.current=saved.revision;setSavedMessage('Review saved. Reopen it from Saved review.');return saved;
+  });
+  saveQueue.current=result.catch(()=>{});
+  return result;
  };
  useEffect(()=>{
   if(!projectId||!history.length||errors.length||rawDirty)return;
-  const t=setTimeout(()=>{saveDraft().then(()=>setSavedMessage('All fixes saved.')).catch(()=>{});},900);
-  return()=>clearTimeout(t);
+  const timer=setTimeout(()=>{saveDraft().then(()=>setSavedMessage('All fixes saved.')).catch(e=>setError(e.message));},900);
+  saveTimer.current=timer;
+  return()=>clearTimeout(timer);
   // eslint-disable-next-line react-hooks/exhaustive-deps
  },[circuit]);
  const persist=async()=>{setSaving(true);setError('');try{await saveDraft();}catch(e){setError(e.message);}finally{setSaving(false);}};
- const submit=async()=>{if(busy||saving||!reviewed||errors.length||rawDirty)return;try{setError('');
+ const submit=async()=>{if(busy||saving||!reviewed||errors.length||rawDirty)return;try{setError('');setSaving(true);
   if(target==='faculty-xml'){
-   setSaving(true);await saveDraft();const response=await request(`/projects/${projectId}/export/faculty-xml`);
+   await saveDraft();const response=await request(`/projects/${projectId}/export/faculty-xml`);
    const url=URL.createObjectURL(await response.blob()),link=document.createElement('a');link.href=url;link.download=`${projectId}-netlist.xml`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
    setSavedMessage('XML downloaded; semantic readback passed. TD9 application import NOT VERIFIED.');
   }else{
-   if(projectId)await saveDraft();
-   await (target.startsWith('orcad')?onOrcad:onApply)(circuit,{
+   const saved=projectId?await saveDraft():null;
+   await (target.startsWith('orcad')?onOrcad:onApply)(saved?.circuit||circuit,{
     preserveConnections:target.endsWith('-observed'),
     wiringMode:target==='orcad-labels'?'labels':'wires'
    });
   }
  }catch(e){setError(e.message);}finally{setSaving(false);}};
- const ready=reviewed&&!errors.length&&!rawDirty;
+ const ready=reviewed&&!errors.length&&!rawDirty&&!backupError;
  const tabs=[...(source?[['sheet','Fix on sheet',null]]:[]),['components','Components',circuit.components.length],['connections','Connections',circuit.nets.length],['pins','Unassigned pins',unresolved.length],['checks','Review notes',errors.length+warnings.length],['json','JSON',null]];
  const sourceUrl=['application/pdf','image/tiff'].includes(preview?.type)?rasterPreview:preview?.type?.startsWith('image/')?preview.url:null;
  const generatedUrl=currentProof?.url||(!proof?.signature?proof?.url:null);
@@ -146,7 +164,7 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
     {source&&<button disabled={busy} aria-pressed={sourceVisible} onClick={toggleSource}>{sourceVisible?'Hide source':'Compare source'}</button>}
     {source&&<button type="button" disabled={!sourceUrl||!generatedUrl} aria-pressed={inComparison} onClick={()=>setCompareGenerated(v=>!v)}>{inComparison?'Back to review':'Compare CAD preview'}</button>}
     <button disabled={busy||!history.length||rawDirty} onClick={undo}>Undo edit</button>
-    {projectId&&<button disabled={busy||saving||rawDirty||!!errors.length} onClick={persist}>Save review</button>}
+    {projectId&&<button disabled={busy||saving||rawDirty||!!errors.length||!!backupError} onClick={persist}>Save review</button>}
    </div>
   </div>
   <div className={styles.tabs} hidden={focusSource||inComparison} role="tablist" aria-label="Circuit review sections">
@@ -261,6 +279,8 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
   </div>
   <footer className={styles.footer}>
    {error&&<p className={styles.error} role="alert">{error}</p>}
+   {backupPending&&<p role="status">Saving the recognition and source sheet to this project…</p>}
+   {backupError&&<p role="alert" className={styles.error}>{backupError} Close this review and load the matching files again.</p>}
    {savedMessage&&<p role="status">{savedMessage}</p>}
    {target==='faculty-xml'&&<p className={styles.hint}>Unknown electrical types remain unknown. XML readback checks graph fidelity; Qmax/TD9 application import is not verified.</p>}
     {target==='orcad-labels'?<p className={styles.hint}>Matching net labels connect short pin stubs. DeCad arranges the components in rows and verifies the reviewed pin connections in Capture.</p>:target.startsWith('orcad')?<p className={styles.hint}>OrCAD draws visible wires between reviewed pins and uses measured source positions and symbol geometry where available. Routing failures stop the export. Check the preview against your source.</p>:target.endsWith('-observed')&&<p className={styles.hint}>Observed-pin exports use generated symbols to preserve the reviewed pin IDs and connections.</p>}

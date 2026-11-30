@@ -470,3 +470,7 @@ Commands (from D:/DeCad-main/fix-digital):
 Open items, in your order: speed target (warm worker / batched crop reads — decision needed); Capture part-alias
 export (TODO above, only when no Capture/OCR process runs); full-sheet wiring for S3/S4/S5 needs real netlists;
 switches need symbol geometry; detector branch detector/train awaits best.onnx.
+
+## Overnight Codex rehearsal (2026-11-30 → 2026-12-01 IST)
+
+- Saved recognition opens the selected local sheet immediately and saves a revision in the project. Review operations await that revision before writing. Edge checked IC hover, Quick Fix and saved review reopen on S1, S4 and S2. The first fast run opened the dialogs in 0.55, 0.82 and 0.49 s. Native buttons used fixture responses while an existing Capture process held the machine.
