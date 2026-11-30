@@ -44,44 +44,65 @@ function plan(c){
  const errors=[],log=[];let actions=0,typed=0;
  try{
   assert((await context.request.get(api+'/auth/dev')).ok());assert((await context.request.post(api+'/projects',{data:{name}})).ok());
-  const upload=await context.request.post(`${api}/projects/${name}/attachments?name=${encodeURIComponent(path.basename(image).replace(/\s+/g,'_'))}`,{data:fs.readFileSync(image)});
-  assert(upload.ok());const attachment=(await upload.json()).path.replace(/^references\//,'');
-  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push('console: '+m.text().slice(0,300));});
   await page.route('**/api/ai/chat',route=>route.fulfill({json:{reply:'Review the recognized circuit.',route:'import_review',proposal:recognized,edits:[]}}));
   await page.goto('http://localhost:3100',{waitUntil:'domcontentloaded',timeout:180000});
   await page.locator('.project-item-card').filter({hasText:name}).locator('.project-select').click({timeout:120000});
-  await page.locator('.composer-textarea').fill(`Analyze the attached schematic [Attached: ${attachment}]`);
-  await page.getByRole('button',{name:'Send command'}).click();
-  const dialog=page.getByRole('dialog',{name:'Review circuit',exact:true});await dialog.waitFor({timeout:60000});
+  // The real upload flow: choosing a file uploads it and sends it for recognition.
+  await page.locator('input[type=file][multiple]').setInputFiles(image);
+  const dialog=page.getByRole('dialog',{name:'Review circuit',exact:true});
+  try{await dialog.waitFor({timeout:60000});}catch(e){await page.screenshot({path:path.join(out,'no-dialog.png')});console.log('page text:',(await page.locator('body').innerText()).slice(-1500));throw e;}
   await dialog.getByRole('tab',{name:/Fix on sheet/}).click();
   await dialog.locator('img[alt="Source schematic for fixing"]').waitFor({timeout:60000});
   await page.waitForFunction(()=>document.querySelector('img[alt="Source schematic for fixing"]')?.complete);
+  const opened=Date.now();
+  await dialog.getByRole('button',{name:/^Connect/}).waitFor({state:'visible'});
+  await page.waitForFunction(()=>![...document.querySelectorAll('[role=toolbar] button')].find(b=>b.textContent.startsWith('Connect'))?.disabled,null,{timeout:600000});
+  const lockedSeconds=(Date.now()-opened)/1000;console.log('editing unlocked after',lockedSeconds,'s');
+  if(process.env.QF_DEBUG){
+   const info=await page.evaluate(()=>{const t=[...document.querySelectorAll('svg text')].find(e=>e.textContent.startsWith('U31 '));if(!t)return 'no text';t.scrollIntoView({block:'center'});const r=t.getBoundingClientRect();const el=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+    const chain=[];for(let e=el;e&&chain.length<6;e=e.parentElement)chain.push(e.tagName+'.'+(e.getAttribute('class')||''));return {rect:[r.x,r.y,r.width,r.height],chain,gHasOnClick:!!t.parentElement};});
+   console.log('DEBUG',JSON.stringify(info));
+   await page.evaluate(()=>{const t=[...document.querySelectorAll('svg text')].find(e=>e.textContent.startsWith('U31 '));t.dispatchEvent(new MouseEvent('click',{bubbles:true}));});
+   await page.waitForTimeout(500);
+   console.log('DEBUG after part dispatch: popovers',await page.locator('[class*=quickPopover]').count(),'note',await dialog.locator('[class*=quickNote]').innerText());
+   const pin=dialog.locator('svg g[class*=quickPin]').first();await pin.locator('circle').last().click({force:true});await page.waitForTimeout(500);
+   console.log('DEBUG after pin click: note',await dialog.locator('[class*=quickNote]').innerText());
+   console.log('DEBUG page errors',JSON.stringify(errors));
+   console.log('DEBUG buttons',JSON.stringify(await dialog.locator('[role=toolbar] button').evaluateAll(bs=>bs.map(b=>[b.textContent.trim().slice(0,12),b.disabled]))));
+   console.log('DEBUG footer',await dialog.locator('footer').innerText());
+  }
   const started=Date.now();
   for(let i=0;i<3;i++){await dialog.getByRole('button',{name:'Zoom in'}).click();actions++;}
-  const pinAt=async(ref,pin)=>{
-   const g=dialog.locator('svg g').filter({has:page.locator('title').getByText(new RegExp(`^${ref}\\.${pin} ·`))}).first();
-   await g.scrollIntoViewIfNeeded();const box=await g.locator('circle').first().boundingBox();return [box.x+box.width/2,box.y+box.height/2];
-  };
-  const partAt=async ref=>{const g=dialog.locator('svg g').filter({has:page.locator('text').getByText(new RegExp(`^${ref} `))}).first();await g.scrollIntoViewIfNeeded();const box=await g.locator('rect').boundingBox();return [box.x+8,box.y+box.height/2];};
+  const pinG=(ref,pin)=>dialog.locator('svg g').filter({has:page.locator('title').getByText(new RegExp(`^${ref}\\.${pin} ·`))}).first();
+  const partG=ref=>dialog.locator('svg g').filter({has:page.locator('text').getByText(new RegExp(`^${ref} `))}).first();
   const type=async(locator,text)=>{await locator.fill(text);typed+=text.length;};
   for(const step of steps){
    const t=Date.now();
+   try{
    if(step.kind==='rename'||step.kind==='move'){
-    const [x,y]=await pinAt(step.ref,step.pin);await page.mouse.dblclick(x,y);actions++;
+    await pinG(step.ref,step.pin).locator('circle').last().dblclick({timeout:10000});actions++;
     const input=dialog.locator('form input[list="quick-nets"]');await input.waitFor();await type(input,step.net);
     await input.press(step.kind==='rename'?'Shift+Enter':'Enter');actions++;
    }else if(step.kind==='value'||step.kind==='assign'){
-    const [x,y]=await partAt(step.ref);await page.mouse.click(x,y);actions++;
+    await partG(step.ref).locator('text').click({timeout:10000});actions++;
     if(step.kind==='value'){const input=dialog.getByLabel(`${step.ref} value`);await type(input,step.value);await input.press('Enter');}
     else{await type(dialog.getByLabel(`${step.ref} pin number`),step.pin);await type(dialog.getByLabel(`${step.ref} pin net`),step.net);await dialog.getByLabel(`${step.ref} pin net`).press('Enter');}
     actions++;
    }else if(step.kind==='add'){
     await page.keyboard.press('a');actions++;
-    const view=await dialog.locator('img[alt="Source schematic for fixing"]').boundingBox();
-    await page.mouse.click(view.x+Math.min(view.width-40,60+steps.indexOf(step)*25),view.y+60);actions++;
+    const view=await dialog.locator('[class*=quickViewport]').boundingBox();
+    const n=steps.filter(x=>x.kind==='add').indexOf(step);
+    for(const dy of [.06,.2,.34,.48]){
+     await page.mouse.click(view.x+view.width*(.08+.17*n),view.y+view.height*dy);
+     if(await dialog.getByLabel('Reference').count())break;
+     await page.keyboard.press('Escape');await page.keyboard.press('a');
+    }
+    actions++;
     await type(dialog.getByLabel('Reference'),step.ref);await type(dialog.getByLabel('Part / value'),step.value);
     await dialog.getByLabel('Part / value').press('Enter');actions++;
    }
+   }catch(e){console.log('popovers',await page.locator('[class*=quickPopover]').count(),'labels',await page.locator('[class*=quickPopover] label').allInnerTexts(),'note',await dialog.locator('[class*=quickNote]').innerText());await page.screenshot({path:path.join(out,`fail-${step.kind}-${step.ref}.png`)});console.log('failed step',JSON.stringify(step));throw e;}
    log.push({...step,ms:Date.now()-t,note:await dialog.locator('p[role=status]').first().textContent()});
   }
   const elapsed=(Date.now()-started)/1000;
@@ -92,7 +113,7 @@ function plan(c){
   // Human estimate: 2.5 s to find and aim per pointer action plus 0.25 s per typed character.
   const human=elapsed+actions*2.5+typed*0.25;
   const report={sample:arg('truth'),fixes:steps.length,actions,typed_characters:typed,scripted_seconds:+elapsed.toFixed(1),
-   estimated_human_seconds:+human.toFixed(1),human_model:'scripted time + 2.5 s per pointer action + 0.25 s per typed character',page_errors:errors,steps:log};
+   estimated_human_seconds:+human.toFixed(1),editing_locked_after_open_seconds:lockedSeconds,human_model:'scripted time + 2.5 s per pointer action + 0.25 s per typed character',page_errors:errors,steps:log};
   fs.writeFileSync(path.join(out,'timing.json'),JSON.stringify(report,null,1));
   console.log(JSON.stringify({...report,steps:undefined}));
  }finally{

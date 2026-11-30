@@ -186,3 +186,33 @@ WHAT I DID NOT DO / RISKS:
     tests now patch extract_upload and use a real one-page PDF (assertions unchanged).
 NEXT: live-judging A, D, C; tag demo-v0.1
 ```
+
+### Live-judging items A–D (2026-11-30)
+
+```
+PHASE: Sprint live-judging A (never crash), B (phone photos), C (fast correction UI), D (stress test)
+STATUS: DONE (with weak spots listed)
+A: end-to-end fuzz, 34 generated awkward uploads through ingest + GPU OCR: 0 crashes, 22 refused with a reason,
+   12 recognized (command: tools/eval/stress/stress_run.py --cases tools/eval/fuzz/cases --out evidence/fuzz-20261130).
+   Raw tracebacks / schema dumps / GPU-arena errors now reach the user as plain messages.
+B: photos are cropped, perspective-corrected, lighting-flattened, deskewed, and enlarged to scan-like text.
+   Photo of S4: 8/30 parts (was a GPU failure); photo of S2: refused (GPU memory, clear message);
+   steep photo: refused (no parts readable). Auto 90/180 rotation rejected (turned clean S5 sideways); one-click
+   "Rotate 90° and retry" instead. Clean S1–S5 pass through intake unchanged.
+C: browser-verified bc09253 (Playwright, Edge, real file-input upload). S4 recognized 25/30 parts, 23 values,
+   69/72 pins -> after 10 sheet fixes 30/30, 30/30, 72/72, autosaved; 28 pointer actions + 68 typed chars;
+   scripted 5.1 s; estimated human 92 s (model: +2.5 s per action, +0.25 s per char); 0 page errors;
+   editing unlocks 2.5–4 s after the review opens
+   (command: node tools/eval/time_quick_fix.cjs --recognized evidence/fresh-20261130-step1/original/S4/recognized.json
+    --image "samples/orcad/Sample 4.jpg.jpeg" --truth tools/eval/ground_truth/S4.json --out evidence/quickfix-20261130/S4;
+    score: tools/eval/score_review.py).
+D: 20 unseen images + 3 corrected variants: 0 crashes, 22 refused with a reason, 1 partial (3/9 parts), 0 fully
+   recognized. Report: evidence/stress-20261130/REPORT.md.
+WEAK SPOTS: non-OrCAD/analog drawings without designators+part numbers are refused (no fallback recognizer in the
+   hybrid profile); low-res whole sheets refused; multi-unit refs (IC1A) fail the schema and refuse the sheet;
+   phone photos read few parts; "Next check" queue has 322 items on S4 (too many to guide a reviewer);
+   the timing harness knew the fixes from ground truth — a person must also find them.
+FILES CHANGED: backend/app/intake.py, backend/app/ingestion.py, frontend (bc09253), tools/eval/{fuzz,stress}/*,
+   tools/eval/time_quick_fix.cjs, tools/eval/score_review.py
+NEXT: wiring steps 3–5
+```

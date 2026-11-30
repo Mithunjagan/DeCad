@@ -1,0 +1,86 @@
+{
+ "sample": "tools/eval/ground_truth/S4.json",
+ "fixes": 10,
+ "actions": 28,
+ "typed_characters": 68,
+ "scripted_seconds": 5.1,
+ "estimated_human_seconds": 92.1,
+ "editing_locked_after_open_seconds": 2.533,
+ "human_model": "scripted time + 2.5 s per pointer action + 0.25 s per typed character",
+ "page_errors": [],
+ "steps": [
+  {
+   "kind": "value",
+   "ref": "U31",
+   "value": "AM2910",
+   "ms": 513,
+   "note": "U31 value set to AM2910."
+  },
+  {
+   "kind": "add",
+   "ref": "U14",
+   "value": "PROM",
+   "ms": 577,
+   "note": "Added U14. Its 0 pins are under the click; connect them with C."
+  },
+  {
+   "kind": "value",
+   "ref": "U40",
+   "value": "74F10",
+   "ms": 336,
+   "note": "U40 value set to 74F10."
+  },
+  {
+   "kind": "add",
+   "ref": "R14",
+   "value": "1K00",
+   "ms": 507,
+   "note": "Added R14. Its 2 pins are under the click; connect them with C."
+  },
+  {
+   "kind": "add",
+   "ref": "R15",
+   "value": "1K00",
+   "ms": 347,
+   "note": "Added R15. Its 2 pins are under the click; connect them with C."
+  },
+  {
+   "kind": "add",
+   "ref": "R17",
+   "value": "1K00",
+   "ms": 268,
+   "note": "Added R17. Its 2 pins are under the click; connect them with C."
+  },
+  {
+   "kind": "add",
+   "ref": "S3",
+   "value": "SWITCH",
+   "ms": 449,
+   "note": "Added S3. Its 2 pins are under the click; connect them with C."
+  },
+  {
+   "kind": "assign",
+   "ref": "U31",
+   "pin": "27",
+   "net": "ADDA11",
+   "ms": 366,
+   "note": "U31.27 connected to ADDA11."
+  },
+  {
+   "kind": "assign",
+   "ref": "U33",
+   "pin": "14",
+   "net": "ADDA9",
+   "ms": 418,
+   "note": "U33.14 connected to ADDA9."
+  },
+  {
+   "kind": "assign",
+   "ref": "U34",
+   "pin": "9",
+   "net": "ADDA7",
+   "ms": 415,
+   "note": "U34.9 connected to ADDA7."
+  }
+ ]
+}
