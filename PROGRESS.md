@@ -482,3 +482,21 @@ switches need symbol geometry; detector branch detector/train awaits best.onnx.
 - Resumed at 03:48 IST. The licensed export audit passed S1, S3, S4 and S5 with 802/802 nets and 1,367/1,367 reviewed pin assignments in both DSN and `pstxnet.dat`. This resolves the 14 missing assignments in the archived DSNs. The rehearsal now closes and verifies its own Capture process immediately after every open.
 - Fresh CUDA soak passed 4/4 sheets and matched 803/803 nets and 1,369/1,369 reviewed assignments in native PCB output. All Capture windows were opened and then closed before netlisting. A separate fresh S3 review corrected U83 to the source-visible `74BCT2244`; the corrected part value survived DSN readback and PCB-derived XML.
 - The 12 fresh judge variants returned 10 review proposals and 2 actionable phone-photo refusals with no timeouts or exports. Rotating the sideways sheets via the app lifted the scored checkpoints from 0/56 to 54/56 on S1 and from 0/72 to 69/72 on S4. Portrait reviews now point to that action.
+### exp/missed-parts — root causes of the missed parts (2026-12-01, overnight)
+```
+STATUS: KEPT — full backend suite 536 passed, 6 skipped at d965928 (an earlier run at 848a144 hit 8 transient Capture licence failures; re-run 46/46)
+ROOT CAUSES (24 Oct replay tokens + crops):
+  S4 R17: reference read ">r" (number lost);  S4 R15: value line fused into the reference's OCR box ("MiKoO");
+  S4 R14: reference read "P14" (fine-tuned reader R14 at 0.61; accepted only with its value beside it);
+  S4 S3 / S1 S1: switches have no part number, so every S reference was dropped; S1's terminal numbers are read with the ring ("63" for o3);
+  S4 U14: label read "U:4" (both readers re-read U14), but its body outline is not traced on the full sheet -> no anchor;
+  S5 U18: label read "U10" by both readers (no fix possible by re-reading); S3 U66 PROM, S3 S2, S1 U1, S5 U7: no usable token.
+FIXES KEPT: fine-tuned re-read of a reference with a lost number (>= 0.99) and of a fused value line (both readers);
+  P/B read for R beside a passive value, confirmed by the fine-tuned reader (R + same digits);
+  switch = S/SW reference beside >= 2 aligned open terminal rings (0.5-0.9 ch); a number token holding a ring wires that terminal. Clear sheets only.
+GATE (replay 24 Oct inputs): pins 54/63/69/42 -> 54/63/69/42; parts 25/30/25/22 -> 26/30/29/22; values 25/29/24/21 -> 26/29/28/21;
+  false 0/1/0/0 unchanged; restricted wiring F1 unchanged (S3 0.8952, S4 0.9639, S5 0.8966).
+PER-PIN DIFF: no checkpoint pin changed. S4: +R14/+R15/+R17 (provisional terminals for R17), +S3. S1: +S1 SWITCH with pins 2 and 3 (was
+  quarantined); R5's misread pin "63" (N00484) is now S1.3, R5 gets implicit 1/2; S1.2 joins U85.15; two net renames.
+DROPPED (no gain on full sheets): punctuated U references ("U:4"), two-reader re-read of doubtful U references.
+```
