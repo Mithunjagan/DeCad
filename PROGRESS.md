@@ -575,3 +575,4 @@ Sample 2 returned HTTP 422 at DSN readback because two explicit singleton aliase
 ### Wiring-max support (2026-12-01)
 
 - Step 1: attributed 615 Sample 4 and 802 Sun 2 raw pair discrepancies from saved runs. No formatting-only pairs recovered. Counts, pixel examples and evidence limits are in `COORDINATION_CODEX.md` and copied to Claude’s worktree.
+- Step 2: added raw pair diagnosis to the wiring scorer and fixture runner. Partition totals reconciled on four cached replay checkpoint fixtures and six cached full-sheet fixtures. Nine focused scorer tests passed.

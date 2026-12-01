@@ -1,4 +1,4 @@
-"""DRAFT (proposal/wiring-metric, not used for acceptance): net-level wiring precision/recall/F1.
+"""Net-level wiring precision/recall/F1 and raw pin-pair discrepancy diagnosis.
 
 Nets are compared as partitions of pins. Two scores are reported separately:
   raw            literal pin numbers, exactly as recognized
@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT / 'backend'))
 sys.path.insert(0, str(ROOT / 'tools/eval'))
 from app.terminal_equivalence import symmetric_mapping
 from run_eval import norm_ref
+from wiring_pair_diagnosis import classify
 
 
 def pin_key(ref, pin):
@@ -125,7 +126,10 @@ def wiring_scores(gt, recognized):
         tolerant['swapped_refs'] = receipt['swapped_refs']
     except ValueError as error:      # more than twelve symmetric devices: not certified
         tolerant = {'error': str(error)}
-    return {'mode': mode, 'raw': raw, 'swap_tolerant': tolerant,
+    diagnosis = classify(reference, recognized, key=pin_key, expected_pairs=pairs(truth_nets),
+                         predicted_pairs=pairs(found_nets))
+    diagnosis['truth_mode'] = mode
+    return {'mode': mode, 'raw': raw, 'swap_tolerant': tolerant, 'pair_diagnosis': diagnosis,
             'fully_exact_graph': None if mode != 'full' else sorted(map(sorted, found_nets)) == sorted(map(sorted, truth_nets))}
 
 

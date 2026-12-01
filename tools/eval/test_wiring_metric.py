@@ -66,3 +66,34 @@ def test_extra_singleton_keeps_pair_score_but_prevents_full_graph_match():
     result = wiring_scores(FULL, found)
     assert result['raw']['pair_f1'] == 1.0
     assert not result['fully_exact_graph']
+
+
+def test_pair_diagnosis_reconciles_and_places_evidence_in_original_pixels():
+    found = graph(['U1.1'], ['R1.1'], ['R1.2', 'R2.1', 'U9.1'],
+                  components=('U1', 'R1', 'R2', 'U9'))
+    found['nets'][0]['name'] = found['nets'][1]['name'] = 'A'
+    found['image_metadata'] = {
+        'source_size': [100, 100],
+        'source_affine': [[2, 0, 4], [0, 2, 8]],
+        'pin_anchors': [{'ref': 'U1', 'pin': '1', 'x': 24, 'y': 28, 'physical_net': 1},
+                        {'ref': 'R1', 'pin': '1', 'x': 44, 'y': 48, 'physical_net': 2}],
+    }
+    result = wiring_scores(FULL, found)
+    diagnostic = result['pair_diagnosis']
+    counts = diagnostic['pair_counts']
+    for kind in ('missing', 'wrong'):
+        assert sum(counts[kind].values()) == result['raw'][f'pin_pairs_{kind}']
+    assert counts['missing']['label_not_merged'] == 1
+    assert counts['wrong']['reference'] == 2
+    assert diagnostic['examples']['label_not_merged'][0]['source_px'] == [[20, 20], [10, 10]]
+
+
+def test_pair_diagnosis_reports_format_only_pairs_without_changing_raw_score():
+    gt = {'components': {'U1': 'X', 'U2': 'X'}, 'nets': {'A': ['U1.a1', 'U2.3']}}
+    found = graph(['U1.A1', 'U2.3'], components=('U1', 'U2'))
+    result = wiring_scores(gt, found)
+    assert result['raw']['pair_f1'] == 0
+    diagnosis = result['pair_diagnosis']
+    assert diagnosis['identity_pairs_recovered'] == 1
+    assert diagnosis['pair_counts']['missing']['identity_mismatch'] == 1
+    assert diagnosis['pair_counts']['wrong']['identity_mismatch'] == 1

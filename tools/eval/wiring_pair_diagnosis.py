@@ -102,7 +102,6 @@ class Evidence:
             names.add(label(self.electrical[pin]))
         return names
 
-    @lru_cache(maxsize=2048)
     def contact(self, r1, r2):
         # Search saved straight segments for a small collinear gap or a crossing/T.
         limit=max(2, self.ch*0.6)
@@ -134,6 +133,7 @@ def classify(reference, circuit, *, key, expected_pairs, predicted_pairs):
     known_refs = set(truth_parts) | {p.rsplit('.',1)[0] for p in truth_net}
     found_refs = {c['ref'].upper() for c in circuit.get('components',[])}
     evidence = Evidence(circuit,key)
+    contact = lru_cache(maxsize=2048)(evidence.contact)
     missing_pairs, wrong_pairs = expected_pairs-predicted_pairs, predicted_pairs-expected_pairs
     names = {label(n) for n in truth_net.values()}
     family_sizes=Counter(bit[0] for name in names if (bit:=bus_member(name)))
@@ -174,7 +174,7 @@ def classify(reference, circuit, *, key, expected_pairs, predicted_pairs):
             if (power or connector) and (distinct or any(t not in evidence.electrical for t in pair)):
                 return 'offpage_or_power','Connector or power-net evidence spans an unassigned end or separate traces.',None
             if distinct:
-                cause, point=evidence.contact(r1,r2)
+                cause, point=contact(r1,r2)
                 if point:
                     return cause,'Saved traces show a near contact of the corresponding geometry.',point
             for t,r in zip(pair,refs):
