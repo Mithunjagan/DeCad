@@ -601,3 +601,14 @@ REPLAY: S1/S3/S4/S5 pins 54/63/69/42 -> 54/63/69/42; parts 26/30/29/22, values 2
 DEV: refs+values+passives 88 -> 88, no sheet dropped, no new phantoms (pins: crop scoring at milestones)
 SUITE: 552 passed, 6 skipped   KEPT (adjusted gate, 12:20)
 ```
+
+```
+CHANGE: fix1 part-number shapes (FAMILY/PAL/DEVICE/PACK markings, catalog canonical names, ref-like digits rejected)
+WIRING F1 (full) vs W1: attempt 1 sum 1.0853->1.0478 (S1 -8, S3 -10, S4 -12 correct pairs); attempt 2 sum ->0.7669 (S4 .433->.168)
+REPLAY: attempt 1 pins 54/60/67/41 (FAIL); attempt 2 50/63/58/42, S4 parts 29->26 (FAIL)
+DEV: refs+values+passives 88 -> 129 / 128 (the gain is real: same-style IC values, sgi_ip6 no longer refused)
+Causes: (1) shape-only markings let wire rectangles count as named IC bodies, masking wires; (2) the truncated-ref
+guard (75% same digit count) dropped real 1-digit refs on S4/S1.   REVERTED after 2 attempts (fix1d.patch in scratch).
+Next try: markings for values only (never for box naming), truncation = shorter ref that is a strict prefix of
+>=2 read refs AND the sheet has no ref of that length elsewhere.
+```
