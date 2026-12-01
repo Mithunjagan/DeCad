@@ -591,3 +591,13 @@ the read pins caps recall at ~15% (missing refs/pins dominate). Same-label mergi
 Pending: tightened W1 (second pass, 0.4 ch row alignment, unlabelled groups only, ambiguity check). The 12:00
 evaluation chain was stopped by Claude Code for low RAM (1.1 GB free); stale shells and an unusable partial run were
 cleaned up. No heavy job running.
+
+```
+CHANGE: W1 net label at the END of a wire (flag) names an unlabelled wire group; R/C/L/D pins may tie to supply rails
+BRANCH/COMMIT: feat/generalise (this commit)
+WIRING F1 (full): S1 .3393->.3386 | S3 .1908->.1901 | S4 .3881->.4334 | sun2_p007 .0845->.0845 | sgi .0387->.0387 | cadr 0->0 | osborne 0->0 | sun3_160 0->0
+  sum 1.0414->1.0853; small drops: S1 -0.07 pt (0 correct pairs lost, 2 new wrong), S3 -0.07 pt (-4 correct pairs)
+REPLAY: S1/S3/S4/S5 pins 54/63/69/42 -> 54/63/69/42; parts 26/30/29/22, values 26/29/28/21, false 0/1/0/0 unchanged
+DEV: refs+values+passives 88 -> 88, no sheet dropped, no new phantoms (pins: crop scoring at milestones)
+SUITE: 552 passed, 6 skipped   KEPT (adjusted gate, 12:20)
+```

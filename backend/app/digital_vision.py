@@ -6,7 +6,7 @@ pin number) -> nets (wire connectivity, net labels, connector pins) -> pinout ch
 installed OrCAD part libraries. Every uncertain decision is reported as a warning for review.
 """
 from __future__ import annotations
-import math, re
+import math, os, re
 from collections import Counter
 from dataclasses import dataclass, field
 import cv2
@@ -1790,6 +1790,31 @@ def part_prefix(text):
     return 'IDT' + m.group(1) if m else text
 
 
+SUPPLY_RE = re.compile(r'[+-]?\d+(?:\.\d+)?V\d*|[+-]?V(?:CC|DD|EE|SS|BB)\d*|A?GND|DGND|VREF')
+
+
+def label_at_wire_end(t, name, wires, ch):
+    """A net label (flag) printed at the END of a wire names that wire: the wire runs in the label's
+    reading direction, on its centre line, and stops at the label's short side. Supply names (+5V, GND)
+    sit a symbol's width beyond the wire end (arrow, bar or circle). Returns (gap, wire index) or None."""
+    reach = 2.5 * ch if SUPPLY_RE.fullmatch(name) else 1.0 * ch
+    best = None
+    for i, s in enumerate(wires):
+        if s.bus:
+            continue
+        if not t.vertical and s.horizontal and abs(s.y0 - t.cy) <= 0.4 * ch:
+            gap = min(abs(s.x0 - t.x1) if s.x0 >= t.x1 - 0.3 * ch else math.inf,
+                      abs(t.x0 - s.x1) if s.x1 <= t.x0 + 0.3 * ch else math.inf)
+        elif t.vertical and not s.horizontal and abs(s.x0 - t.cx) <= 0.4 * ch:
+            gap = min(abs(s.y0 - t.y1) if s.y0 >= t.y1 - 0.3 * ch else math.inf,
+                      abs(t.y0 - s.y1) if s.y1 <= t.y0 + 0.3 * ch else math.inf)
+        else:
+            continue
+        if gap <= reach and (best is None or gap < best[0]):
+            best = (gap, i)
+    return best
+
+
 def choose_wire_label(readings, wire):
     """Most-supported label, with reproducible geometry-based tie breaking.
 
@@ -2426,6 +2451,7 @@ def recognize(page, toks):
     # Net labels: text lying on/along a wire names that wire's net.
     names, seg_names, seg_readings = {}, {}, {}
     external_labels=[]
+    end_labels = []                       # (token, name, index) of labels touching no wire along their length
     for t, name in labels:
         if not re.fullmatch(r'[A-Z0-9_+\-./:\[\]]{2,40}', name):
             continue
@@ -2454,6 +2480,8 @@ def recognize(page, toks):
                 d = s.dist(t.cx, t.cy) - (t.y1 - t.y0) / 2 if s.horizontal else s.dist(t.cx, t.cy) - (t.x1 - t.x0) / 2
                 if d <= ch * 0.8 and (best is None or d < best[0]):
                     best = (d, i)
+        if best is None:
+            end_labels.append((t, name, len(external_labels)))
         if best:
             names.setdefault(dsu.find(best[1]), []).append(name)
             seg_names.setdefault(best[1], []).append(name)
@@ -2461,6 +2489,22 @@ def recognize(page, toks):
         external_labels.append({'text':name,'bbox':[t.x0,t.y0,t.x1,t.y1],
                                 'vertical':t.vertical,'confidence':t.conf,'role':'external_net_label',
                                 'wire':best[1] if best else None})
+    # Second pass: a label printed at the END of a wire (flag) names a wire group that carries no label yet.
+    # Two different flags on one group are ambiguous and both stay unattached.
+    if os.getenv('S2SDN_WIRE_END_LABELS', 'on') != 'off':
+        claims = {}
+        for t, name, k in end_labels:
+            hit = label_at_wire_end(t, name, wires, ch)
+            if hit and not names.get(dsu.find(hit[1])):
+                claims.setdefault(dsu.find(hit[1]), []).append((hit[1], name, t, k))
+        for root, found in claims.items():
+            if len({name for _, name, _, _ in found}) != 1:
+                continue
+            for i, name, t, k in found:
+                names.setdefault(root, []).append(name)
+                seg_names.setdefault(i, []).append(name)
+                seg_readings.setdefault(i, []).append((name, t))
+                external_labels[k]['wire'] = i
 
     from .symbol_barriers import capacitor_pin_labels
     dc_names,dc_audit=capacitor_pin_labels(page,wires,dsu,node_locations,external_labels,caption_tokens,bxs,dot_points,ch)
@@ -2533,7 +2577,8 @@ def recognize(page, toks):
         elif group:name = f'N{root:05d}_{i}'           # unlabeled stub on a multi-signal bus: its own net
         else:name = f'N{root:05d}'
         if name in ('GND','AGND','DGND') and (ref,pin) in dc_names:name=dc_names[ref,pin]
-        if enabled() and re.fullmatch(r'\+\d+(?:\.\d+)?V\d*',name) and pin not in power_pins.get(ref,set()):
+        if enabled() and re.fullmatch(r'\+\d+(?:\.\d+)?V\d*',name) and pin not in power_pins.get(ref,set()) \
+                and not (re.sub(r'\d.*','',ref) in PASSIVE and pin in ('1','2')):   # a resistor/capacitor may tie to a rail
             name=f'N{root:05d}_{ref}_{pin}'
         if name.upper() in ('NC','N/C','UNKNOWN','UNCONNECTED'):
             name=f'N{root:05d}_{ref}_{pin}'  # no-connect markers never define a shared net
