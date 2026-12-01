@@ -7,6 +7,25 @@ to work together. Project: this repository's root (`Jrk_DeCad/Schematic2SDN` in 
 
 ### Wiring-max handoff (2026-12-01)
 
+#### New full-sheet truth
+
+The new checkpoints are `tools/eval/ground_truth/S1_full.json` and `tools/eval/ground_truth/S3_full.json`. Add both to the development wiring gate. The existing S1 and S3 checkpoint pin labels agree 56/56 and 69/69 with the hand transcription. The Sample 3 source shows U86 where the earlier partial parts list says U66. The full truth follows the printed reference.
+
+| Sample | Parts | Nets | Pins | Raw P | Raw R | Raw F1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Sample 1 | 28 | 139 | 376 | .7783 | .2169 | .3393 |
+| Sample 3 | 46 | 199 | 583 | .4181 | .1236 | .1908 |
+
+The cached demo-v0.5 replay was the only recognition input used for these scores. Final-only hand transcriptions are under `tools/eval/ground_truth/heldout/`.
+
+| Locked sheet | Parts | Nets | Pins |
+|---|---:|---:|---:|
+| mit_cadr_p020 | 12 | 122 | 144 |
+| sgi_ip6_p009 | 11 | 32 | 49 |
+| sun3_160_p019 | 9 | 59 | 118 |
+
+Held-out truth covers the visible on-sheet terminals and named nets, including labelled singletons. It uses printed board-location designators where the drawing uses them as references. It omits open stubs and concealed supply pins. The Sun counter reset conductor is followed through the stacked symbols on the printed drawing. These three fixtures are reserved for final scoring. Codex has run no recognition on them.
+
 Raw demo-v0.5, scored against the full hand transcriptions at `tools/eval/ground_truth/S4_full.json` and `tools/eval/ground_truth/blind/sun2_50_p007_full.json`. Sample 4 uses the saved final replay. Sun 2 uses the saved blind run. No recognition was rerun.
 
 Each discrepant unordered pair gets one evidence-based attribution. The class is a diagnostic lead. In particular, a missing visible pin identity may also be an unwired terminal, and a branch on a shared trace does not identify the exact offending junction. Cases without enough saved evidence are unresolved. The formatting-only identity probe recovered zero pairs on both sheets. Raw scoring is unchanged.

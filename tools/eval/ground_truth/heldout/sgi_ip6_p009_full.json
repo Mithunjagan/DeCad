@@ -1,0 +1,130 @@
+{
+  "components": {
+    "F0A5": "1UFT",
+    "F2A5": "1UFT",
+    "F4A5": "1UFT",
+    "F5B4": "2681-24",
+    "H7A8": "LM79L05AC",
+    "I0E6": "ALS04",
+    "I9A6": "MC7908C",
+    "I9B3": "LM78M08C",
+    "I9E6": "ALS32",
+    "J1B6": "2.2UFT",
+    "J3B6": "2.2UFT"
+  },
+  "nets": {
+    "12VM": [
+      "H7A8.2",
+      "J1B6.2",
+      "I9A6.2"
+    ],
+    "12VP": [
+      "I9B3.1",
+      "J3B6.1"
+    ],
+    "8VM": [
+      "I9A6.3",
+      "F0A5.2"
+    ],
+    "8VP": [
+      "I9B3.3",
+      "F2A5.1"
+    ],
+    "CPU.DUART.CS\\": [
+      "I9E6.9",
+      "I9E6.12"
+    ],
+    "CPU.DUART0.CS\\": [
+      "I9E6.11",
+      "F5B4.22"
+    ],
+    "CPU.DUART0.INT\\": [
+      "F5B4.13"
+    ],
+    "CPU.DUART1.CS\\": [
+      "I9E6.8"
+    ],
+    "CPU.LADR2": [
+      "I0E6.1",
+      "I9E6.13"
+    ],
+    "CPU.LADR4": [
+      "F5B4.24"
+    ],
+    "CPU.LADR5": [
+      "F5B4.1"
+    ],
+    "CPU.LADR6": [
+      "F5B4.2"
+    ],
+    "CPU.LADR7": [
+      "F5B4.3"
+    ],
+    "CPU.PER.DATA24": [
+      "F5B4.17"
+    ],
+    "CPU.PER.DATA25": [
+      "F5B4.8"
+    ],
+    "CPU.PER.DATA26": [
+      "F5B4.16"
+    ],
+    "CPU.PER.DATA27": [
+      "F5B4.9"
+    ],
+    "CPU.PER.DATA28": [
+      "F5B4.15"
+    ],
+    "CPU.PER.DATA29": [
+      "F5B4.10"
+    ],
+    "CPU.PER.DATA30": [
+      "F5B4.14"
+    ],
+    "CPU.PER.DATA31": [
+      "F5B4.11"
+    ],
+    "CPU.PER.RD\\": [
+      "F5B4.5"
+    ],
+    "CPU.PER.WR\\": [
+      "F5B4.4"
+    ],
+    "CPU.RST.IN": [
+      "F5B4.21"
+    ],
+    "CPU.RXDKBD": [
+      "F5B4.19"
+    ],
+    "CPU.RXDMOUSE": [
+      "F5B4.6"
+    ],
+    "CPU.TXDKBD": [
+      "F5B4.18"
+    ],
+    "CPU.TXDMOUSE": [
+      "F5B4.7"
+    ],
+    "DUART_A2_INVERTED": [
+      "I0E6.2",
+      "I9E6.10"
+    ],
+    "GND": [
+      "H7A8.1",
+      "J1B6.1",
+      "F4A5.1",
+      "I9A6.1",
+      "F0A5.1",
+      "I9B3.2",
+      "J3B6.2",
+      "F2A5.2"
+    ],
+    "PER.DUART.CLK": [
+      "F5B4.20"
+    ],
+    "VEE": [
+      "H7A8.3",
+      "F4A5.2"
+    ]
+  }
+}
