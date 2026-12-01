@@ -11,7 +11,7 @@ to work together. Project: this repository's root (`Jrk_DeCad/Schematic2SDN` in 
 
 On `feat/fast-correction`, open Review, Fix on sheet, Nets. The operator can merge two nets from wires, pins or the legend, or enter the label printed on the current sheet to merge its associated pins. Same-named local labels on other pages stay separate. The ordered wiring flags locate singleton nets, labels observed once and wire ends close to another trace.
 
-Claude's existing scratch `blind/tools/wiring_all.py` now prints missing/wrong counts for all categories on each full development fixture and includes the complete diagnosis in its JSON. Verified on all eight saved development truth fixtures. The full backend suite is queued behind the running recognition lane and the free-RAM check.
+Claude's existing scratch `blind/tools/wiring_all.py` now prints missing/wrong counts for all categories on each full development fixture and includes the complete diagnosis in its JSON. Verified on all eight saved development truth fixtures. The full backend suite did not start. Repeated recognition runs took the available slot and the final free-RAM check was below 1.5 GB. The waiting guard was stopped before pytest started.
 
 #### Validation against saved demo-v0.5 runs
 
