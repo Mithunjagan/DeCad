@@ -101,6 +101,7 @@ class Page:
     pin_evidence: dict = field(default_factory=dict)
     internal_pin_labels: list = field(default_factory=list)
     source_size: tuple = None
+    faint_lines: tuple = None   # tiny sheets: (horizontal, vertical) masks from a permissive threshold, for body outlines only
     roi_requests: int = 0
 
 
@@ -195,6 +196,13 @@ def scan_upscale_method():
     0 -> 22/72, wrong pin labels 11 -> 4), cubic, lanczos, or fitz (renderer interpolation, the old path)."""
     import os
     return os.getenv('S2SDN_SCAN_UPSCALE', 'realesrgan').lower()
+
+
+def lowres_geometry():
+    """S2SDN_LOWRES_GEOMETRY for whole sheets with text a few px tall: realesrgan (default; wires, outlines and
+    the glyph layer traced on a learned enlargement, text still read from the smoothed cubic one) or cubic (old path)."""
+    import os
+    return os.getenv('S2SDN_LOWRES_GEOMETRY', 'realesrgan').lower()
 
 
 def upsample(gray, factor, method=None):
@@ -301,6 +309,15 @@ def prepare(path, *, native_pdf=False):
     # filtering breaks their soft glyph strokes apart.
     soft_mode = lowres or soft_edges > 0.3
     binarizer = (lambda g: binarize_lowres(g, 0.8 if lowres else 0.68)) if soft_mode else binarize
+    sharp = None
+    if scale > 1.0 and lowres and lowres_geometry() == 'realesrgan':
+        # Smoothing the cubic enlargement fuses glyphs into wires and into each other; a learned enlargement keeps
+        # strokes thin. Trace on it; read text from the smoothed enlargement (the learned one invents glyph shapes).
+        SR_NOTES.clear()
+        sharp = upsample(gray, scale, 'realesrgan')
+        if SR_NOTES:                      # model unavailable: keep the old smoothed-cubic path entirely
+            notes.extend(SR_NOTES)
+            sharp = None
     if scale > 1.0:
         gray = upsample(gray, scale)
         if soft_mode:                     # smooth JPEG blocks / sensor noise into solid strokes
@@ -311,6 +328,10 @@ def prepare(path, *, native_pdf=False):
         gray = cv2.GaussianBlur(gray, (0, 0), 0.6)
     if scale > 1.0 or soft_mode:
         b = binarizer(gray)
+    if sharp is not None:
+        sharp = cv2.copyMakeBorder(sharp[:gray.shape[0], :gray.shape[1]], 0, max(0, gray.shape[0] - sharp.shape[0]),
+                                   0, max(0, gray.shape[1] - sharp.shape[1]), cv2.BORDER_REPLICATE)
+        b = binarizer(sharp)
     if lowres:
         notes.append(f'Input assessment: low-resolution/blurry sheet ({long_side} px, text a few px tall); enhanced automatically '
                      f'({scale:.1f}x super-sampling, stroke-preserving binarization, grayscale OCR).')
@@ -327,13 +348,19 @@ def prepare(path, *, native_pdf=False):
         m = cv2.getRotationMatrix2D((w / 2, h / 2), angle, 1.0)
         affine = (np.vstack((m, [0.,0.,1.])) @ np.vstack((affine, [0.,0.,1.])))[:2]
         gray = cv2.warpAffine(gray, m, (w, h), flags=cv2.INTER_CUBIC, borderValue=255)
-        b = binarizer(gray)
+        b = binarizer(gray if sharp is None else cv2.warpAffine(sharp, m, (w, h), flags=cv2.INTER_CUBIC, borderValue=255))
         notes.append(f'Scan deskewed by {angle:.2f} degrees.')
     ch = char_height(b) or 40.0
     run = max(int(ch * 1.6), 30)          # a wire is a straight run longer than any glyph stroke
     hl = cv2.morphologyEx(b, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (run, 1)))
     vl = cv2.morphologyEx(b, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (1, run)))
     lines = cv2.dilate(cv2.bitwise_or(hl, vl), np.ones((3, 3), np.uint8))
+    faint_lines = None
+    if lowres:
+        # Faint body outlines break up at the stroke threshold; a permissive one closes them (outline candidates only).
+        loose = binarize_lowres(gray, 0.93)
+        faint_lines = (cv2.morphologyEx(loose, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (run, 1))),
+                       cv2.morphologyEx(loose, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (1, run))))
     text = cv2.bitwise_and(b, cv2.bitwise_not(lines))
     text = cv2.morphologyEx(text, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))   # drop specks left by wire edges
     soft = np.where(lines > 0, 255, gray).astype(np.uint8) if soft_mode else None
@@ -342,7 +369,7 @@ def prepare(path, *, native_pdf=False):
                      'Check every part, pin number and net label against the source, or rescan at 300 dpi or better.')
     if not notes:
         notes.append(f'Input assessment: clear scan ({long_side} px, text ~{ch:.0f} px); no enhancement needed.')
-    return Page(gray=gray, binary=b, hlines=hl, vlines=vl, text=text, scale=scale, notes=notes, soft=soft, affine=affine, measurements=measurements,source_size=source_size)
+    return Page(gray=gray, binary=b, hlines=hl, vlines=vl, text=text, scale=scale, notes=notes, soft=soft, affine=affine, measurements=measurements,source_size=source_size,faint_lines=faint_lines)
 
 
 # ---------------------------------------------------------------- word-level OCR
@@ -483,6 +510,17 @@ def snap_part_numbers(toks):
     """Low-resolution sheets: a part number read cleanly somewhere on the sheet ("TC514100", 0.87)
     corrects its blurred copies elsewhere ("1C514100", "T3314100", "rG514100"): same length, most
     characters in place, and the digits that differ are recorded as a correction, not invented."""
+    family = {t.text.upper() for t in toks if t.conf >= 0.75 and re.fullmatch(r'74[A-Z]{1,3}\d{3}', t.text.upper())}
+    for t in toks:
+        # A 74-series number read cleanly elsewhere on the sheet ("74F374", 0.92) corrects a copy whose family
+        # letters blurred ("945374"): same length and type digits, differences only in the prefix, one candidate.
+        u = t.text.upper()
+        if u in family or not re.fullmatch(r'[0-9A-Z]{3,5}\d{3}', u):
+            continue
+        options = [v for v in family if len(v) == len(u) and v[-3:] == u[-3:]
+                   and 0 < sum(a != b for a, b in zip(u[:-3], v[:-3])) <= 2]
+        if len(options) == 1:
+            t.text = options[0]
     vocab = {t.text.upper() for t in toks if t.conf >= 0.7 and PART_RE.match(t.text.upper())
              and re.search(r'[A-Z]{2}', t.text.upper()) and len(t.text) >= 7 and not t.text.upper().startswith('74')}
     if not vocab:
@@ -772,9 +810,9 @@ def dots(page, ch):
     return out
 
 
-def boxes(page, ch):
+def boxes(page, ch, masks=None):
     """Closed rectangles drawn with wire-weight lines: IC bodies."""
-    lines = cv2.bitwise_or(page.hlines, page.vlines)
+    lines = cv2.bitwise_or(*(masks or (page.hlines, page.vlines)))
     lines = cv2.dilate(lines, np.ones((5, 5), np.uint8))
     contours, hier = cv2.findContours(lines, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
     out = []
@@ -1736,6 +1774,15 @@ def switch_terminals(page, t, ch):
     return []
 
 
+RESISTANCE_CODE_RE = re.compile(r'\d+(?:\.\d+)?[RK]\d*')
+
+
+def value_fits_reference(ref, value):
+    """A resistance code (2K, 10K, 2R50) is no value for a capacitor, diode or crystal: such a pairing is an IC pin
+    name (D1, C4, Y5) next to misread text, not a part."""
+    return not (ref[:1] in 'CDYX' and RESISTANCE_CODE_RE.fullmatch(value.upper()))
+
+
 def part_prefix(text):
     """Manufacturer prefix read with letter slips on clear sheets too: Idf7210L -> IDT7210L.
     Only the three prefix letters change, and only ahead of a part-number shaped tail."""
@@ -1889,6 +1936,10 @@ def recognize(page, toks):
     toks = toks if page.vector is not None else refine_tokens(page, toks, ch)
     segs = segments(page)
     candidates = boxes(page, ch) + seg_boxes(segs, ch, tol)
+    if page.faint_lines is not None:
+        area = lambda b: (b[2] - b[0]) * (b[3] - b[1])
+        candidates += [b for b in boxes(page, ch, page.faint_lines)
+                       if not any(_overlap(b, c) > 0.5 * min(area(b), area(c)) for c in candidates)]
     bxs = _split_stacked(_merge_boxes(candidates), segs, toks, ch, candidates)
     caption_boxes = list(bxs)
     reread = reread_part_tokens(page, toks, bxs, ch)
@@ -1996,7 +2047,7 @@ def recognize(page, toks):
         near = sorted(fits, key=lambda p: min(_box_dist(p, t.cx, t.cy), math.hypot(p.cx - t.cx, p.cy - t.cy) - 1.5 * ch)
                       + (2 * ch if p.vertical != t.vertical and not re.search(r'[A-Z]', p.text.upper()) else 0))
         value = ''
-        if near and (_box_dist(near[0], t.cx, t.cy) < 2.5 * ch or math.hypot(near[0].cx - t.cx, near[0].cy - t.cy) < 4 * ch):
+        if near and (_box_dist(near[0], t.cx, t.cy) < 2.5 * ch or math.hypot(near[0].cx - t.cx, near[0].cy - t.cy) < 4 * ch)                 and value_fits_reference(r, near[0].text):
             value = near[0].text.upper()
             taken.add(id(near[0]))
         if re.fullmatch(r'SW?\d{1,2}', r) and switch_terminals(page, t, ch):
@@ -2347,7 +2398,7 @@ def recognize(page, toks):
         reader=RoIReader();reader.requests=page.roi_requests
         # OCR is complete. Release full-sheet intermediate planes before the
         # skeleton pass on this RAM-constrained host; gray/binary stay available.
-        page.hlines=page.vlines=page.text=page.soft=None
+        page.hlines=page.vlines=page.text=page.soft=page.faint_lines=None
         bodies=verified_bodies(anchors,segs,ch)
         unmasked=unmasked_components(components,node_locations,bodies)
         try:

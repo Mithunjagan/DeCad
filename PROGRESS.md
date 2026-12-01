@@ -499,4 +499,23 @@ GATE (replay 24 Oct inputs): pins 54/63/69/42 -> 54/63/69/42; parts 25/30/25/22 
 PER-PIN DIFF: no checkpoint pin changed. S4: +R14/+R15/+R17 (provisional terminals for R17), +S3. S1: +S1 SWITCH with pins 2 and 3 (was
   quarantined); R5's misread pin "63" (N00484) is now S1.3, R5 gets implicit 1/2; S1.2 joins U85.15; two net renames.
 DROPPED (no gain on full sheets): punctuated U references ("U:4"), two-reader re-read of doubtful U references.
+
+### exp/sample2 — tiny whole sheets (1600-px JPEG, ~5-12 px text) (2026-12-01, overnight)
+```
+STATUS: KEPT — full backend suite 536 passed, 6 skipped (KiCad on PATH)
+WHAT: text a few px tall -> binarization, wires, outlines and glyph layer from a Real-ESRGAN enlargement (OCR still reads the
+      smoothed cubic enlargement); body outlines also traced at a permissive threshold (faint outlines); a 74-series number read
+      cleanly on the sheet corrects blurred copies (945374 -> 74F374, unique only); C/D/Y/X references never take a resistance code.
+      S2SDN_LOWRES_GEOMETRY=cubic restores the old path; a missing SR model falls back to it.
+MEASURE (fresh OCR, demo-v0.4 -> this branch):
+  S4 at 1600 px JPEG q85: parts 16->19/30, false 6->5, values 14->17, exact pins 0->5/72 (present 15->34), wiring F1 0->0
+  S4-scan200: unchanged (exact 22/72, parts 19, false 7, values 18, F1 0.1667)
+  extra proxies (S1/S3/S5 at 1600 px): parts 14->18, 7->14, 2->5; values 9->16, 7->12, 1->3; exact pins 1->4, 0->0, 0->0;
+                                       false 6->7, 10->8, 1->3   (4 proxies together: parts 39->56, values 31->48, false 23->23)
+  Sample 2 (visual, count truth only): TC514100 9->10/16, 74F374 5->3/8, 74F244 2->2/4; components 24->27; nets with >=2 pins 15->22
+GATE: replay S1/S3/S4/S5 54/63/69/42, graphs byte-identical.
+TRIED AND REJECTED (S4-1600 / Sample 2): OCR crops from SR (sr, srtext, srpage: TC514100 0/16), dual-layer reads, stricter
+  glyph threshold 0.65, strict junction dots (no gain), word detection on both glyph layers (S4-1600 exact 5->4, S3 parts 14->12).
+RISK: Sample 2 loses two 74F374 part-number words (not detected on the SR glyph layer); GPU SR is not bit-reproducible
+  (a second run, after a change that does not touch these sheets, gave identical counts on S4-1600 and Sample 2).
 ```

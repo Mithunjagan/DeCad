@@ -232,3 +232,37 @@ def test_resistor_reference_read_as_p_needs_its_value_and_the_fine_tuned_reading
     monkeypatch.setattr(dv, 'read_text_model', lambda page, *a, **k: ('P14', 0.9))
     toks = [dv.Token('P14', 0.9, 100, 100, 160, 130), dv.Token('!koo', 0.77, 104, 135, 170, 165)]
     assert dv.passive_rereads(page, toks, 30) == []
+
+
+def test_lowres_74_family_copies_snap_to_a_unique_clean_reading_on_the_sheet():
+    T = lambda text, conf=0.8: dv.Token(text, conf, 0, 0, 10, 10)
+    toks = [T('74F374', 0.92), T('945374', 0.77), T('74F244', 0.9), T('945244', 0.6), T('7F244', 0.5), T('945240', 0.6)]
+    dv.snap_part_numbers(toks)
+    assert [t.text for t in toks] == ['74F374', '74F374', '74F244', '74F244', '7F244', '945240']
+    toks = [T('74F374', 0.92), T('74S374', 0.9), T('945374', 0.77)]       # two candidates: left alone
+    dv.snap_part_numbers(toks)
+    assert toks[2].text == '945374'
+
+
+def test_tiny_sheet_geometry_falls_back_to_cubic_without_the_model(tmp_path, monkeypatch):
+    import cv2
+    img = np.full((700, 1000), 255, np.uint8)
+    for x in range(100, 900, 40):
+        cv2.line(img, (x, 100), (x, 600), 0, 1)
+        cv2.putText(img, 'A1', (x + 3, 300), cv2.FONT_HERSHEY_PLAIN, 0.5, 0, 1)
+    path = tmp_path / 'tiny.png'; cv2.imwrite(str(path), img)
+    monkeypatch.setenv('S2SDN_SR_MODEL', str(tmp_path / 'missing.onnx'))
+    dv._SR.clear()
+    page = dv.prepare(path)
+    assert page.scale > 1 and page.faint_lines is not None
+    assert any('Super-resolution unavailable' in n for n in page.notes)
+    monkeypatch.setenv('S2SDN_LOWRES_GEOMETRY', 'cubic')
+    old = dv.prepare(path)
+    assert (old.binary == page.binary).all()                                 # same path as before when SR is missing
+
+
+def test_resistance_codes_are_no_value_for_capacitors_diodes_or_crystals():
+    assert not dv.value_fits_reference('D2', '2K') and not dv.value_fits_reference('C4', '2K')
+    assert not dv.value_fits_reference('Y5', '2R50') and not dv.value_fits_reference('C33', '198R888')
+    assert dv.value_fits_reference('R5', '1K00') and dv.value_fits_reference('C1', '100N')
+    assert dv.value_fits_reference('D3', '1N4148') and dv.value_fits_reference('Y1', '8M')
