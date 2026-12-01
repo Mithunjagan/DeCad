@@ -1927,6 +1927,36 @@ def unclaimed_body(part, box, boxes, anchors, pin_ends, ch):
     return min(candidates, key=area, default=box)
 
 
+PROPOSAL_CONFIDENCE = 0.4
+
+
+def detected_ic_bodies(page, outlines, bxs, segs, ch):
+    """[(outline, detector score)]: traced rectangles with no reference or part number inside that the
+    symbol detector boxes as an IC and that have pin wires leaving them. The outline must fill much of
+    the detector box and must not overlap a named body."""
+    from . import detector_proposals as dp
+    if page.vector is not None or not dp.enabled():
+        return []
+    try:
+        found = [d for d in dp.detect(page.gray) if d['cls'] == 'ic']
+    except Exception as exc:                    # the detector is optional; recognition never fails for it
+        page.notes.append(f'Symbol detector unavailable ({type(exc).__name__}); no IC proposals.')
+        return []
+    from .ic_caption import visible_pin_ends
+    area = lambda b: max(1.0, (b[2] - b[0]) * (b[3] - b[1]))
+    out = []
+    for d in sorted(found, key=lambda d: -d['score']):
+        box = d['bbox']
+        fits = [b for b in outlines if b not in bxs and _overlap(b, box) >= 0.7 * area(b) and area(b) >= 0.25 * area(box)
+                and not any(_overlap(b, n) > 0 for n in bxs) and all(b != o for o, _ in out)]
+        if not fits:
+            continue
+        body = max(fits, key=area)
+        if len(visible_pin_ends(body, segs, .55 * ch)) >= 3:
+            out.append((body, d['score']))
+    return out
+
+
 def recognize(page, toks):
     report_progress('finding_parts')
     ch = char_height(page.text) or 40.0
@@ -1956,6 +1986,9 @@ def recognize(page, toks):
     bxs += restored
     if restored:
         warnings.append(f'{len(restored)} IC outlines recovered using repeated part labels and four visible edges. Check them.')
+    # Unnamed outlines the symbol detector calls ICs: their edges are body outlines, not wires.
+    detector_bodies = detected_ic_bodies(page, caption_boxes, bxs, segs, ch)
+    bxs += [b for b, _ in detector_bodies]
     wires = [s for s in segs if not _is_outline(s, bxs, tol * 2)]
     dot_points = [d for d in dots(page, ch) if sum(s.dist(*d) <= tol * 1.5 for s in wires) >= 2]
     dsu = connect(wires, dot_points, tol)
@@ -2153,6 +2186,24 @@ def recognize(page, toks):
         anchors.append((ref, (box[0]+box[2])/2, (box[1]+box[3])/2, box))
         recovered_captions.append((ref, value, box))
     conns = external_connectors(conns, [box for _, _, box in recovered_captions], ch)
+    proposals = []
+    for box, score in detector_bodies:
+        if any(a[3] == box or _inside(box, a[1], a[2], ch) for a in anchors):
+            continue                      # a recognized part owns this outline; never replace or move it
+        if sum(_on_edge(box, x, y, tol * 2) for _, x, y, _ in free) < 2:
+            continue
+        n = 1 + sum(1 for r in components if r.startswith('U_'))
+        while f'U_{n}' in components:
+            n += 1
+        proposals.append((f'U_{n}', box, score))
+        components[f'U_{n}'] = 'UNKNOWN'
+    for ref, box, score in proposals:
+        components[ref] = 'UNKNOWN'
+        anchors.append((ref, (box[0] + box[2]) / 2, (box[1] + box[3]) / 2, box))
+    if proposals:
+        warnings.append(f'Detector proposal — confirm: {len(proposals)} IC bodies with traced pin wires but no readable '
+                        f'reference or part number, placed as {", ".join(r for r, _, _ in proposals)} (confidence at most '
+                        f'{PROPOSAL_CONFIDENCE}). Confirm or delete each against the source.')
     from .pipeline_profile import enabled
     if enabled():
         from .ic_caption import visible_pin_ends,inside
@@ -2390,6 +2441,10 @@ def recognize(page, toks):
 
     from .symbol_barriers import capacitor_pin_labels
     dc_names,dc_audit=capacitor_pin_labels(page,wires,dsu,node_locations,external_labels,caption_tokens,bxs,dot_points,ch)
+    proposal_refs = {r for r, _, _ in proposals}
+    for ref, pin in nodes:
+        if ref in proposal_refs:
+            page.pin_evidence[(ref, pin)] = {'confidence': PROPOSAL_CONFIDENCE, 'source': 'wire_trace'}
     geometry={};pin_roots={};raw_to_final={};blocked_groups=set();spatial_readings={};wire_pin_roots={}
     direct_pin_labels={(o['ref'],o['pin']):o['fixed'] for o in strip_observations if o['active'] and o.get('fixed')}
     if enabled() and nodes:
@@ -2487,6 +2542,12 @@ def recognize(page, toks):
     geometry.setdefault('source_size',list(page.source_size or (page.gray.shape[1],page.gray.shape[0])))
     geometry.setdefault('source_affine',page.affine.tolist() if page.affine is not None else [[1,0,0],[0,1,0]])
     geometry['character_height']=ch
+    if proposals:
+        geometry['detector_proposals']=[{'ref':r,'bbox':list(b),'detector_score':s,'confidence':PROPOSAL_CONFIDENCE,
+                                         'pins':sorted(p for q,p in nodes if q==r)} for r,b,s in proposals]
+        for r,b,s in proposals:
+            geometry.setdefault('review_hotspots',[]).append({'ref':r,'bbox':list(b),'confidence':PROPOSAL_CONFIDENCE,
+                'source':'wire_trace','reason':f'Detector proposal — confirm: IC body (detector score {s:.2f}) with no readable reference or part number'})
     from .ic_caption import visible_pin_ends
     geometry['verified_component_refs']=sorted({ref for ref,_,_,box in anchors if box is not None
         and ref.startswith(('U','IC')) and len(visible_pin_ends(box,segs,.55*ch))>=3})

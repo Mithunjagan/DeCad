@@ -518,4 +518,15 @@ TRIED AND REJECTED (S4-1600 / Sample 2): OCR crops from SR (sr, srtext, srpage: 
   glyph threshold 0.65, strict junction dots (no gain), word detection on both glyph layers (S4-1600 exact 5->4, S3 parts 14->12).
 RISK: Sample 2 loses two 74F374 part-number words (not detected on the SR glyph layer); GPU SR is not bit-reproducible
   (a second run, after a change that does not touch these sheets, gave identical counts on S4-1600 and Sample 2).
+
+### feat/ic-proposals — detector IC proposals (2026-12-01, overnight)
+```
+STATUS: KEPT — full backend suite 534 passed, 6 skipped (KiCad on PATH)
+WHAT: detector IC box + unnamed traced outline with >= 3 pin wires and no recognized part -> U_n UNKNOWN,
+      hotspot "Detector proposal — confirm", pin confidence 0.4. Never replaces/moves recognized parts.
+      S2SDN_IC_PROPOSALS=off disables; model backend/.state/models/symbol-detector.onnx (= detector-data/model/best.onnx, not in git).
+GATE (replay of 24 Oct inputs): S1/S3/S4/S5 exact pins 54/63/69/42 -> 54/63/69/42; graphs byte-identical; 0 proposals.
+SAMPLE 2 (fresh OCR): parts 24 -> 25; proposals 1 true / 0 false (U_13 = a 74F374 whose rotated caption was not read).
+S4-1600 JPEG: unchanged (0 proposals). Detector proposals on S1-S5: 0 true / 0 false.
+LIMIT: bodies whose outline is not traced (faint lines on Sample 2 row 2) get no proposal; see exp/sample2 faint outlines.
 ```

@@ -266,3 +266,23 @@ def test_resistance_codes_are_no_value_for_capacitors_diodes_or_crystals():
     assert not dv.value_fits_reference('Y5', '2R50') and not dv.value_fits_reference('C33', '198R888')
     assert dv.value_fits_reference('R5', '1K00') and dv.value_fits_reference('C1', '100N')
     assert dv.value_fits_reference('D3', '1N4148') and dv.value_fits_reference('Y1', '8M')
+
+
+def test_detector_ic_bodies_only_unnamed_outlines_with_pin_wires(monkeypatch):
+    from app import detector_proposals as dp
+    blank = np.zeros((1000, 1000), np.uint8)
+    page = dv.Page(gray=255 - blank, binary=blank, hlines=blank, vlines=blank, text=blank)
+    outline, named = (100, 100, 300, 300), (500, 100, 700, 300)
+    monkeypatch.setattr(dp, 'detect', lambda gray: [
+        {'cls': 'ic', 'score': 0.7, 'bbox': [90, 90, 310, 310]},       # unnamed traced outline: proposed
+        {'cls': 'ic', 'score': 0.9, 'bbox': [490, 90, 710, 310]},      # a recognized body: never proposed
+        {'cls': 'ic', 'score': 0.8, 'bbox': [100, 600, 300, 800]},     # no traced outline: nothing to anchor pins
+        {'cls': 'resistor', 'score': 0.9, 'bbox': [100, 100, 300, 300]}])
+    pins = [dv.Seg(40, y, 100, y, 3, True) for y in (150, 200, 250)] + [dv.Seg(440, y, 500, y, 3, True) for y in (150, 200, 250)]
+    assert dv.detected_ic_bodies(page, [outline, named], [named], pins, 30) == [(outline, 0.7)]
+    assert dv.detected_ic_bodies(page, [outline, named], [named], pins[:2], 30) == []    # fewer than three pin wires
+    monkeypatch.setenv('S2SDN_IC_PROPOSALS', 'off')
+    assert dv.detected_ic_bodies(page, [outline, named], [named], pins, 30) == []
+    monkeypatch.delenv('S2SDN_IC_PROPOSALS')
+    monkeypatch.setattr(dp, 'detect', lambda gray: (_ for _ in ()).throw(RuntimeError('no model')))
+    assert dv.detected_ic_bodies(page, [outline, named], [named], pins, 30) == []          # optional; never fails recognition
