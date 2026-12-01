@@ -1,4 +1,5 @@
 import {componentGeometry, pageGeometry} from './source-net.mjs';
+import {nearWireFlags, netLabelKey, sheetNetLabel} from './wiring-review.mjs';
 
 const passiveSymbol = /^Device:(?:R(?:_Small|_US|_Small_US)?|C(?:_Small|_Polarized(?:_Small)?)?|D(?:_Small|_Schottky|_Zener)?|LED(?:_Small)?)$/i;
 const passiveRef = /^[RCD]\d+$/i;
@@ -12,7 +13,7 @@ const overlap = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0]
 export function reviewFlags(circuit, geometry, page, packageLimits = {}) {
   const flags = [], seen = new Set();
   const add = (kind, item, text) => {
-    const id = JSON.stringify([kind, item.ref, item.pin, item.net, text]);
+    const id = JSON.stringify([kind, item.ref, item.pin, item.net, text, ...(item.sourcePair ? [page, item.sourcePair] : [])]);
     if (seen.has(id) || circuit.image_metadata?.accepted_review_flags?.includes(id)) return;
     seen.add(id);
     flags.push({id, kind, ...item, text});
@@ -83,11 +84,11 @@ export function reviewFlags(circuit, geometry, page, packageLimits = {}) {
     const text = label.text?.trim();
     const bounds = pageData.box(label.bbox);
     if (!text || !bounds) continue;
-    const key = text.toUpperCase(), locations = labels.get(key) || new Map();
+    const key = netLabelKey(text), locations = labels.get(key) || new Map();
     locations.set(bounds.join(','), {text, at: center(bounds)});
     labels.set(key, locations);
   }
-  const nets = new Map(circuit.nets.map(n => [n.name.toUpperCase(), n]));
+  const nets = new Map(circuit.nets.map(n => [netLabelKey(sheetNetLabel(circuit, n.name, page)), n]));
   for (const [label, locations] of labels) {
     if (locations.size !== 1) continue;
     const {text, at} = locations.values().next().value;
@@ -100,6 +101,11 @@ export function reviewFlags(circuit, geometry, page, packageLimits = {}) {
     if (!belongsHere(ref)) continue;
     add('single-pin-net', {ref, pin, net: net.name, at: anchors.get(JSON.stringify([ref, String(pin)])) || parts.get(ref)},
       `${net.name} has only one connected pin (${ref}.${pin}). Check where the wire goes.`);
+  }
+  for (const {at, pair, endNet, wireNet} of nearWireFlags(circuit, geometry, pageData, page)) {
+    const end = endNet ? `A wire end on ${endNet}` : 'An unassigned wire end';
+    const wire = wireNet ? `a wire on ${wireNet}` : 'an unassigned wire';
+    add('near-wire', {net: endNet ?? wireNet, at, sourcePair: pair}, `${end} is near ${wire}. Check whether they meet.`);
   }
   return flags;
 }

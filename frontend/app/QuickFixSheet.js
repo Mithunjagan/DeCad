@@ -1,9 +1,10 @@
 'use client';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {connectPins,disconnectPin,deleteWire,renameNet,movePin,setValue,addPart,nextRef,sheetGeometry,netlistText,lowConfidence,reviewQueue} from './quick-fix.mjs';
-import {renameComponent, removeComponent} from './review-model.mjs';
+import {mergeNets, renameComponent, removeComponent} from './review-model.mjs';
 import {acceptReviewFlag, addICBody, assignWireEnd, bodySide, deleteObservedPin, pinsBetween, renumberPins} from './bulk-review.mjs';
 import {reviewFlags} from './review-flags.mjs';
+import {mergeLabelPins, netByPhysicalRoot, sheetNetLabel, wiringFlagOrder} from './wiring-review.mjs';
 import styles from './CircuitReview.module.css';
 
 const MODES=[['connect','Connect','C','Click a pin, then the pin it should join. Connecting two nets merges them.'],
@@ -12,9 +13,10 @@ const MODES=[['connect','Connect','C','Click a pin, then the pin it should join.
  ['edit','Edit','E','Click a pin to type its net (Enter moves the pin, Shift+Enter renames the whole net), or a part tag to change its value. Double-click works in any mode.'],
  ['add','Add part','A','Click where the missed part sits on the sheet.'],
  ['renumber','Renumber IC side','R','Select the first and last pin along one IC side.'],
- ['box','Box missing IC','B','Drag a box around the missing IC body.']];
+ ['box','Box missing IC','B','Drag a box around the missing IC body.'],
+ ['nets','Nets','V','Click a wire, pin or net name, then choose the net to merge into it.']];
 const PIN_COUNTS={R:2,C:2,L:2,D:2,F:2,Y:2,Q:3,S:2,SW:2};
-const hue=i=>`hsl(${(i*137.5)%360} 70% 42%)`;
+const hue=i=>`hsl(${(i*137.507764)%360} 70% 42%)`;
 
 function Popover({at,children,onClose}){
  const ref=useRef(null);
@@ -27,8 +29,8 @@ export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,bus
  const [zoom,setZoom]=useState(1),[width,setWidth]=useState(null),[issue,setIssue]=useState(null),[note,setNote]=useState('');
  const [suggestions,setSuggestions]=useState([]),viewport=useRef(null);
  const [draw,setDraw]=useState(null),drag=useRef(null),[assignRef,setAssignRef]=useState(null);
- const [image,setImage]=useState(null);
- const selectMode=key=>{setMode(key);setPending(null);setPopover(null);setAssignRef(null);setNote('');};
+ const [image,setImage]=useState(null),[mergeFrom,setMergeFrom]=useState(null),[mergeLabel,setMergeLabel]=useState('');
+ const selectMode=key=>{setMode(key);setPending(null);setPopover(null);setAssignRef(null);setMergeFrom(null);setNote('');};
  const meta=circuit.image_metadata||{};
  const geometry=useMemo(()=>{
   const g=sheetGeometry(circuit,page),hidden=new Set(meta.deleted_wires||[]);
@@ -48,9 +50,17 @@ export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,bus
  const weak=useMemo(()=>lowConfidence(circuit),[circuit]);
  const flags=useMemo(()=>reviewFlags(circuit,geometry,page,packageLimits),[circuit,geometry,page,packageLimits]);
  const queue=useMemo(()=>reviewQueue(circuit,geometry,weak,netIndex,undefined,flags),[circuit,geometry,weak,netIndex,flags]);
- const focus=queue.find(item=>item.id===issue)||queue[0];
+ const wiringFlags=useMemo(()=>wiringFlagOrder(flags),[flags]);
+ const activeQueue=mode==='nets'?wiringFlags:queue;
+ const focus=activeQueue.find(item=>item.id===issue)||activeQueue[0];
+ const roots=useMemo(()=>netByPhysicalRoot(circuit,geometry.pins,pageMeta,page),[circuit,geometry.pins,pageMeta,page]);
+ const sheetNetIndexes=useMemo(()=>new Set([...roots.values(),...geometry.pins.map(p=>netIndex.get(`${p.ref}\u0000${p.pin}`))]),[geometry.pins,netIndex,roots]);
+ const legend=useMemo(()=>circuit.nets.map((net,index)=>({net,index,onSheet:sheetNetIndexes.has(index)}))
+  .sort((a,b)=>Number(b.onSheet)-Number(a.onSheet)||a.net.name.localeCompare(b.net.name)),[circuit.nets,sheetNetIndexes]);
+ const labelChoices=useMemo(()=>[...new Set([...circuit.nets.map(n=>sheetNetLabel(circuit,n.name,page)),
+  ...(pageMeta.external_labels||[]).map(label=>label.text?.trim())].filter(Boolean))].sort(),[circuit,page,pageMeta]);
  const pinNet=p=>netIndex.get(`${p.ref}\u0000${p.pin}`)??-1;
- const selectedNet=pending?pinNet(pending):popover?.kind==='net'?popover.net:-1;
+ const selectedNet=mode==='nets'?circuit.nets.indexOf(mergeFrom):pending?pinNet(pending):popover?.kind==='net'?popover.net:-1;
  // Keep markers a constant on-screen size whatever the zoom.
  const scale=width&&size?.[0]?width*zoom/size[0]:.1;
  const px=v=>v/scale,toXY=([x,y])=>[x*size[0]/100,y*size[1]/100];
@@ -64,6 +74,7 @@ export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,bus
    if(busy||e.defaultPrevented||e.target.closest?.('input,select,textarea,[contenteditable=true]')||
       e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
    const key=e.key.toLowerCase(),hit=MODES.find(([,,k])=>k.toLowerCase()===key);
+   if(key==='escape'&&mode==='nets'&&mergeFrom){setMergeFrom(null);say('Net selection cleared.');e.preventDefault();return;}
    if(hit&&canDraw){selectMode(hit[0]);e.preventDefault();}
    else if(key==='n'){jump();e.preventDefault();}
    else if(key==='enter'&&!e.target.closest?.('button,a,summary')&&focus){accept();e.preventDefault();}
@@ -138,8 +149,24 @@ export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,bus
    say(`Renumbered ${popover.pins.length} pins on ${popover.ref}.`);setPopover(null);
   }catch(err){say(err.message);}
  };
+ const pickMergeNet=index=>{
+  if(index==null||index<0){say('Choose a wire or pin with an assigned net.');return;}
+  const clicked=circuit.nets[index];
+  if(selectedNet<0){setMergeFrom(clicked);say(`${clicked.name} selected. Click the net to merge into it.`);return;}
+  setMergeFrom(null);
+  if(selectedNet===index){say('Net selection cleared.');return;}
+  update(mergeNets(circuit,index,selectedNet));
+  say(`Merged ${clicked.name} into ${mergeFrom.name}.`);
+ };
+ const applyLabelMerge=event=>{
+  event.preventDefault();
+  const label=mergeLabel.trim(),next=mergeLabelPins(circuit,label,page);
+  if(next===circuit){say(label?'No additional pins found with that label.':'Enter the net label printed on the sheet.');return;}
+  update(next);setMergeFrom(null);say(`Updated pins for ${label}.`);
+ };
  const clickPin=(p,event)=>{
   event.stopPropagation();if(busy)return;
+  if(mode==='nets'){pickMergeNet(pinNet(p));return;}
   if(mode==='renumber'){pickRange(p);return;}
   if(mode==='assign'){openAssignment(p.at,p.physical,pinNet(p));return;}
   if(mode==='box')return;
@@ -167,6 +194,12 @@ export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,bus
  };
  const clickWire=(w,event)=>{
   if(busy)return;
+  if(mode==='nets'){
+   event.stopPropagation();
+   if(roots.get(w.physical)===null)say('This trace contains pins from different nets. Choose a pin or a net name.');
+   else pickMergeNet(roots.get(w.physical));
+   return;
+  }
   if(mode==='assign'){
    const stage=event.currentTarget.closest('svg').parentElement;
    const box=stage.getBoundingClientRect(),at=atEvent(event,stage);
@@ -184,7 +217,7 @@ export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,bus
   say(next===circuit?'Wire hidden; the net stays connected through other wires.':'Wire deleted; the net was split.');
  };
  const clickPart=(part,event)=>{
-  if(['assign','box','renumber'].includes(mode))return;
+  if(['assign','box','renumber','nets'].includes(mode))return;
   event.stopPropagation();if(busy)return;
   const c=circuit.components.find(x=>x.ref===part.ref);if(!c)return;
   setPopover({kind:'value',ref:c.ref,newRef:c.ref,at:part.at,value:c.value});
@@ -193,6 +226,7 @@ export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,bus
   if(busy||mode==='box')return;
   const at=atEvent(event,event.currentTarget);
   if(mode==='assign'){openAssignment(at,null);return;}
+  if(mode==='nets'&&mergeFrom){setMergeFrom(null);say('Net selection cleared.');return;}
   setPending(null);
   if(mode!=='add'){setPopover(null);return;}
   setPopover({kind:'add',at,ref:'',value:'',pins:''});setSuggestions([]);
@@ -215,9 +249,12 @@ export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,bus
   setPopover(null);setMode('connect');say(`Added ${ref}. Its ${count} pins are under the click; connect them with C.`);
  };
  const jump=()=>{
-  if(!queue.length)return;
-  const index=(queue.findIndex(item=>item.id===issue)+1)%queue.length,item=queue[index];
-  setIssue(item.id);setPending(null);setPopover(null);
+  if(!activeQueue.length)return;
+  const index=(activeQueue.findIndex(item=>item.id===issue)+1)%activeQueue.length;
+  locateFlag(activeQueue[index]);
+ };
+ const locateFlag=item=>{
+  setIssue(item.id);setPending(null);setPopover(null);setMergeFrom(null);
   viewport.current?.focus({preventScroll:true});
   if(!item.at)return;
   setZoom(z=>Math.max(z,4));
@@ -227,15 +264,15 @@ export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,bus
   });
  };
  const download=()=>{const blob=new Blob([netlistText(circuit)],{type:'text/plain'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='review-netlist.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
- const links=(meta.manual_links||[]).filter(l=>(l.page||1)===page).map((l,i)=>{const a=geometry.pins.find(p=>p.ref===l.a.ref&&p.pin===String(l.a.pin)),b=geometry.pins.find(p=>p.ref===l.b.ref&&p.pin===String(l.b.pin));return a&&b?{i,a:a.at,b:b.at}:null;}).filter(Boolean);
+ const links=(meta.manual_links||[]).filter(l=>(l.page||1)===page).map((l,i)=>{const a=geometry.pins.find(p=>p.ref===l.a.ref&&p.pin===String(l.a.pin)),b=geometry.pins.find(p=>p.ref===l.b.ref&&p.pin===String(l.b.pin));return a&&b?{i,a:a.at,b:b.at,net:pinNet(a)===pinNet(b)?pinNet(a):-1}:null;}).filter(Boolean);
  return <div className={styles.quickFix}>
   <div className={styles.quickTools} role="toolbar" aria-label="Sheet fix tools">
    {MODES.map(([key,label,shortcut,help])=><button key={key} aria-pressed={mode===key} title={`${help} (${shortcut})`} disabled={busy||!canDraw} onClick={()=>selectMode(key)}>{label} <kbd>{shortcut}</kbd></button>)}
    {mode==='assign'&&<button disabled={busy} onClick={()=>selectMode('edit')}>Finish assigning {assignRef}</button>}
    <span className={styles.quickSep}/>
    <button disabled={busy||!canUndo} onClick={undo} title="Undo (Ctrl+Z)">Undo</button>
-   <button disabled={busy||!queue.length} onClick={jump} title="Next flag (N)">Next flag <kbd>N</kbd> <span className={styles.quickCount}>{queue.length}</span></button>
-   {pages.length>1&&<label>Page <select aria-label="Fix sheet page" value={page} onChange={e=>{onPage(+e.target.value);setIssue(null);selectMode('connect');}}>{pages.map(p=><option key={p}>{p}</option>)}</select></label>}
+   <button disabled={busy||!activeQueue.length} onClick={jump} title="Next flag (N)">Next flag <kbd>N</kbd> <span className={styles.quickCount}>{activeQueue.length}</span></button>
+   {pages.length>1&&<label>Page <select aria-label="Fix sheet page" value={page} onChange={e=>{onPage(+e.target.value);setIssue(null);selectMode(mode==='nets'?'nets':'connect');}}>{pages.map(p=><option key={p}>{p}</option>)}</select></label>}
    <span className={styles.quickSep}/>
    <button aria-label="Zoom out" onClick={()=>setZoom(z=>Math.max(1,z/1.5))}>−</button><button onClick={()=>{setZoom(1);viewport.current?.scrollTo(0,0);}}>Fit</button><button aria-label="Zoom in" onClick={()=>setZoom(z=>Math.min(16,z*1.5))}>+</button><span className={styles.hint}>{Math.round(zoom*100)}%</span>
   </div>
@@ -255,23 +292,31 @@ export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,bus
      <img src={sourceUrl} alt="Source schematic for fixing" draggable={false}
       onLoad={e=>setImage({url:sourceUrl,size:[e.currentTarget.naturalWidth,e.currentTarget.naturalHeight]})}/>
      {canDraw&&<svg viewBox={`0 0 ${size[0]} ${size[1]}`} preserveAspectRatio="none" aria-label="Recognized pins and wires">
-      {geometry.wires.map(w=>{const [x1,y1]=toXY(w.a),[x2,y2]=toXY(w.b),active=selectedNet>=0&&geometry.pins.some(p=>p.physical===w.physical&&pinNet(p)===selectedNet);
-       return <g key={w.id} className={styles.quickWire} onClick={e=>clickWire(w,e)}><line x1={x1} y1={y1} x2={x2} y2={y2} stroke="transparent" strokeWidth={px(10)}/><line x1={x1} y1={y1} x2={x2} y2={y2} stroke={active?'#0a84ff':mode==='wire'?'#7a8794':'#7a879466'} strokeWidth={px(active?3:1.6)}/></g>;})}
-      {links.map(l=>{const [x1,y1]=toXY(l.a),[x2,y2]=toXY(l.b);return <line key={`m${l.i}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#16a34a" strokeWidth={px(2.5)} strokeDasharray={`${px(6)} ${px(4)}`} pointerEvents="none"/>;})}
-      {geometry.parts.map(part=>{const [x,y]=toXY(part.at),c=circuit.components.find(q=>q.ref===part.ref),low=weak.parts.has(part.ref);
+      {geometry.wires.map(w=>{
+       const [x1,y1]=toXY(w.a),[x2,y2]=toXY(w.b),index=roots.get(w.physical);
+       const active=selectedNet>=0&&index===selectedNet;
+       const color=mode==='nets'&&index!=null?hue(index):active?'#0a84ff':mode==='wire'?'#7a8794':'#7a879466';
+       return <g key={w.id} className={styles.quickWire} onClick={e=>clickWire(w,e)}>
+        <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="transparent" strokeWidth={px(10)}/>
+        <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={px(active?4:mode==='nets'&&index!=null?2.4:1.6)}/>
+        {mode==='nets'&&index!=null&&<title>{circuit.nets[index].name}</title>}
+       </g>;
+      })}
+      {links.map(l=>{const [x1,y1]=toXY(l.a),[x2,y2]=toXY(l.b);return <line key={`m${l.i}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={mode==='nets'?(l.net<0?'#7a879466':hue(l.net)):'#16a34a'} strokeWidth={px(2.5)} strokeDasharray={`${px(6)} ${px(4)}`} pointerEvents="none"/>;})}
+      {mode!=='nets'&&geometry.parts.map(part=>{const [x,y]=toXY(part.at),c=circuit.components.find(q=>q.ref===part.ref),low=weak.parts.has(part.ref);
        return <g key={part.ref} className={styles.quickPart} onClick={e=>clickPart(part,e)}><rect x={x-px(4)} y={y-px(15)} width={px(Math.max(40,(part.ref.length+String(c?.value||'').length)*7+14))} height={px(18)} rx={px(3)} fill={low?'#fff4d6':'#ffffffd9'} stroke={low?'#d18a19':'#1f6feb'} strokeWidth={px(1.2)}/><text x={x} y={y} fontSize={px(12)} fill="#0b2545">{part.ref} {c?.value}</text></g>;})}
       {geometry.pins.map(p=>{const [x,y]=toXY(p.at),index=pinNet(p),low=weak.isPin(p.ref,p.pin),chosen=pending&&pending.ref===p.ref&&pending.pin===p.pin,inNet=selectedNet>=0&&index===selectedNet,isFocus=focus&&focus.ref===p.ref&&focus.pin===p.pin;
        return <g key={`${p.ref}:${p.pin}`} className={styles.quickPin} onClick={e=>clickPin(p,e)} onDoubleClick={e=>{e.stopPropagation();if(!busy&&['connect','disconnect','wire','edit'].includes(mode))openPin(p);}}>
         <circle cx={x} cy={y} r={px(11)} fill="transparent"/>
         {(low||isFocus)&&<circle cx={x} cy={y} r={px(9)} fill="none" stroke={isFocus?'#e11d48':'#f59e0b'} strokeWidth={px(2.5)}/>}
-        <circle cx={x} cy={y} r={px(chosen||inNet?6:4.5)} fill={index<0?'#fff':chosen?'#e11d48':inNet?'#0a84ff':hue(index)} stroke={index<0?'#dc2626':'#0b2545'} strokeWidth={px(index<0?2:1)}/>
+        <circle cx={x} cy={y} r={px(chosen||inNet?6:4.5)} fill={index<0?'#fff':chosen?'#e11d48':inNet&&mode!=='nets'?'#0a84ff':hue(index)} stroke={index<0?'#dc2626':'#0b2545'} strokeWidth={px(index<0?2:1)}/>
         <title>{`${p.ref}.${p.pin} · ${index<0?'unconnected':circuit.nets[index].name}${low?' · low confidence':''}`}</title>
        </g>;})}
       {[...geometry.bodies.map(b=>b.bounds),...(draw?[boxBounds(draw)]:[]),...(popover?.kind==='ic'?[popover.bounds]:[])].map(([left,top,right,bottom],i)=>{
        const [x,y]=toXY([left,top]),[w,h]=toXY([right-left,bottom-top]);
        return <rect key={i} x={x} y={y} width={w} height={h} className={styles.drawnBody}/>;
       })}
-      {focus?.at&&queue.some(f=>f.id===issue)&&<circle cx={toXY(focus.at)[0]} cy={toXY(focus.at)[1]} r={px(14)} fill="none" stroke="#e11d48" strokeWidth={px(2)} pointerEvents="none"/>}
+      {focus?.at&&activeQueue.some(f=>f.id===issue)&&<circle cx={toXY(focus.at)[0]} cy={toXY(focus.at)[1]} r={px(14)} fill="none" stroke="#e11d48" strokeWidth={px(2)} pointerEvents="none"/>}
      </svg>}
      {popover?.kind==='ic'&&<Popover at={popover.at} onClose={()=>setPopover(null)}><form onSubmit={addIC}>
       <label>IC reference<input value={popover.ref} placeholder={nextRef(circuit,'U')} onChange={e=>setPopover({...popover,ref:e.target.value})}/></label>
@@ -318,11 +363,30 @@ export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,bus
       <button type="submit">Add part</button></form></Popover>}
     </div>
    </div>
-   <aside className={styles.quickNetlist} aria-label="Live netlist">
+   {mode==='nets'?<aside className={`${styles.quickNetlist} ${styles.wiringPanel}`} aria-label="Nets and wiring flags">
+    <form className={styles.labelMerge} onSubmit={applyLabelMerge}>
+     <label>Net label on this sheet<input list="sheet-net-labels" value={mergeLabel} onChange={e=>setMergeLabel(e.target.value)}/></label>
+     <datalist id="sheet-net-labels">{labelChoices.map(name=><option key={name} value={name}/>)}</datalist>
+     <button disabled={busy||!mergeLabel.trim()} type="submit">Merge all pins with this label</button>
+    </form>
+    <strong>Nets</strong>
+    <ul className={styles.wiringList}>
+     {legend.map(({net,index,onSheet})=><li key={index}>
+      <button disabled={busy} aria-pressed={index===selectedNet} onClick={()=>pickMergeNet(index)}>
+       <i aria-hidden="true" style={{background:onSheet?hue(index):'transparent'}}/>{net.name} <small>{net.nodes.length} pins</small>
+      </button>
+     </li>)}
+    </ul>
+    <strong>Wiring flags</strong>
+    {wiringFlags.length?<ol className={styles.wiringList}>
+     {wiringFlags.map(flag=><li key={flag.id}><button disabled={busy} aria-current={focus?.id===flag.id?'true':undefined}
+      onClick={()=>locateFlag(flag)}>{flag.text}</button></li>)}
+    </ol>:<p className={styles.hint}>No wiring flags on this sheet.</p>}
+   </aside>:<aside className={styles.quickNetlist} aria-label="Live netlist">
     <div><strong>Live netlist</strong><span>{circuit.components.length} parts · {circuit.nets.length} nets · {weak.pins.size+weak.parts.size} low-confidence</span></div>
     <pre>{netlistText(circuit)}</pre>
     <button onClick={download}>Download netlist</button>
-   </aside>
+   </aside>}
   </div>}
  </div>;
 }
