@@ -75,3 +75,30 @@ The sideways proposals had no exact scored pin checkpoints. On the existing **Ro
 The first session finished at 00:55 IST. At 03:48 the host still showed PID 74832 with the same start time and prior S4 QA command, no parent, and no main window. The archived DSN hash matched its known netlist revision. I ended that verified orphan and resumed after a fresh process check. The licensed audit finished by 04:02 IST. `demo-v0.4` resolves to `90b99fb`.
 
 All five Capture sessions launched during the resumed soak and correction were closed and checked before netlisting. Two required an exact-PID force-close after the normal close timed out. The runner and browser sessions exited. The resumed work finished before 07:00 IST.
+
+## demo-v0.5 saved-recognition export failure
+
+| Run | Start (IST) | Relative to 09:06 alias-catalog update |
+|---|---|---|
+| demo-v0.5 export-fidelity audit | 09:03:00 | Before |
+| demo-v0.5 fresh OCR soak | 09:06:31 | After |
+| demo-v0.5 saved recognition, native | 09:21:03 | After |
+| demo-v0.5 saved recognition, browser | 09:24:41 | After |
+| Saved recognition, native with fix | 09:50, after the OCR workers exited | After |
+
+Sample 2 failed at `DSN export and readback` after 14.385 s. The original local `v05-saved.log` records the failed stage on line 17 and `saved Sample 2.jpg.jpeg: HTTP 422` on line 18. Capture readback returned 141 of 145 matching pins and the app returned `Observed DSN export did not preserve the complete graph`.
+
+| Reviewed net | Incorrect native group | Pins reported on the wrong net | Unrelated singleton in the group |
+|---|---|---|---|
+| `N00047` | `N00855` | `U94.18`, `U94.8` | `U_3.2` |
+| `N00790` | `N00835` | `U_10.01`, `U_10.7` | `U_3.1` |
+
+The wired exporter gave explicit singleton labels names that Capture also generated for the two unlabeled wires. The exporter now prefixes explicit `N<digits>` aliases with `DECAD_` and groups exact pin memberships by their native readback names before comparing with the reviewed graph. The regression test exercises both parts of the fix with an automatically named wire and a singleton that would otherwise share its name.
+
+The saved-recognition native rerun passed on all three sheets. Sample 2 readback kept the two anonymous wires on `N00855` and `N00835`, with `U_3.2` and `U_3.1` on `DECAD_N00855` and `DECAD_N00835`. Capture PCB netlisting matched the reviewed memberships and the DSN readback names exactly. The three Capture PIDs were closed and verified gone before netlisting. The runner exited successfully. The targeted offline backend suite passed 33 tests.
+
+| Case | Result | Matched nets | Matched pins | Recorded step time | Local retest log lines |
+|---|---|---:|---:|---:|---|
+| S1 | PASS | 183/183 | 290/290 | 145.26 s | `saved-native-alias-fix.log` 57–58 |
+| S4 | PASS | 168/168 | 293/293 | 49.37 s | `saved-native-alias-fix.log` 63–64 |
+| S2 | PASS | 121/121 | 145/145 | 46.01 s | `saved-native-alias-fix.log` 69–70 |

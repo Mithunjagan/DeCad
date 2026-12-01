@@ -373,12 +373,16 @@ def generated_pins(pins):
     return pins or ['1', '2']
 
 
-def net_aliases(graph):
+def net_aliases(graph, *, wired_labels=()):
     """Capture alias names: no spaces/brackets (brackets mean buses). Keeps names unique."""
     used, out = {'NC'}, {}  # Capture PCB uses NC for pins without a net.
     for net in graph.get('nets', []):
         base = re.sub(r'[^A-Za-z0-9_+\-./]', '_', net['name'].strip()) or 'NET'
         if base[0].isdigit():base = 'N' + base
+        # Capture names unlabeled wires N<digits>. A label with the same name
+        # would identify a separate piece of copper as part of that wire's net.
+        if net['name'] in wired_labels and re.fullmatch(r'N[0-9]+', base, re.I):
+            base = 'DECAD_' + base
         name, i = base, 2
         while name.upper() in used:name, i = f'{base}_{i}', i + 1
         used.add(name.upper()); out[net['name']] = name
@@ -548,18 +552,19 @@ def placement(components, *, scale=SOURCE_SCALE):
             for c in components if c.get('x') is not None and c.get('y') is not None}
 
 
-def _wire(root, td, dsn, pin_net, *, require_wires=False, source_graph=None, source_scale=SOURCE_SCALE, source_image=None, label_singletons=False):
+def _wire(root, td, dsn, pin_net, *, require_wires=False, source_graph=None, source_scale=SOURCE_SCALE, source_image=None, named_aliases=None):
     """Route the saved page and add its wires and labels (orcad_wire.tcl). Returns the routing summary."""
     from . import orcad_route
     for lock in Path(td).glob('*lck'):lock.unlink(missing_ok=True)
     pages = drawing(dsn)
     if not pages:raise OperationError('the design has no page to wire')
-    source_report=None;named_aliases=None;routing_pin_net=pin_net
+    source_report=None;routing_pin_net=pin_net
     if source_graph is not None:
         from .orcad_source_wires import routing_hints,named_nets
         source_report=routing_hints(source_graph)
-        aliases={old:new.upper() for old,new in net_aliases(source_graph).items()}
-        named_aliases={aliases[name] for name in named_nets(source_graph,include_singletons=label_singletons)}
+        if named_aliases is None:
+            aliases={old:new.upper() for old,new in net_aliases(source_graph).items()}
+            named_aliases={aliases[name] for name in named_nets(source_graph)}
     from .orcad_wire_gaps import endpoints
     observed_stub_nets=set()
     for a in (source_graph or {}).get('image_metadata',{}).get('pin_anchors',[]):

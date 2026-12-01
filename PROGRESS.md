@@ -567,3 +567,7 @@ FINAL (head with hints on, alias catalog set): gate as above, graphs identical; 
   S4-1600 JPEG: parts 19, false 5, values 17, exact pins 5/72, F1 0.0; 3 hints, all true (R13, R15, R17).
   Sample 2: 31 components, TC514100 10/16, 74F374 3/8, 74F244 2/4, 25 nets with >= 2 pins, 4 detector proposals.
 ```
+
+### Saved-recognition native export fix (2026-12-01)
+
+Sample 2 returned HTTP 422 at DSN readback because two explicit singleton aliases collided with Capture's generated net names. The exporter now uses `DECAD_` for those aliases and compares pin groups before alias decoding. The regression and targeted backend suite passed 33 tests. The saved-only native rerun passed S1, S4 and S2 with exact net and pin memberships after the OCR workers exited. All three Capture sessions were closed. [Failure and rerun evidence](evidence/overnight-codex/REPORT.md#demo-v05-saved-recognition-export-failure)

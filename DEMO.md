@@ -84,7 +84,7 @@ Local rehearsal files for S1, S4 and S2 are in `evidence/fresh-20261130-step1/or
 
 ### Capture net names
 
-Capture aliases are uppercase. Spaces, brackets and unsupported characters become underscores, names that start with a digit acquire an `N` prefix, and colliding names receive a numeric suffix. `NC` is reserved for Capture's open pins, so an explicit reviewed net named `NC` receives a suffixed alias. Reviewed single-pin nets have a labeled stub so the PCB netlister preserves each one individually. Capture can number unnamed multi-pin wires. `net-aliases.json` lists the candidate aliases and `netlist.json` records the verified DSN names. Compare net memberships by the entire set of exact `reference.pin` pairs. [Export audit and validation scope](evidence/overnight-codex/REPORT.md)
+Capture aliases are uppercase. Spaces, brackets and unsupported characters become underscores, names that start with a digit acquire an `N` prefix, and colliding names receive a numeric suffix. `NC` is reserved for Capture's open pins, so an explicit reviewed net named `NC` receives a suffixed alias. Reviewed single-pin nets have a labeled stub so the PCB netlister preserves each one individually. In wired exports, an explicit alias of the form `N` followed by digits receives the `DECAD_` prefix. This keeps it distinct from names Capture assigns to unnamed multi-pin wires. `net-aliases.json` lists the candidate aliases and `netlist.json` records the verified DSN names. Compare net memberships by the entire set of exact `reference.pin` pairs. [Export audit and validation scope](evidence/overnight-codex/REPORT.md)
 
 ### Sample 2 rehearsal
 

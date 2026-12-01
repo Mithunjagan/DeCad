@@ -70,6 +70,58 @@ def test_observed_routing_names_all_reviewed_singletons_and_reserves_nc():
     assert oc.net_aliases(source)['NC']=='NC_2'
 
 
+def test_wired_export_keeps_singleton_alias_separate_from_capture_numbered_wire(tmp_path, monkeypatch):
+    from app import observed_export, orcad_source_layout, orcad_visual_audit
+
+    source = {
+        'components': [{'ref': ref, 'value': ref} for ref in ('U1', 'U2', 'U3')],
+        'nets': [
+            {'name': 'N00100', 'nodes': [{'ref': 'U1', 'pin': '1'}, {'ref': 'U2', 'pin': '2'}]},
+            {'name': 'N00835', 'nodes': [{'ref': 'U3', 'pin': '1'}]},
+        ],
+    }
+    labels = []
+
+    def write_design(root, temporary, dsn, library, graph, resolved, generate,
+                     expected, footprints, routing_graph, source_image, cache_dir, named_aliases):
+        dsn.write_bytes(b'DSN')
+        library.write_bytes(b'OLB')
+        labels.extend(named_aliases)
+        assert expected[('U3', '1')] in named_aliases
+        return {}, {}, {}
+
+    def read_design(root, script, dsn):
+        # Capture uses N00835 for the anonymous wire independently of our label.
+        return '\n'.join([
+            'PART U1 U1 U1 dip8', 'PART U2 U2 U2 dip8', 'PART U3 U3 U3 dip8',
+            'PIN U1 1 N00835', 'PIN U2 2 N00835', f'PIN U3 1 {labels[0]}',
+        ])
+
+    monkeypatch.setattr(oc, 'orcad_root', lambda: tmp_path)
+    monkeypatch.setattr(oc, 'drawing', lambda path: [{}])
+    monkeypatch.setattr(oc, '_run', read_design)
+    monkeypatch.setattr(oc, 'svg', lambda *args, **kwargs: '<svg/>')
+    monkeypatch.setattr(oc, 'footprint_summary', lambda *args: {'not_in_library': []})
+    monkeypatch.setattr(oc.orcad_library, 'footprint_files', lambda *args: [])
+    monkeypatch.setattr(observed_export, 'footprint_plan',
+                        lambda graph, *args: {part['ref']: ('dip8', 'component') for part in graph['components']})
+    monkeypatch.setattr(observed_export, '_write_wired_design', write_design)
+    monkeypatch.setattr(orcad_source_layout, 'verify_positions', lambda *args: {'passed': True})
+    monkeypatch.setattr(orcad_visual_audit, 'audit', lambda *args: {})
+
+    data, report = observed_export.orcad_bundle('saved', source, tmp_path, preserve_connections=True)
+
+    assert labels == ['DECAD_N00835']
+    assert report['passed'] and report['matched_pins'] == 3
+    assert report['electrical_group_errors'] == []
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        nets = json.loads(archive.read('netlist.json'))['nets']
+    assert {net['name']: net['nodes'] for net in nets} == {
+        'N00835': source['nets'][0]['nodes'],
+        'DECAD_N00835': source['nets'][1]['nodes'],
+    }
+
+
 def test_actual_kicad_preserves_literal_pins_and_zero_pin_component(tmp_path):
     report=write_kicad(graph(),tmp_path/'native')
     assert report['passed'] and report['components']==3 and report['matched_pins']==4

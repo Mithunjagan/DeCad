@@ -113,7 +113,8 @@ def orcad_bundle(name,graph,cache_dir,*,source_image=None,wiring_mode='wires',pr
         routing_graph=enrich(graph,source_image)
     root=oc.orcad_root()
     if root is None:raise OperationError('OrCAD Capture is unavailable.')
-    aliases={old:new.upper() for old,new in oc.net_aliases(graph).items()}
+    wired_labels=set() if labels else named_nets(graph,include_singletons=True)
+    aliases={old:new.upper() for old,new in oc.net_aliases(graph,wired_labels=wired_labels).items()}
     inverse={new:old for old,new in aliases.items()}
     _,observed=facts(graph)
     used=defaultdict(set)
@@ -142,7 +143,8 @@ def orcad_bundle(name,graph,cache_dir,*,source_image=None,wiring_mode='wires',pr
                       footprints=footprints,literal_pins=True,label_layout=True)
         else:
             routing,source_layout,source_symbols=_write_wired_design(
-                root,temporary,dsn,library,graph,resolved,generate,expected,footprints,routing_graph,source_image,cache_dir)
+                root,temporary,dsn,library,graph,resolved,generate,expected,footprints,routing_graph,source_image,
+                cache_dir,{aliases[name] for name in wired_labels})
         pages=oc.drawing(dsn)
         if labels:
             from .orcad_wire_gaps import endpoints
@@ -163,7 +165,7 @@ def orcad_bundle(name,graph,cache_dir,*,source_image=None,wiring_mode='wires',pr
                 raise OperationError('Saved OrCAD pin positions changed the measured source layout: '+json.dumps(source_layout['position_verification']))
         dump=oc._run(root,'orcad_dump.tcl',dsn)
         parts={};pins={};placed_footprints={}
-        explicit_names=set(aliases) if labels else named_nets(graph,include_singletons=True)
+        explicit_names=set(aliases) if labels else wired_labels
         for line in dump.splitlines():
             words=oc._tcl_list(line)
             if not words:continue
@@ -181,7 +183,9 @@ def orcad_bundle(name,graph,cache_dir,*,source_image=None,wiring_mode='wires',pr
                 if desired in explicit_names and words[3].upper()!=aliases[desired]:
                     raise OperationError(f'Saved OrCAD net {desired} changed at {key[0]}.{key[1]}. Review its connection and regenerate.')
                 native=words[3] or f'UNCONNECTED::{words[1]}::{words[2]}'
-                pins[key]=inverse.get(native.upper(),native)
+                # Keep native names until group matching in wired mode. A decoded
+                # label could itself equal a different wire's Capture-generated name.
+                pins[key]=inverse.get(native.upper(),native) if labels else native
         # Unnamed source nets intentionally have no synthetic aliases. Match their
         # independently read physical memberships, including extra pins and shorts.
         native_groups=defaultdict(set)
@@ -245,7 +249,7 @@ def orcad_bundle(name,graph,cache_dir,*,source_image=None,wiring_mode='wires',pr
     return output.getvalue(),report
 
 
-def _write_wired_design(root,temporary,dsn,library,graph,resolved,generate,expected,footprints,routing_graph,source_image,cache_dir):
+def _write_wired_design(root,temporary,dsn,library,graph,resolved,generate,expected,footprints,routing_graph,source_image,cache_dir,named_aliases):
     from . import orcad_capture as oc
     from .orcad_source_layout import prepare
     from .orcad_source_symbols import resolve as resolve_source_symbols
@@ -261,7 +265,7 @@ def _write_wired_design(root,temporary,dsn,library,graph,resolved,generate,expec
             oc.compress_source_spacing(drawing,source_symbols,source_layout['source_scale'])
             source_layout['spacing_policy']='rigid source-order placement with empty bands compressed to 600 mil'
             oc._write(root,temporary,dsn,library,drawing,resolved,generate,expected,footprints=footprints,literal_pins=True,wiring=True,source_symbols=source_symbols,source_scale=source_layout['source_scale'])
-            routing=oc._wire(root,temporary,dsn,expected,require_wires=True,source_graph=routing_graph,source_scale=source_layout['source_scale'],source_image=source_image,label_singletons=True)
+            routing=oc._wire(root,temporary,dsn,expected,require_wires=True,source_graph=routing_graph,source_scale=source_layout['source_scale'],source_image=source_image,named_aliases=named_aliases)
             attempts.append({'strategy':strategy,'passed':True})
             source_layout['native_build_attempts']=attempts
             return routing,source_layout,source_symbols
