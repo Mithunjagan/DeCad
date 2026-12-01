@@ -23,7 +23,14 @@ export function reviewFlags(circuit, geometry, page, packageLimits = {}) {
   const anchors = new Map(geometry.pins.map(p => [JSON.stringify([p.ref, p.pin]), p.at]));
   const knownOnPage = new Set(Object.values(pages?.find(p => p.page === page)?.references || {}));
   const anchorsByRef = new Set(geometry.pins.map(p => p.ref));
-  const belongsHere = ref => !pages || anchorsByRef.has(ref) || knownOnPage.has(ref);
+  const bodies = componentGeometry(circuit, page);
+  const nearBody = new Map();
+  for (const {component,bounds} of bodies) {
+    const {ref}=component;
+    nearBody.set(ref, [...(nearBody.get(ref) || []), bounds]);
+    if (!parts.has(ref)) parts.set(ref, center(bounds));
+  }
+  const belongsHere = ref => !pages || anchorsByRef.has(ref) || knownOnPage.has(ref) || nearBody.has(ref);
   const pins = new Map();
   const addPin = ({ref, pin}, net) => {
     if (!pins.has(ref)) pins.set(ref, new Map());
@@ -54,12 +61,6 @@ export function reviewFlags(circuit, geometry, page, packageLimits = {}) {
     }
   }
 
-  const bodies = componentGeometry(circuit, page);
-  const nearBody = new Map();
-  for (const body of bodies) {
-    const ref = body.component.ref;
-    nearBody.set(ref, [...(nearBody.get(ref) || []), body.bounds]);
-  }
   for (const host of bodies.filter(body => isIC(body.component))) {
     const owner = host.component.ref;
     for (const [ref, at] of parts) {

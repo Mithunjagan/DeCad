@@ -92,11 +92,12 @@ export function assignWireEnd(circuit,{ref,page,at,pin,net}) {
     const xs=corners.map(p=>p[0]), ys=corners.map(p=>p[1]);
     observed={ref,pin:number,x,y,body:[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]};
   }
-  const metadata={manual:true,...(observed?{observed_anchor:observed}:{})};
   const physical=next.physical_pins||[];
+  const existing=physical.find(p=>p.ref===ref && String(p.pin)===number);
+  const metadata={...existing?.metadata,manual:true,...(observed?{observed_anchor:observed}:{})};
+  const placed={ref,pin:number,electrical_type:'unknown',...existing,used:true,confidence:null,source:null,metadata};
   return {...next,
-    physical_pins:physical.some(p=>p.ref===ref && p.pin===number)?physical:
-      [...physical,{ref,pin:number,electrical_type:'unknown',metadata}],
+    physical_pins:existing?physical.map(p=>p===existing?placed:p):[...physical,placed],
     image_metadata:{...meta,manual_anchors:[...(meta.manual_anchors||[]),{ref,page,pin:number,at}]},
   };
 }

@@ -75,11 +75,11 @@ export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,bus
  const livePart=focus?.ref?circuit.components.findIndex(c=>c.ref===focus.ref):-1;
  const deletable=focus?.pin?livePart>=0:livePart>=0&&circuit.components.length>1;
  const accept=()=>{
-  update(acceptReviewFlag(circuit,focus));setIssue(null);say('Flag accepted.');
+  update(acceptReviewFlag(circuit,focus));setIssue(null);setPending(null);setPopover(null);say('Flag accepted.');
  };
  const deleteFlag=()=>{
   const next=focus.pin?deleteObservedPin(circuit,focus.ref,focus.pin):removeComponent(circuit,livePart);
-  update(acceptReviewFlag(next,focus));setIssue(null);say(focus.pin?`Deleted ${focus.ref}.${focus.pin}.`:`Deleted ${focus.ref}.`);
+  update(acceptReviewFlag(next,focus));setIssue(null);setPending(null);setPopover(null);say(focus.pin?`Deleted ${focus.ref}.${focus.pin}.`:`Deleted ${focus.ref}.`);
  };
  const atEvent=(event,stage)=>{
   const box=stage.getBoundingClientRect();
@@ -218,6 +218,7 @@ export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,bus
   if(!queue.length)return;
   const index=(queue.findIndex(item=>item.id===issue)+1)%queue.length,item=queue[index];
   setIssue(item.id);setPending(null);setPopover(null);
+  viewport.current?.focus({preventScroll:true});
   if(!item.at)return;
   setZoom(z=>Math.max(z,4));
   requestAnimationFrame(()=>{
@@ -247,7 +248,7 @@ export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,bus
    <button disabled={busy||!deletable} onClick={deleteFlag} title="Delete (Del)">{focus.pin?'Delete pin':'Delete part'} <kbd>Del</kbd></button>
   </div>}
   {!sourceUrl?<p className={styles.hint}>Open the source image to fix parts and pins on the sheet.</p>:<div className={styles.quickBody}>
-   <div ref={viewport} className={styles.quickViewport} onWheel={e=>{if(!e.ctrlKey)return;e.preventDefault();setZoom(z=>Math.min(16,Math.max(1,z*(e.deltaY<0?1.2:1/1.2))));}}>
+   <div ref={viewport} tabIndex={0} role="region" aria-label="Fix on sheet canvas" className={styles.quickViewport} onWheel={e=>{if(!e.ctrlKey)return;e.preventDefault();setZoom(z=>Math.min(16,Math.max(1,z*(e.deltaY<0?1.2:1/1.2))));}}>
     <div className={styles.quickStage} style={width?{width:Math.round(width*zoom)}:undefined} onClick={clickSheet} data-mode={mode}
      onPointerDown={drawStart} onPointerMove={drawMove} onPointerUp={drawEnd}
      onPointerCancel={()=>{drag.current=null;setDraw(null);}}>

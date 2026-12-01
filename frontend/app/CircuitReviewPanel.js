@@ -85,6 +85,8 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
    if(e.defaultPrevented||busy||rawDirty||e.target.closest?.('input,select,textarea,[contenteditable=true]'))return;
    if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z'&&history.length){
     e.preventDefault();undo();
+   } else if(source&&tab!=='sheet'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&e.key.toLowerCase()==='n'){
+    e.preventDefault();selectTab('sheet');
    }
   };
   window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);
