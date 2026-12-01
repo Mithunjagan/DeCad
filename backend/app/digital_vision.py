@@ -1957,6 +1957,29 @@ def detected_ic_bodies(page, outlines, bxs, segs, ch):
     return out
 
 
+def resistor_hints(page, passives, min_score=0.8):
+    """Review markers (never parts) where the symbol detector sees a resistor with score >= 0.8 and no
+    recognized passive lies within one body length of it. Off unless S2SDN_RESISTOR_HINTS=on."""
+    import os
+    from . import detector_proposals as dp
+    if os.getenv('S2SDN_RESISTOR_HINTS', 'off').lower() not in ('1', 'on', 'true', 'yes') or page.vector is not None:
+        return []
+    try:
+        found = [d for d in dp.detect(page.gray) if d['cls'] == 'resistor' and d['score'] >= min_score]
+    except Exception:                          # the detector is optional; recognition never fails for it
+        return []
+    hints = []
+    for d in found:
+        x0, y0, x1, y1 = d['bbox']
+        reach = max(x1 - x0, y1 - y0)
+        if any(x0 - reach <= x <= x1 + reach and y0 - reach <= y <= y1 + reach for x, y in passives):
+            continue
+        hints.append({'bbox': [x0, y0, x1, y1], 'confidence': round(0.4 * d['score'], 3), 'source': 'wire_trace',
+                      'reason': f'Possible missed part — confirm? Symbol detector sees a resistor here (score {d["score"]:.2f}) '
+                                'that recognition did not read. Add it in Components if it is real.'})
+    return hints
+
+
 def recognize(page, toks):
     report_progress('finding_parts')
     ch = char_height(page.text) or 40.0
@@ -2548,6 +2571,8 @@ def recognize(page, toks):
         for r,b,s in proposals:
             geometry.setdefault('review_hotspots',[]).append({'ref':r,'bbox':list(b),'confidence':PROPOSAL_CONFIDENCE,
                 'source':'wire_trace','reason':f'Detector proposal — confirm: IC body (detector score {s:.2f}) with no readable reference or part number'})
+    for hint in resistor_hints(page, [(x, y) for r, (x, y, _) in where.items() if r[:1] in PASSIVE]):
+        geometry.setdefault('review_hotspots',[]).append(hint)
     from .ic_caption import visible_pin_ends
     geometry['verified_component_refs']=sorted({ref for ref,_,_,box in anchors if box is not None
         and ref.startswith(('U','IC')) and len(visible_pin_ends(box,segs,.55*ch))>=3})

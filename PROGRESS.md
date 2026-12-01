@@ -529,4 +529,13 @@ GATE (replay of 24 Oct inputs): S1/S3/S4/S5 exact pins 54/63/69/42 -> 54/63/69/4
 SAMPLE 2 (fresh OCR): parts 24 -> 25; proposals 1 true / 0 false (U_13 = a 74F374 whose rotated caption was not read).
 S4-1600 JPEG: unchanged (0 proposals). Detector proposals on S1-S5: 0 true / 0 false.
 LIMIT: bodies whose outline is not traced (faint lines on Sample 2 row 2) get no proposal; see exp/sample2 faint outlines.
+
+### feat/resistor-hint — detector resistor hints, off by default (2026-12-01, overnight)
+```
+STATUS: KEPT (flag off by default) — full backend suite 534 passed, 6 skipped (KiCad on PATH)
+WHAT: S2SDN_RESISTOR_HINTS=on -> review hotspot "Possible missed part — confirm?" per resistor box (score >= 0.8)
+      with no recognized passive within one body length. Never adds a part; shown by the existing amber region + Confirm toggle.
+GATE (flag ON, replay of 24 Oct inputs): S1/S3/S4/S5 54/63/69/42 -> 54/63/69/42, graphs byte-identical.
+HINTS: S1 1, S3 1, S4 3, S5 1 = 6 true / 0 false (R1; 1K00 beside U60; R14, R15, R17; R9 470R).
+RISK: threshold picked on these sheets; validate on unseen sheets before turning it on.
 ```
