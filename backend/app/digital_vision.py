@@ -11,6 +11,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 import cv2
 import numpy as np
+from .bus_members import apply_declared_bus_names, expand_bus_range, explicit_bus_member
 from .ocr_progress import emit as report_progress
 
 _OCR = None
@@ -1366,6 +1367,10 @@ def label_vocabulary(toks, strip_readings=()):
         m = BUS_RE.match(text)
         if m and int(m.group(3)) <= 64 and int(m.group(2)) <= int(m.group(3)):
             vocab.update(f'{m.group(1)}{k}' for k in range(int(m.group(2)), int(m.group(3)) + 1)); continue
+        members = expand_bus_range(text)
+        if members:
+            vocab.update(members)
+            continue
         m = re.match(r'^([A-Z0-9]{0,8}[A-Z])(\d{1,2})$', canonical_label(text))
         if m and len(m.group(1)) >= 2:
             fam.setdefault(m.group(1), set()).add(int(m.group(2)))
@@ -1411,6 +1416,8 @@ def canonical_label(text):
 
 
 def normalize_pin_label(text):
+    if (member := explicit_bus_member(text)) is not None:
+        return member
     text = text.upper().strip('<>[]()=_. ')
     # Preserve a leading glyph that belongs to the signal prefix, rather than dropping it.
     if re.match(r'^1[A-Z]{2}', text):text = 'I' + text[1:]
@@ -1479,6 +1486,9 @@ def snap_label(text, vocab):
 
 
 def strip_label_options(readings, vocab):
+    explicit = list(dict.fromkeys(member for text in readings if (member := explicit_bus_member(text))))
+    if len(explicit) == 1:
+        return explicit
     raw = [normalize_pin_label(s) for s in readings]
     indexed = lambda s: bool(re.fullmatch(r'[A-Z]{2,12}\d{1,2}', s))
     literal = list(dict.fromkeys(s for s in raw if s in vocab and indexed(s)))
@@ -2320,6 +2330,10 @@ def recognize(page, toks):
                 t.text, t.conf, r = r2, again[1], r2
         # MCU functions or adjacent grid coordinates can share the OCR token.
         # A literal dotted port followed by that annotation is still a label.
+        member = explicit_bus_member(t.text)
+        if member is not None and not any(_inside(b, t.cx, t.cy) for b in bxs):
+            labels.append((t, member))
+            continue
         if GPIO_PORT_RE.fullmatch(t.text.upper()):
             labels.append((t,t.text.upper()))
             continue
@@ -2701,7 +2715,7 @@ def recognize(page, toks):
     for t, name in labels:
         if not re.fullmatch(r'[A-Z0-9_+\-./:\[\]]{2,40}', name):
             continue
-        name = snap_label(name, vocab)
+        name = explicit_bus_member(t.text) or snap_label(name, vocab)
         name = SUPPLY_ALIASES.get(name, name)
         best = None
         # Printed labels rest on their wire: the baseline (bottom of horizontal text, right side of
@@ -3033,4 +3047,5 @@ def extract(path, cache_dir=None):
         return circuit
     observed = circuit.model_dump()
     with_connectors = join_connector_end_labels(observed)
-    return circuit if with_connectors is observed else Circuit.model_validate(with_connectors)
+    mapped = apply_declared_bus_names(with_connectors, analog_tokens)
+    return circuit if mapped is observed else Circuit.model_validate(mapped)

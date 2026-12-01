@@ -115,6 +115,35 @@ def test_tied_vertical_wire_labels_use_the_right_edge():
     assert dv.choose_wire_label([right, left], wire) == 'BUS7'
 
 
+def test_literal_bus_ranges_and_entry_labels_keep_the_index_and_scope():
+    from app.bus_members import expand_bus_range
+
+    assert expand_bus_range('D[0..7]') == tuple(f'D{i}' for i in range(8))
+    assert expand_bus_range('A0-A15') == tuple(f'A{i}' for i in range(16))
+    assert expand_bus_range('D0..D7') == expand_bus_range('D[0..7]')
+    assert expand_bus_range('DATA<3:0>') == ('DATA3', 'DATA2', 'DATA1', 'DATA0')
+    assert expand_bus_range('D0-A7') == ()
+    tokens = [dv.Token('P2.D[0..7]', .95, 0, 0, 80, 20)]
+    assert {'P2.D0', 'P2.D7'} <= dv.label_vocabulary(tokens)
+    assert dv.strip_label_options(['P2.D[04]:7'], dv.label_vocabulary(tokens)) == ['P2.D4']
+    assert dv.normalize_pin_label('A[08]') == 'A8'
+
+
+def test_bus_spelling_correction_requires_one_declared_family_and_a_lone_alias():
+    from app.bus_members import apply_declared_bus_names
+
+    def declaration(text):
+        return dv.Token(text, .95, 0, 0, 100, 20)
+
+    graph = {'nets': [{'name': 'IN3', 'nodes': [{'ref': 'U1', 'pin': '5'}]},
+                      {'name': 'LN3', 'nodes': [{'ref': 'U2', 'pin': '1'}]}]}
+    updated = apply_declared_bus_names(graph, [declaration('IN[0..7]')])
+    assert updated['nets'] == [{'name': 'IN3', 'nodes': [{'ref': 'U1', 'pin': '5'}, {'ref': 'U2', 'pin': '1'}]}]
+    assert apply_declared_bus_names(graph, [declaration('IN[0..7]'), declaration('LN[0..7]')]) is graph
+    graph['nets'].append({'name': 'LN4', 'nodes': [{'ref': 'U3', 'pin': '1'}]})
+    assert apply_declared_bus_names(graph, [declaration('IN[0..7]')]) is graph
+
+
 def test_pin_evidence_repairs_a_clipped_bus_header_without_extending_outliers():
     toks = [dv.Token('CC1:16]', .98, 0, 0, 100, 20), dv.Token('BB[1:16]', .98, 0, 30, 100, 50)]
     reads = [f'CC{i}' for i in range(11, 17)] + [f'BB{i}' for i in range(1, 17)] + ['BB97']
