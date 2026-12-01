@@ -35,6 +35,32 @@ def test_segment_distance_and_bridge():
     assert [(m.x0, m.x1) for m in merged] == [(0, 200), (400, 500)]
 
 
+def test_inline_connector_label_joins_one_facing_unlabelled_stub():
+    port = {'ref': 'J1', 'pin': '3'}
+    signal = {'ref': 'U1', 'pin': '7'}
+    nearby = {'ref': 'U2', 'pin': '2'}
+    graph = {
+        'components': [{'ref': 'J1', 'value': 'CONNECTOR'}],
+        'nets': [{'name': name, 'nodes': [pin]} for name, pin in
+                 [('SYNC', port), ('N00010', signal), ('N00011', nearby)]],
+        'image_metadata': {
+            'character_height': 20,
+            'pin_anchors': [{**pin, 'wire': i, 'x': x, 'y': y} for i, (pin, x, y) in
+                            enumerate([(port, 210, 100), (signal, 20, 100), (nearby, 20, 115)])],
+            'wires': [{'id': i, 'p0': [x, y], 'p1': [right, y]} for i, (x, y, right) in
+                      enumerate([(210, 100, 264), (20, 100, 122), (20, 115, 122)])],
+            'external_labels': [{'text': 'SYNC', 'bbox': [130, 90, 230, 110], 'confidence': .95, 'wire': 0}],
+        },
+    }
+    joined = dv.join_connector_end_labels(graph)
+    assert [(n['name'], n['nodes']) for n in joined['nets']] == [('SYNC', [port, signal]), ('N00011', [nearby])]
+
+    graph['image_metadata']['wires'][2]['p0'][1] = 104
+    graph['image_metadata']['wires'][2]['p1'][1] = 104
+    graph['image_metadata']['pin_anchors'][2]['y'] = 104
+    assert dv.join_connector_end_labels(graph) is graph
+
+
 def test_ground_symbol_requires_three_parallel_hatches_on_wire_end():
     import cv2
 

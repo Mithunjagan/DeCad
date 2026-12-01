@@ -7,7 +7,7 @@ installed OrCAD part libraries. Every uncertain decision is reported as a warnin
 """
 from __future__ import annotations
 import math, os, re
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 import cv2
 import numpy as np
@@ -1845,6 +1845,70 @@ def connector_row_labels(conn_tokens, nodes, labels, vocab, ch):
     return found
 
 
+def join_connector_end_labels(graph):
+    """Reuse a connector's inline label on an unambiguous facing signal stub."""
+    meta = graph.get('image_metadata', {})
+    ch = meta.get('character_height', 40)
+    nets = {n['name']: n for n in graph['nets']}
+    by_pin = {(p['ref'], str(p['pin'])): n for n, net in nets.items() for p in net['nodes']}
+    connector_refs = {c['ref'] for c in graph['components'] if c['value'] == 'CONNECTOR'}
+    anchors = defaultdict(list)
+    for p in meta.get('pin_anchors', ()):
+        key = (p['ref'], str(p['pin']))
+        if key in by_pin and p.get('wire') is not None:
+            anchors[p['wire']].append((p, by_pin[key]))
+    labels = meta.get('external_labels', ())
+    labelled = {label['wire'] for label in labels if label.get('wire') is not None}
+    stubs = []
+    for wire in meta.get('wires', ()):
+        wire_id = wire['id']
+        if wire.get('bus') or wire_id in labelled or len(anchors[wire_id]) != 1:
+            continue
+        anchor, name = anchors[wire_id][0]
+        if len(nets[name]['nodes']) != 1 or not re.fullmatch(r'N\d{5}(?:_\d+)?', name):
+            continue
+        a,b = wire['p0'], wire['p1']
+        horizontal = a[1] == b[1]
+        if not horizontal and a[0] != b[0]:
+            continue
+        axis = 0 if horizontal else 1
+        pin = anchor['x' if horizontal else 'y']
+        near, end = (a,b) if abs(a[axis]-pin) <= abs(b[axis]-pin) else (b,a)
+        if abs(near[axis]-pin) <= .45 * ch and abs(end[axis]-near[axis]) >= ch:
+            stubs.append((name, horizontal, near[axis], end[axis], end[1-axis]))
+    claims = defaultdict(set)
+    for label in labels:
+        name = label['text']
+        if label.get('confidence', 0) < .75 or name not in nets or re.fullmatch(r'N\d{5}(?:_\d+)?', name):
+            continue
+        candidates = [p for p, owner in anchors.get(label.get('wire'), ())
+                      if name == owner and p['ref'] in connector_refs]
+        if len(candidates) != 1:
+            continue
+        port = candidates[0]
+        x0,y0,x1,y1 = label['bbox']
+        horizontal = not label.get('vertical', False)
+        lo, hi, row, port_axis, port_row = (x0, x1, (y0+y1)/2, port['x'], port['y']) if horizontal else (y0, y1, (x0+x1)/2, port['y'], port['x'])
+        if abs(row-port_row) > .4 * ch or not lo - ch <= port_axis <= hi + ch:
+            continue
+        hits = set()
+        for old, at_horizontal, inside, end, across in stubs:
+            if at_horizontal != horizontal or abs(across-port_row) > .3 * ch:
+                continue
+            if ((0 <= lo-end <= .65*ch and inside < end and port_axis >= lo + ch) or
+                    (0 <= end-hi <= .65*ch and inside > end and port_axis <= hi - ch)):
+                hits.add(old)
+        if len(hits) == 1:
+            claims[hits.pop()].add(name)
+    actions = {old: next(iter(names)) for old, names in claims.items() if len(names) == 1}
+    if not actions:
+        return graph
+    for old, name in actions.items():
+        nets[name] = {**nets[name], 'nodes': nets[name]['nodes'] + nets[old]['nodes']}
+    warnings = [*graph.get('warnings', ()), f'{len(actions)} facing wire stubs share their connector labels. Check them.']
+    return {**graph, 'nets': [net for name, net in nets.items() if name not in actions], 'warnings': warnings}
+
+
 def ground_symbol_wires(binary, segments, wires, ch):
     """Find wire ends capped by the three diagonal strokes of a chassis ground."""
     height, width = binary.shape
@@ -2964,4 +3028,9 @@ def extract(path, cache_dir=None):
         raise ValueError('no part references with part numbers were readable. ' + ' '.join(page.notes))
     warnings.insert(0, f"Recognized {len(graph['components'])} parts and {sum(len(n['nodes']) for n in nets)} pin connections "
                        f"in {len(nets)} nets. Check them against the source before generating the design.")
-    return Circuit.from_image_graph({**graph, 'nets': nets, 'warnings': warnings})
+    circuit = Circuit.from_image_graph({**graph, 'nets': nets, 'warnings': warnings})
+    if not enabled():
+        return circuit
+    observed = circuit.model_dump()
+    with_connectors = join_connector_end_labels(observed)
+    return circuit if with_connectors is observed else Circuit.model_validate(with_connectors)
