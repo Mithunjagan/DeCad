@@ -612,3 +612,13 @@ guard (75% same digit count) dropped real 1-digit refs on S4/S1.   REVERTED afte
 Next try: markings for values only (never for box naming), truncation = shorter ref that is a strict prefix of
 >=2 read refs AND the sheet has no ref of that length elsewhere.
 ```
+
+```
+CHANGE: connector rows: pins of one connector share an aligned column (fused "INST20>P1-A24" tokens split, P/1 recovered
+        from the column); a connector pin printed inline with its signal takes the same-row label beside it
+WIRING F1 (full) vs W1: S1 .3386->.3373 | S3 .1901->.1892 | S4 .4334->.4796 | sun2 .0845 | sgi .0387 | cadr/osborne/sun3_160 0
+  sum 1.0853->1.1293; small drops: S1 -0.13 pt (0 correct pairs lost, 2 new wrong), S3 -0.09 pt (-1 correct pair)
+REPLAY: 54/63/69/42, parts/values/false unchanged
+DEV: 88 -> 88, no new phantoms
+SUITE: batched with the next kept step   KEPT
+```

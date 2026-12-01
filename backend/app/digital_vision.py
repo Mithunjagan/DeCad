@@ -1790,6 +1790,61 @@ def part_prefix(text):
     return 'IDT' + m.group(1) if m else text
 
 
+CONN_TAIL_RE = re.compile(r'(.*?)[^A-Z0-9]*(?:P[1I!L|:]?|[1I!L|:])?[-_.:=]*([A-D8B])([0-9OSIL]{1,2})')
+
+
+def split_connector_rows(toks, ch):
+    """The pins of one connector are printed in one aligned column ("P1-A24" above "P1-B24" ...). A token whose
+    right edge sits on that column and ends in a pin code is that connector's pin; its leading text is the signal
+    label printed on the same row ("INST20 > P1-A24" read as one token, the P or the 1 lost)."""
+    columns = {}
+    for t in toks:
+        m = CONN_RE.fullmatch(t.text.upper().strip('=<>-_. '))
+        if m and not t.vertical:
+            columns.setdefault(m.group(1), []).append(t)
+    columns = {c: m for c, m in columns.items() if len(m) >= 3}
+    if not columns:
+        return toks
+    out = []
+    for t in toks:
+        u = t.text.upper()
+        m = None if t.vertical or CONN_RE.search(u) else CONN_TAIL_RE.fullmatch(u)
+        conn = next((c for c, members in columns.items() if m
+                     and abs(t.x1 - float(np.median([s.x1 for s in members]))) <= 1.5 * ch
+                     and min(s.y0 for s in members) - 2 * ch <= t.cy <= max(s.y1 for s in members) + 2 * ch), None)
+        if not conn:
+            out.append(t)
+            continue
+        pin = m.group(2).replace('8', 'B') + m.group(3).translate(str.maketrans('OSIL', '0511'))
+        label = re.sub(r'[^A-Z0-9]+$', '', m.group(1))
+        cut = int(t.x0 + len(m.group(1)) / max(1, len(u)) * (t.x1 - t.x0))
+        if len(label) >= 3 and re.search(r'[A-Z]', label):
+            out.append(Token(label, t.conf, t.x0, t.y0, cut, t.y1))
+        else:
+            cut = t.x0
+        out.append(Token(f'{conn}-{pin}', t.conf, cut, t.y0, t.x1, t.y1))
+    return out
+
+
+def connector_row_labels(conn_tokens, nodes, labels, vocab, ch):
+    """A connector pin printed inline with its signal ("ADDA15 > P2-B20"): the net label on the same text row,
+    right beside the pin text (an arrow's width at most), names that pin's net."""
+    found = {}
+    for key, t in conn_tokens.items():
+        if key not in nodes:
+            continue
+        near = []
+        for tl, name in labels:
+            if tl is t or tl.vertical or abs(tl.cy - t.cy) > 0.5 * ch:
+                continue
+            gap = max(tl.x0 - t.x1, t.x0 - tl.x1, 0)
+            if gap <= 4 * ch and re.fullmatch(r'[A-Z0-9_+\-./:\[\]]{2,40}', name):
+                near.append((gap, name))
+        if near:
+            found[key] = snap_label(min(near)[1], vocab)
+    return found
+
+
 SUPPLY_RE = re.compile(r'[+-]?\d+(?:\.\d+)?V\d*|[+-]?V(?:CC|DD|EE|SS|BB)\d*|A?GND|DGND|VREF')
 
 
@@ -2062,6 +2117,8 @@ def recognize(page, toks):
     caption_tokens = [Token(t.text, t.conf, t.x0, t.y0, t.x1, t.y1, t.vertical) for t in toks]
     refs, parts, numbers, conns, labels = [], [], [], [], []
     printed = {t.text.upper() for t in toks if PART_RE.match(t.text.upper()) and t.text.upper().startswith('74')}
+    if os.getenv('S2SDN_CONNECTOR_ROWS', 'on') != 'off':
+        toks = split_connector_rows(toks, ch)
     for t in toks:
         t.text = same_family(part_prefix(t.text), printed)
         r = normalize_ref(t.text)
@@ -2430,7 +2487,9 @@ def recognize(page, toks):
         used_ends.add(k)
 
     # Connector pins ("P2-B12"): the closest unused free wire end.
+    conn_tokens = {}
     for t, conn, pin in conns:
+        conn_tokens.setdefault((conn, pin), t)
         best = None
         for k, (i, x, y, _) in enumerate(free):
             if k in used_ends:
@@ -2565,6 +2624,7 @@ def recognize(page, toks):
     # a known package. An UNKNOWN IC's text/guessed number is not a power port.
     from .wire_graph import power_pin_numbers
     power_pins=power_pin_numbers(components) if enabled() else {}
+    row_labels = connector_row_labels(conn_tokens, nodes, labels, vocab, ch)         if os.getenv('S2SDN_CONNECTOR_ROWS', 'on') != 'off' else {}
     nets = {}
     for (ref, pin), i in nodes.items():
         root = pin_roots.get((ref,pin),dsu.find(i))
@@ -2573,6 +2633,7 @@ def recognize(page, toks):
         own = [direct] if direct else [name for name,_ in readings]
         group = set(names.get(root, []))
         if own:name = direct if direct else choose_wire_label(readings, wires[i])
+        elif (ref, pin) in row_labels:name = row_labels[(ref, pin)]
         elif len(group) == 1:name = next(iter(group))
         elif group:name = f'N{root:05d}_{i}'           # unlabeled stub on a multi-signal bus: its own net
         else:name = f'N{root:05d}'
