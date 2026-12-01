@@ -538,4 +538,17 @@ WHAT: S2SDN_RESISTOR_HINTS=on -> review hotspot "Possible missed part — confir
 GATE (flag ON, replay of 24 Oct inputs): S1/S3/S4/S5 54/63/69/42 -> 54/63/69/42, graphs byte-identical.
 HINTS: S1 1, S3 1, S4 3, S5 1 = 6 true / 0 false (R1; 1K00 beside U60; R14, R15, R17; R9 470R).
 RISK: threshold picked on these sheets; validate on unseen sheets before turning it on.
+
+### feat/capture-aliases — Capture package aliases (2026-12-01, overnight)
+```
+STATUS: KEPT as tooling + a NEW catalog snapshot (not activated by default) — full backend suite 535 passed, 6 skipped
+RUN (after the stale Capture process was killed; export only while no tclsh/Capture process was active):
+  tools/build_alias_catalog.py -> backend/.state/recognition-catalog-aliases.sqlite (existing snapshot untouched)
+  55,932 alias links, 49,240 new names, 0 unmatched rows; unique names 140,734. Present now: 74F161, 74F163 (Counter.olb),
+  74BCT2244 (BusDriverTransceiver.olb). Still absent: AM2910, TC514100, 2148.
+DRY RUN (tools/eval/value_snap_dryrun.py, demo-v0.4 replay S1/S3/S4/S5): 0 snaps, 0 wrong, in both modes and both catalogs.
+  74BCI2244 -> 74BCT2244 is not made: the Capture package has no cached pin facts, so "package fits the pins read" cannot be checked.
+REPLAY GATE with S2SDN_COMPONENT_CATALOG=<new snapshot>: pins 54/63/69/42, graphs byte-identical (value gain 0);
+  review warnings: S3 loses 7 wrong "no exact catalog package for 74F161/74F163" notes; nothing else changes.
+TO ACTIVATE: set S2SDN_COMPONENT_CATALOG to the new snapshot (backend/.env); rebuild with the command above after library changes.
 ```
