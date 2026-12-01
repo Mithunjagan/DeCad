@@ -622,3 +622,12 @@ REPLAY: 54/63/69/42, parts/values/false unchanged
 DEV: 88 -> 88, no new phantoms
 SUITE: batched with the next kept step   KEPT
 ```
+
+```
+CHANGE: supply symbols are global nets: an unnamed net joins +5V/GND/VCC when a passive terminal (or catalog power pin)
+        points at the supply label within 4 ch, or ends the wire that label sits on; "+5"/"+5Y" = +5V when +5V is printed
+WIRING F1 (full) vs connector rows: S1 .3373 | S3 .1892 | S4 .4796->.4936 (+10 pairs) | others unchanged; sum 1.1293->1.1433; no drops
+REPLAY: 54/63/69/42, parts/values/false unchanged
+DEV: 88 -> 88, no new phantoms
+SUITE: 552 passed, 6 skipped (batched: W1-tight + connector rows + supply symbols)   KEPT
+```

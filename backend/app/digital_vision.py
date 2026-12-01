@@ -1848,6 +1848,78 @@ def connector_row_labels(conn_tokens, nodes, labels, vocab, ch):
 SUPPLY_RE = re.compile(r'[+-]?\d+(?:\.\d+)?V\d*|[+-]?V(?:CC|DD|EE|SS|BB)\d*|A?GND|DGND|VREF')
 
 
+def join_supply_symbols(graph, tokens, ch):
+    """Supply symbols are global nets. An unnamed net joins +5V / GND / VCC ... when one of its terminals
+    points straight at that supply's label (the symbol's arrow, bar or circle lies between them): along the
+    lead, beyond its end, within four character heights. Two-terminal passives qualify; an IC pin only when
+    its package's catalog facts mark it a power pin. "+5" read without its V counts only when the sheet
+    prints "+5V" elsewhere."""
+    printed = {t.text.upper() for t in tokens if SUPPLY_RE.fullmatch(t.text.upper())}
+    supplies = []
+    for t in tokens:
+        u = t.text.upper().strip('<>[]()=_.')
+        m = re.fullmatch(r'\+(\d{1,2})[VY]?', u)     # "+5", "+5Y": the V lost or misread
+        if m and f'+{m.group(1)}V' in printed:
+            u = f'+{m.group(1)}V'
+        if SUPPLY_RE.fullmatch(u):
+            supplies.append((u, t))
+    if not supplies:
+        return graph
+    from .wire_graph import power_pin_numbers
+    power = power_pin_numbers({c['ref']: c['value'] for c in graph['components']})
+    meta = graph.get('image_metadata', {})
+    anchors = {(a['ref'], str(a['pin'])): a for a in meta.get('pin_anchors') or []}
+    wires = {w['id']: w for w in meta.get('wires') or []}
+    labelled_ends = []                    # (x, y, supply) at both ends of each wire carrying a supply label
+    for lab in meta.get('external_labels') or []:
+        name = lab['text'].upper()
+        w = wires.get(lab.get('wire'))
+        if w is not None and SUPPLY_RE.fullmatch(name):
+            labelled_ends += [(w['p0'][0], w['p0'][1], name), (w['p1'][0], w['p1'][1], name)]
+    renames = {}
+    for net in graph['nets']:
+        if not re.match(r'N(\d|_)', net['name']):
+            continue
+        targets = set()
+        for node in net['nodes']:
+            ref, pin = node['ref'], str(node['pin'])
+            a = anchors.get((ref, pin))
+            if not a:
+                continue
+            if not (re.sub(r'\d.*', '', ref) in PASSIVE and pin in ('1', '2') or pin in power.get(ref, set())):
+                continue
+            best = None
+            for x, y, name in labelled_ends:      # the terminal ends the wire the supply label sits on
+                if math.hypot(x - a['x'], y - a['y']) <= 0.6 * ch:
+                    best = (0, name)
+            # Leads without a recorded direction (provisional stubs) look along both axes.
+            directions = [a['direction'][:2]] if a.get('direction') else [(1, 0), (-1, 0), (0, 1), (0, -1)]
+            for name, t in supplies:
+                for dx, dy in directions:
+                    vx, vy = t.cx - a['x'], t.cy - a['y']
+                    along, across = vx * dx + vy * dy, abs(vx * dy - vy * dx)
+                    half = (abs(dx) * (t.x1 - t.x0) + abs(dy) * (t.y1 - t.y0)) / 2
+                    if along > 0 and along - half <= 4 * ch and across <= ch and (best is None or along < best[0]):
+                        best = (along, name)
+            if best:
+                targets.add(best[1])
+        if len(targets) == 1:
+            renames[id(net)] = next(iter(targets))
+    if not renames:
+        return graph
+    merged, order = {}, []
+    for net in graph['nets']:
+        name = renames.get(id(net), net['name'])
+        if name not in merged:
+            merged[name] = {**net, 'name': name, 'nodes': []}
+            order.append(name)
+        merged[name]['nodes'] += net['nodes']
+    graph['nets'] = [merged[n] for n in order]
+    graph.setdefault('warnings', []).append(f'{len(renames)} unnamed terminals joined the supply nets their symbols name '
+                                            f'({", ".join(sorted(set(renames.values())))}). Check them.')
+    return graph
+
+
 def label_at_wire_end(t, name, wires, ch):
     """A net label (flag) printed at the END of a wire names that wire: the wire runs in the label's
     reading direction, on its centre line, and stops at the label's short side. Supply names (+5V, GND)
@@ -2783,6 +2855,8 @@ def extract(path, cache_dir=None):
         from .provisional_terminals import complete_zero_pin_components
         complete_zero_pin_components(graph,getattr(page,'recovery_tokens',analog_tokens),
             lambda box:page.gray[box[1]:box[3],box[0]:box[2]],graph['image_metadata'].get('character_height',40.))
+        if os.getenv('S2SDN_SUPPLY_SYMBOLS', 'on') != 'off':
+            graph = join_supply_symbols(graph, analog_tokens, graph['image_metadata'].get('character_height', 40.))
         warnings.extend(graph.pop('warnings',[]))
     if enabled() and (not graph['components'] or all(re.fullmatch(r'[RCV]\d+',component['ref']) for component in graph['components'])):
         # Keep simple-device recognition available in the common pipeline.
