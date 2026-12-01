@@ -47,3 +47,22 @@ def test_checkpoint_ground_truth_is_restricted_and_ignores_other_pins():
     result = wiring_scores(gt, found)
     assert result['mode'] == 'restricted_to_checkpoints' and result['fully_exact_graph'] is None
     assert result['raw']['pair_precision'] == 1.0 and result['raw']['nets_exact'] == 2
+
+
+def test_full_graph_charges_pairs_with_unexpected_pins_and_classifies_identities():
+    found = graph(['U1.1', 'R1.1', 'U9.9', 'R1.7'], ['R1.2', 'R2.1', 'R2.2'])
+    result = wiring_scores(FULL, found)
+    raw = result['raw']
+    assert raw['pin_pairs_found'] == 9 and raw['pin_pairs_correct'] == 2
+    assert raw['pin_pairs_wrong'] == 7 and raw['pin_pairs_missing'] == 1
+    assert raw['wrongly_merged_nets'] == 1 and raw['pins_missing'] == 1
+    assert raw['absent_part_pins'] == ['U9.9']
+    assert raw['unlisted_number_pins'] == ['R1.7']
+    assert not result['fully_exact_graph']
+
+
+def test_extra_singleton_keeps_pair_score_but_prevents_full_graph_match():
+    found = graph(['U1.1', 'R1.1'], ['R1.2', 'R2.1'], ['R2.2', 'U1.2'], ['U9.9'])
+    result = wiring_scores(FULL, found)
+    assert result['raw']['pair_f1'] == 1.0
+    assert not result['fully_exact_graph']

@@ -3,9 +3,40 @@
 `tools/eval/wiring_metric.py` scores nets as pin partitions: pin-pair precision/recall/F1,
 exact nets, and multi-pin exact nets. It reports raw scores and swap-tolerant scores separately; the
 swap-tolerant scores allow R/C/L terminal swaps via the existing `backend/app/terminal_equivalence.py`.
-Nothing judges anything with it yet. Tests: `tools/eval/test_wiring_metric.py` (5 cases).
+The raw score is the baseline for the two blind fixtures below. The existing checkpoint scores
+remain restricted to annotated pins. Tests are in `tools/eval/test_wiring_metric.py`.
 
-## What it can measure today (restricted mode)
+## Full-sheet baseline using raw demo-v0.5 outputs
+
+| Sheet | Truth pairs | Predicted pairs | Matched pairs | Missing pairs | False pairs | Merged nets | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `sun2_50_p007` | 647 | 229 | 37 | 610 | 192 | 22 | 16.16% | 5.72% | 8.45% |
+| `sgi_iris_ip2_p004` | 132 | 178 | 6 | 126 | 172 | 9 | 3.37% | 4.55% | 3.87% |
+
+The inputs are the original demo-v0.5 (`9cc29f0`) `runs/<sheet>/recognized.json` files.
+The netlist-only transcriptions in [ground_truth/blind](ground_truth/blind) describe visible connected
+pins, including pins on single-ended nets. They expand bus bits and give stable names to unnamed wires.
+For this metric, distinct unordered pin pairs count when both terminals share a net. Full mode keeps
+every recognized pin. A merged net contains pins from at least two distinct truth nets. Net names
+do not enter the pair comparison.
+
+| Sheet | Missing connected pin identities | Recognized pins on absent refs | Unlisted connected pin numbers on known refs |
+|---|---:|---:|---:|
+| `sun2_50_p007` | 214 | 23 | 6 |
+| `sgi_iris_ip2_p004` | 103 | 11 | 11 |
+
+The last two columns are pin identity diagnostics. An unlisted connected pin number can be a real,
+open terminal that was falsely wired. A misplaced observation can also produce a valid pin identity
+on another part. Physical attribution of those cases requires source registration of individual pins.
+
+Run the same command for every candidate recognition file and gate on `mode == "full"` and the
+per-sheet `raw.pair_f1`. The scorer also emits the underlying pair counts.
+
+```text
+python tools/eval/wiring_metric.py tools/eval/ground_truth/blind/<sheet>_full.json <run>/<sheet>/recognized.json
+```
+
+## Checkpoint scoring (restricted mode)
 
 The ground-truth files hold only selected checkpoints (`pins: {"U73.7": "DD16", ...}`), so the
 metric cuts truth and prediction down to those pins. Applied to the 29 Nov baseline

@@ -5,7 +5,8 @@ Nets are compared as partitions of pins. Two scores are reported separately:
   swap_tolerant  R/C/L two-terminal swaps allowed (terminal_equivalence.symmetric_mapping)
 
 Ground truth comes in two forms:
-  full        gt['nets'] = {net name: ["U1.3", ...]} - every pin of every net on the sheet
+  full        gt['nets'] = {net name: ["U1.3", ...]} - all connected pins on the sheet,
+              including singletons. Extra recognized pins can introduce false pairs.
   restricted  gt['pins'] = {"U1.3": "NETNAME", ...} - only the selected checkpoints (S1-S5 today)
 In restricted mode both truth and prediction are cut down to the checkpoint pins, so the score
 says nothing about pins outside the checkpoints. The report labels the mode.
@@ -78,8 +79,15 @@ def score(truth_nets, found_nets, universe):
     found_set = set(found_nets)
     multi = [n for n in truth_nets if len(n) > 1]
     covered = set().union(*found_nets) if found_nets else set()
+    truth_membership = {pin: index for index, net in enumerate(truth_nets) for pin in net}
+    merged_nets = sum(
+        len({truth_membership[pin] for pin in net if pin in truth_membership}) > 1
+        for net in found_nets
+    )
     return {'pin_pairs_truth': len(truth_pairs), 'pin_pairs_found': len(found_pairs),
             'pin_pairs_correct': len(correct), 'pin_pairs_wrong': len(found_pairs - truth_pairs),
+            'pin_pairs_missing': len(truth_pairs - found_pairs),
+            'wrongly_merged_nets': merged_nets,
             'pair_precision': None if precision is None else round(precision, 4),
             'pair_recall': None if recall is None else round(recall, 4),
             'pair_f1': None if precision is None or recall is None else round(f1(precision, recall), 4),
@@ -90,18 +98,35 @@ def score(truth_nets, found_nets, universe):
 
 
 def wiring_scores(gt, recognized):
-    reference, universe, mode = truth_graph(gt)
+    recognized = recognized.get('circuit', recognized)
+    reference, _, mode = truth_graph(gt)
     truth_nets = partition(reference)
-    raw = score(truth_nets, partition(recognized, universe), universe)
+    universe = set().union(*truth_nets)
+    scope = None if mode == 'full' else universe
+    found_nets = partition(recognized, scope)
+    raw = score(truth_nets, found_nets, universe)
+    if mode == 'full':
+        truth_refs = {norm_ref(ref.upper()) for ref in gt.get('components', {})}
+        truth_refs.update(pin.rsplit('.', 1)[0] for pin in universe)
+        found_pins = set().union(*found_nets)
+        extra_pins = found_pins - universe
+        absent_part = sorted(pin for pin in extra_pins if pin.rsplit('.', 1)[0] not in truth_refs)
+        unlisted_number = sorted(extra_pins - set(absent_part))
+        raw.update(
+            pins_missing=len(universe - found_pins),
+            pins_on_absent_parts=len(absent_part),
+            pins_with_unlisted_numbers_on_known_parts=len(unlisted_number),
+            absent_part_pins=absent_part,
+            unlisted_number_pins=unlisted_number,
+        )
     try:
         swapped, receipt = symmetric_mapping(reference, recognized)
-        tolerant = score(truth_nets, partition(swapped, universe), universe)
+        tolerant = score(truth_nets, partition(swapped, scope), universe)
         tolerant['swapped_refs'] = receipt['swapped_refs']
     except ValueError as error:      # more than twelve symmetric devices: not certified
         tolerant = {'error': str(error)}
     return {'mode': mode, 'raw': raw, 'swap_tolerant': tolerant,
-            'fully_exact_graph': None if mode != 'full' else raw['nets_exact'] == raw['nets_truth'] and
-            raw['pin_pairs_wrong'] == 0 and raw['pins_assigned'] == raw['pins_truth']}
+            'fully_exact_graph': None if mode != 'full' else sorted(map(sorted, found_nets)) == sorted(map(sorted, truth_nets))}
 
 
 if __name__ == '__main__':
@@ -109,4 +134,4 @@ if __name__ == '__main__':
     parser.add_argument('ground_truth', type=Path)
     parser.add_argument('recognized', type=Path)
     args = parser.parse_args()
-    print(json.dumps(wiring_scores(json.loads(args.ground_truth.read_text()), json.loads(args.recognized.read_text())), indent=1))
+    print(json.dumps(wiring_scores(json.loads(args.ground_truth.read_text(encoding='utf-8-sig')), json.loads(args.recognized.read_text(encoding='utf-8-sig'))), indent=1))
