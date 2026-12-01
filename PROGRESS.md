@@ -571,3 +571,7 @@ FINAL (head with hints on, alias catalog set): gate as above, graphs identical; 
 ### Saved-recognition native export fix (2026-12-01)
 
 Sample 2 returned HTTP 422 at DSN readback because two explicit singleton aliases collided with Capture's generated net names. The exporter now uses `DECAD_` for those aliases and compares pin groups before alias decoding. The regression and targeted backend suite passed 33 tests. The saved-only native rerun passed S1, S4 and S2 with exact net and pin memberships after the OCR workers exited. All three Capture sessions were closed. [Failure and rerun evidence](evidence/overnight-codex/REPORT.md#demo-v05-saved-recognition-export-failure)
+
+### Wiring-max support (2026-12-01)
+
+- Step 1: attributed 615 Sample 4 and 802 Sun 2 raw pair discrepancies from saved runs. No formatting-only pairs recovered. Counts, pixel examples and evidence limits are in `COORDINATION_CODEX.md` and copied to Claude’s worktree.

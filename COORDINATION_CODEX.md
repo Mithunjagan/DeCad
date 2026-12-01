@@ -5,6 +5,41 @@ to work together. Project: this repository's root (`Jrk_DeCad/Schematic2SDN` in 
 
 ## Immediate message to Claude Code
 
+### Wiring-max handoff (2026-12-01)
+
+Raw demo-v0.5, scored against the full hand transcriptions at `tools/eval/ground_truth/S4_full.json` and `tools/eval/ground_truth/blind/sun2_50_p007_full.json`. Sample 4 uses the saved final replay. Sun 2 uses the saved blind run. No recognition was rerun.
+
+Each discrepant unordered pair gets one evidence-based attribution. The class is a diagnostic lead. In particular, a missing visible pin identity may also be an unwired terminal, and a branch on a shared trace does not identify the exact offending junction. Cases without enough saved evidence are unresolved. The formatting-only identity probe recovered zero pairs on both sheets. Raw scoring is unchanged.
+
+| Cause | Sample 4 missing / wrong | Sun 2 missing / wrong |
+|---|---:|---:|
+| a. Same label not merged | 7 / 0 | 0 / 0 |
+| b. Bus member mapping | 212 / 19 | 0 / 1 |
+| c. Off-page, connector or power link | 57 / 0 | 165 / 0 |
+| d. Wire trace or gap | 18 / 0 | 23 / 0 |
+| e. Junction or crossing | 1 / 44 | 0 / 50 |
+| f. Pin number | 0 / 5 | 0 / 10 |
+| g. Wrong or missing reference | 117 / 0 | 274 / 15 |
+| h. Scorer identity mismatch | 0 / 0 | 0 / 0 |
+| Unresolved | 114 / 21 | 148 / 116 |
+| **Total** | **526 / 89** | **610 / 192** |
+
+Examples use original image pixels from the top-left, in pin order. An arrow points to a label, near-contact, or candidate branch if saved. A dash indicates an unobserved anchor. The table includes up to three available examples for each category.
+
+| Cause | Sample 4 | Sun 2 |
+|---|---|---|
+| a. Same label not merged | Missing `U1.10` (1587, 3731) / `U2.10` (4293, 3736) → (3596, 4476)<br>Missing `U1.15` (1408, 3731) / `U2.15` (4114, 3736) → (2787, 4478)<br>Missing `U1.9` (1632, 3731) / `U27.13` (3660, 4622) → (1611, 3901) | 0 examples |
+| b. Bus member mapping | Missing `P1.A20` (707, 5091) / `U13.9` (2537, 3733) → (2514, 3890)<br>Missing `P1.A22` (710, 4820) / `U13.16` (2266, 3733) → (2247, 3908)<br>Missing `P1.A23` (698, 4685) / `U1.10` (1587, 3731) → (3596, 4476) | Wrong `U706.16` (684, 1399) / `U708.8` (354, 1430) |
+| c. Off-page, connector or power link | Missing `P1.A14` (717, 1648) / `U31.7` (2503, 1655)<br>Missing `P1.B13` (9407, 4940) / `U38.6` (8522, 4939)<br>Missing `P1.B16` (712, 3161) / `U1.19` (1179, 3587) | Missing `U713.10` (646, 605) / `U716.18` (1474, 1586)<br>Missing `U700.29` — / `U700.33` (904, 587)<br>Missing `U700.29` — / `U700.39` (903, 450) |
+| d. Wire trace or gap | Missing `U27.10` (3699, 4904) / `U38.11` (8426, 5079) → (7522, 5609)<br>Missing `U1.20` (1729, 3590) / `U25.11` (8250, 3747)<br>Missing `U16.9` (3031, 4762) / `U27.9` (3930, 4765) | Missing `U700.1` (908, 1426) / `U704.7` (1129, 1701)<br>Missing `U700.22` (905, 939) / `U719.2` (1129, 1998)<br>Missing `U700.34` (903, 560) / `U715.6` (1762, 2076) |
+| e. Junction or crossing | Wrong `U1.10` (1587, 3731) / `U3.17` (3124, 3736) → (1585, 4036)<br>Wrong `U1.19` (1179, 3587) / `U31.26` (3070, 2020) → (1230, 3433)<br>Wrong `U16.2` (2936, 4901) / `U16.5` (2891, 4901) → (2934, 5413) | Wrong `U700.1` (908, 1426) / `U706.9` (684, 1427) → (892, 1425)<br>Wrong `U700.35` (903, 505) / `U712.6` (685, 506) → (902, 508)<br>Wrong `U700.38` (903, 477) / `U700.39` (903, 450) → (900, 477) |
+| f. Pin number | Wrong `P1.B18` (596, 5406) / `U3.12` (3347, 3736)<br>Wrong `U29.6` (5553, 4631) / `U3.12` (3347, 3736)<br>Wrong `U15.10` (6094, 3745) / `U3.12` (3347, 3736) | Wrong `U703.13` (1128, 1452) / `U704.31` (1154, 1534)<br>Wrong `U703.14` (1127, 1396) / `U704.31` (1154, 1534)<br>Wrong `U703.16` (1127, 1288) / `U704.31` (1154, 1534) |
+| g. Wrong or missing reference | Missing `P1.A20` (707, 5091) / `U14.9` —<br>Missing `P1.A22` (710, 4820) / `U14.16` —<br>Missing `P1.A6` (687, 2514) / `U14.2` — | Wrong `U10.13` (350, 1079) / `U706.14` (607, 1401)<br>Wrong `U10.14` (429, 1050) / `U705.17` (604, 1049)<br>Wrong `U10.16` (429, 997) / `U705.4` (604, 996) |
+| h. Scorer identity mismatch | 0 examples | 0 examples |
+| Unresolved | Wrong `J1.6` (2162, 5276) / `U39.1` (2815, 5276)<br>Wrong `U1.19` (1179, 3587) / `U13.18` (2091, 3636)<br>Wrong `U13.13` (2403, 3733) / `U28.1` (4491, 4628) | Wrong `U700.33` (904, 587) / `U700.38` (903, 477)<br>Wrong `U700.6` (908, 1454) / `U704.3` (1129, 1589)<br>Wrong `U700.7` (908, 1398) / `U706.16` (684, 1399) |
+
+Claude can reproduce the full diagnostics with `python tools/eval/wiring_pair_diagnosis.py <truth.json> <saved-recognized.json>`. Sample 4 shows its largest attributable loss on indexed nets. Sun 2 shows its largest attributable loss on missing references and power links. Candidate gates should compare raw pair F1 and the category counts on each sheet.
+
 **Live system monitor IN PROGRESS:** Codex owns new standard-library system
 metrics reader, authenticated Next telemetry route and SystemMonitor component,
 page.js mount, focused tests and README. No OCR/model/GPU compute job, package
