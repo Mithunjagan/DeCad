@@ -1,6 +1,7 @@
 // One- and two-click corrections on the source sheet. Every function returns a new
 // circuit; nothing mutates its input. Manual edits clear automatic evidence scores.
 import {editNetEvidence} from './review-model.mjs';
+import {pageGeometry} from './source-net.mjs';
 
 const key=(ref,pin)=>JSON.stringify([ref,String(pin)]);
 const validName=name=>!!name&&name.length<=100&&!/[\r\n"\\]/.test(name);
@@ -84,25 +85,25 @@ export function addPart(circuit,{ref,value,library,x,y,pins=[]}){
 
 // Source-sheet geometry for every pin anchor and traced wire, in percent of the page.
 export function sheetGeometry(circuit,page=1){
- const root=circuit.image_metadata||{},entry=root.pages?.find(p=>p.page===page),meta=entry?.metadata||root;
- const empty={pins:[],wires:[],parts:[]};
- if(root.pages&&!entry)return empty;
- const size=meta.source_size||[meta.width,meta.height];
- if(!size?.every(v=>Number.isFinite(v)&&v>0))return empty;
- const [[a,b,c],[d,e,f]]=meta.source_affine||[[1,0,0],[0,1,0]],det=a*e-b*d;
- if(!Number.isFinite(det)||Math.abs(det)<1e-12)return empty;
- const point=([x,y])=>[((e*(x-c)-b*(y-f))/det)/size[0]*100,((-d*(x-c)+a*(y-f))/det)/size[1]*100];
+ const root=circuit.image_metadata||{}, frame=pageGeometry(circuit,page);
+ const empty={pins:[],wires:[],parts:[],bodies:[]};
+ const components=new Set(circuit.components.map(c=>c.ref));
+ const bodies=(root.manual_bodies||[]).filter(b=>b.page===page && components.has(b.ref));
+ const manualRefs=new Set((root.manual_bodies||[]).map(b=>b.ref));
+ const parts=circuit.components.filter(c=>Number.isFinite(c.x)&&Number.isFinite(c.y)&&
+  (!manualRefs.has(c.ref)||bodies.some(b=>b.ref===c.ref))).map(c=>({ref:c.ref,at:[c.x*100,c.y*100]}));
+ if(!frame)return {...empty,parts,bodies};
+ const {meta,point,box,refOnPage}=frame;
  const valid=p=>p.every(v=>Number.isFinite(v)&&v>=-1&&v<=101);
  const pins=[],seen=new Set();
  for(const anchor of meta.pin_anchors||[]){
-  const ref=entry?.references?.[anchor.ref]||anchor.ref,pin=String(anchor.pin),k=key(ref,pin);
-  if(seen.has(k))continue;const at=point([anchor.x,anchor.y]);
-  if(valid(at)){seen.add(k);pins.push({ref,pin,at,physical:anchor.physical_net??null});}
+  const ref=refOnPage(anchor.ref),pin=String(anchor.pin),k=key(ref,pin);
+  if(seen.has(k)||!components.has(ref))continue;const at=point([anchor.x,anchor.y]);
+  if(valid(at)){seen.add(k);pins.push({ref,pin,at,physical:anchor.physical_net??null,body:box(anchor.body),direction:anchor.direction});}
  }
  const wires=(meta.wires||[]).filter(w=>!w.bus&&Array.isArray(w.p0)&&Array.isArray(w.p1))
   .map(w=>({id:w.id,a:point(w.p0),b:point(w.p1),physical:w.traced_physical_net??null})).filter(w=>valid(w.a)&&valid(w.b));
- const parts=circuit.components.filter(c=>Number.isFinite(c.x)&&Number.isFinite(c.y)).map(c=>({ref:c.ref,at:[c.x*100,c.y*100]}));
- return {pins,wires,parts};
+ return {pins,wires,parts,bodies};
 }
 
 // Delete one traced wire segment (one click): the net splits wherever the remaining
@@ -174,9 +175,9 @@ export function reviewQueue(circuit,geometry,weak,netIndex,limit=QUEUE_LIMIT,fla
   add(`c${part.ref}`,{ref:part.ref,at:part.at,confidence:unknown?.2:(c?.metadata?.value_confidence??.5),text:`${part.ref}: ${unknown?'value not read':'check the part value'}.`});
  }
  for(const h of circuit.review_hotspots||[]){
-  if(h.reviewed||h.stale||!(h.source_width>0&&h.source_height>0))continue;
+  if((h.page||1)!==(geometry.page||1)||h.reviewed||h.stale||!(h.source_width>0&&h.source_height>0))continue;
   const at=[(h.bbox[0]+h.bbox[2])/2/h.source_width*100,(h.bbox[1]+h.bbox[3])/2/h.source_height*100];
-  add(`h${h.id}`,{ref:h.ref,pin:h.pin,at,confidence:h.confidence??.6,text:`${h.reason}${h.ref?` (${h.ref}${h.pin?'.'+h.pin:''})`:''}`});
+  add(`h${h.id}`,{ref:h.ref,pin:h.pin,net:h.net,hotspotId:h.id,at,confidence:h.confidence??.6,text:`${h.reason}${h.ref?` (${h.ref}${h.pin?'.'+h.pin:''})`:''}`});
  }
  const ranked=items.map((item,i)=>({item,i})).sort((a,b)=>a.item.confidence-b.item.confidence||a.item.at[1]-b.item.at[1]||a.item.at[0]-b.item.at[0]||a.i-b.i).map(x=>x.item);
  const top=[...flags,...ranked.slice(0,limit)];top.total=flags.length+items.length;return top;

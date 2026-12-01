@@ -1,6 +1,8 @@
 'use client';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {connectPins,disconnectPin,deleteWire,renameNet,movePin,setValue,addPart,nextRef,sheetGeometry,netlistText,lowConfidence,reviewQueue} from './quick-fix.mjs';
+import {renameComponent, removeComponent} from './review-model.mjs';
+import {acceptReviewFlag, addICBody, assignWireEnd, bodySide, deleteObservedPin, pinsBetween, renumberPins} from './bulk-review.mjs';
 import {reviewFlags} from './review-flags.mjs';
 import styles from './CircuitReview.module.css';
 
@@ -8,7 +10,9 @@ const MODES=[['connect','Connect','C','Click a pin, then the pin it should join.
  ['disconnect','Disconnect','D','Click a pin to remove it from its net.'],
  ['wire','Delete wire','W','Click a wire segment; its net splits where the wire was.'],
  ['edit','Edit','E','Click a pin to type its net (Enter moves the pin, Shift+Enter renames the whole net), or a part tag to change its value. Double-click works in any mode.'],
- ['add','Add part','A','Click where the missed part sits on the sheet.']];
+ ['add','Add part','A','Click where the missed part sits on the sheet.'],
+ ['renumber','Renumber IC side','R','Select the first and last pin along one IC side.'],
+ ['box','Box missing IC','B','Drag a box around the missing IC body.']];
 const PIN_COUNTS={R:2,C:2,L:2,D:2,F:2,Y:2,Q:3,S:2,SW:2};
 const hue=i=>`hsl(${(i*137.5)%360} 70% 42%)`;
 
@@ -22,14 +26,23 @@ export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,bus
  const [mode,setMode]=useState('connect'),[pending,setPending]=useState(null),[popover,setPopover]=useState(null);
  const [zoom,setZoom]=useState(1),[width,setWidth]=useState(null),[issue,setIssue]=useState(null),[note,setNote]=useState('');
  const [suggestions,setSuggestions]=useState([]),viewport=useRef(null);
+ const [draw,setDraw]=useState(null),drag=useRef(null),[assignRef,setAssignRef]=useState(null);
+ const [image,setImage]=useState(null);
+ const selectMode=key=>{setMode(key);setPending(null);setPopover(null);setAssignRef(null);setNote('');};
  const meta=circuit.image_metadata||{};
  const geometry=useMemo(()=>{
   const g=sheetGeometry(circuit,page),hidden=new Set(meta.deleted_wires||[]);
   const manual=(meta.manual_anchors||[]).filter(a=>(a.page||1)===page&&circuit.components.some(c=>c.ref===a.ref));
-  return {...g,wires:g.wires.filter(w=>!hidden.has(w.id)),pins:[...g.pins,...manual.map(a=>({ref:a.ref,pin:String(a.pin),at:a.at,physical:null,manual:true}))]};
+  const manualPins=manual.map(a=>({ref:a.ref,pin:String(a.pin),at:a.at,physical:null,manual:true,
+   body:g.bodies.find(b=>b.ref===a.ref)?.bounds}));
+  const manualKeys=new Set(manualPins.map(p=>JSON.stringify([p.ref,p.pin])));
+  const pins=[...g.pins.filter(p=>!manualKeys.has(JSON.stringify([p.ref,p.pin]))),...manualPins].map(p=>({...p,side:bodySide(p.at,p.body,p.direction)}));
+  return {...g,page,wires:g.wires.filter(w=>!hidden.has(w.id)),pins};
  },[circuit,page]);
  const pageMeta=meta.pages?.find(p=>p.page===page)?.metadata||meta;
- const size=pageMeta.source_size||[pageMeta.width,pageMeta.height];
+ const size=pageMeta.source_size||(pageMeta.width&&pageMeta.height?[pageMeta.width,pageMeta.height]:
+  image?.url===sourceUrl?image.size:null);
+ const canDraw=!!sourceUrl&&!!size?.[0];
  const aspect=size?.[0]&&size?.[1]?size[0]/size[1]:null;
  const netIndex=useMemo(()=>{const m=new Map();circuit.nets.forEach((n,i)=>n.nodes.forEach(p=>m.set(`${p.ref}\u0000${p.pin}`,i)));return m;},[circuit.nets]);
  const weak=useMemo(()=>lowConfidence(circuit),[circuit]);
@@ -45,21 +58,91 @@ export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,bus
   const el=viewport.current;if(!el||!aspect)return;
   const measure=()=>setWidth(Math.max(200,Math.min(el.clientWidth-16,(el.clientHeight-16)*aspect)));
   measure();const observer=new ResizeObserver(measure);observer.observe(el);return()=>observer.disconnect();
- },[aspect]);
+ },[aspect,sourceUrl]);
  useEffect(()=>{
   const onKey=e=>{
-   if(e.target.closest?.('input,select,textarea'))return;
-   const hit=MODES.find(([,,k])=>k.toLowerCase()===e.key.toLowerCase());
-   if(hit&&!e.ctrlKey&&!e.metaKey){setMode(hit[0]);setPending(null);setPopover(null);e.preventDefault();}
-   else if(e.key==='Escape'){setPending(null);setPopover(null);}
-   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&canUndo){undo();e.preventDefault();}
-   else if(!busy&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.toLowerCase()==='n'){jump();e.preventDefault();}
+   if(busy||e.defaultPrevented||e.target.closest?.('input,select,textarea,[contenteditable=true]')||
+      e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+   const key=e.key.toLowerCase(),hit=MODES.find(([,,k])=>k.toLowerCase()===key);
+   if(hit&&canDraw){selectMode(hit[0]);e.preventDefault();}
+   else if(key==='n'){jump();e.preventDefault();}
+   else if(key==='enter'&&!e.target.closest?.('button,a,summary')&&focus){accept();e.preventDefault();}
+   else if(key==='delete'&&deletable){deleteFlag();e.preventDefault();}
   };
   window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);
  });
  const say=setNote;
+ const livePart=focus?.ref?circuit.components.findIndex(c=>c.ref===focus.ref):-1;
+ const deletable=focus?.pin?livePart>=0:livePart>=0&&circuit.components.length>1;
+ const accept=()=>{
+  update(acceptReviewFlag(circuit,focus));setIssue(null);say('Flag accepted.');
+ };
+ const deleteFlag=()=>{
+  const next=focus.pin?deleteObservedPin(circuit,focus.ref,focus.pin):removeComponent(circuit,livePart);
+  update(acceptReviewFlag(next,focus));setIssue(null);say(focus.pin?`Deleted ${focus.ref}.${focus.pin}.`:`Deleted ${focus.ref}.`);
+ };
+ const atEvent=(event,stage)=>{
+  const box=stage.getBoundingClientRect();
+  return [(event.clientX-box.left)/box.width*100,(event.clientY-box.top)/box.height*100]
+   .map(v=>Math.min(100,Math.max(0,v)));
+ };
+ const boxBounds=([a,b])=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])];
+ const drawStart=e=>{
+  if(busy||mode!=='box'||e.button!==0||e.target.closest?.('form,button'))return;
+  const at=atEvent(e,e.currentTarget);
+  e.currentTarget.setPointerCapture(e.pointerId);drag.current={start:at,x:e.clientX,y:e.clientY};
+  setPopover(null);setDraw([at,at]);
+ };
+ const drawMove=e=>{if(drag.current)setDraw([drag.current.start,atEvent(e,e.currentTarget)]);};
+ const drawEnd=e=>{
+  if(!drag.current)return;
+  const {start,x,y}=drag.current;drag.current=null;setDraw(null);
+  if(Math.min(Math.abs(e.clientX-x),Math.abs(e.clientY-y))<6){say('Drag across the IC body to draw a box.');return;}
+  const bounds=boxBounds([start,atEvent(e,e.currentTarget)]);
+  setPopover({kind:'ic',bounds,at:[bounds[2],bounds[1]],ref:'',value:''});
+ };
+ const addIC=e=>{
+  e.preventDefault();
+  try{
+   update(addICBody(circuit,{...popover,page}));
+   const ref=popover.ref.trim().toUpperCase();
+   setPopover(null);setAssignRef(ref);setMode('assign');say(`${ref} added. Click a wire end and confirm its pin and net.`);
+  }catch(err){say(err.message);}
+ };
+ const openAssignment=(at,physical,direct=-1)=>{
+  const indices=new Set(physical==null?[]:geometry.pins.filter(p=>p.physical===physical).map(pinNet).filter(i=>i>=0));
+  const index=direct>=0?direct:indices.size===1?indices.values().next().value:-1;
+  setPopover({kind:'assign',at,pin:'',name:circuit.nets[index]?.name||''});
+ };
+ const saveAssignment=e=>{
+  e.preventDefault();
+  try{
+   const next=assignWireEnd(circuit,{ref:assignRef,page,at:popover.at,pin:popover.pin,net:popover.name});
+   update(next);say(`Connected ${assignRef}.${popover.pin.trim()} to ${popover.name.trim()}. Click the next wire end.`);
+   setPopover(null);
+  }catch(err){say(err.message);}
+ };
+ const pickRange=p=>{
+  if(!p.body){say('Choose a pin with a located IC body.');return;}
+  if(!pending){setPending(p);say(`${p.ref}.${p.pin} selected. Click the last pin on this side.`);return;}
+  try{
+   const pins=pinsBetween(geometry.pins,pending,p);
+   setPopover({kind:'range',at:p.at,ref:p.ref,pins,first:'',last:''});
+   setPending(null);
+  }catch(err){say(err.message);}
+ };
+ const applyRange=e=>{
+  e.preventDefault();
+  try{
+   update(renumberPins(circuit,popover.ref,popover.pins,popover.first,popover.last));
+   say(`Renumbered ${popover.pins.length} pins on ${popover.ref}.`);setPopover(null);
+  }catch(err){say(err.message);}
+ };
  const clickPin=(p,event)=>{
   event.stopPropagation();if(busy)return;
+  if(mode==='renumber'){pickRange(p);return;}
+  if(mode==='assign'){openAssignment(p.at,p.physical,pinNet(p));return;}
+  if(mode==='box')return;
   if(mode==='connect'){
    if(!pending){setPending(p);say(`${p.ref}.${p.pin} selected. Click the pin it connects to.`);return;}
    if(pending.ref===p.ref&&pending.pin===p.pin){setPending(null);return;}
@@ -83,21 +166,35 @@ export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,bus
   setPopover(null);
  };
  const clickWire=(w,event)=>{
-  event.stopPropagation();if(busy||mode!=='wire')return;
+  if(busy)return;
+  if(mode==='assign'){
+   const stage=event.currentTarget.closest('svg').parentElement;
+   const box=stage.getBoundingClientRect(),at=atEvent(event,stage);
+   const distance=p=>Math.hypot((at[0]-p[0])*box.width/100,(at[1]-p[1])*box.height/100);
+   const end=distance(w.a)<=distance(w.b)?w.a:w.b;
+   event.stopPropagation();
+   if(distance(end)<=16)openAssignment(end,w.physical);
+   else say('Click the end of the wire where it meets the IC.');
+   return;
+  }
+  if(busy||mode!=='wire')return;
+  event.stopPropagation();
   const next=deleteWire(circuit,geometry,w.id);
   update({...next,image_metadata:{...next.image_metadata,deleted_wires:[...(meta.deleted_wires||[]),w.id]}});
   say(next===circuit?'Wire hidden; the net stays connected through other wires.':'Wire deleted; the net was split.');
  };
  const clickPart=(part,event)=>{
+  if(['assign','box','renumber'].includes(mode))return;
   event.stopPropagation();if(busy)return;
   const c=circuit.components.find(x=>x.ref===part.ref);if(!c)return;
-  setPopover({kind:'value',ref:c.ref,at:part.at,value:c.value});
+  setPopover({kind:'value',ref:c.ref,newRef:c.ref,at:part.at,value:c.value});
  };
  const clickSheet=event=>{
-  if(busy)return;setPending(null);
+  if(busy||mode==='box')return;
+  const at=atEvent(event,event.currentTarget);
+  if(mode==='assign'){openAssignment(at,null);return;}
+  setPending(null);
   if(mode!=='add'){setPopover(null);return;}
-  const box=event.currentTarget.getBoundingClientRect();
-  const at=[(event.clientX-box.left)/box.width*100,(event.clientY-box.top)/box.height*100];
   setPopover({kind:'add',at,ref:'',value:'',pins:''});setSuggestions([]);
  };
  useEffect(()=>{
@@ -132,39 +229,75 @@ export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,bus
  const links=(meta.manual_links||[]).filter(l=>(l.page||1)===page).map((l,i)=>{const a=geometry.pins.find(p=>p.ref===l.a.ref&&p.pin===String(l.a.pin)),b=geometry.pins.find(p=>p.ref===l.b.ref&&p.pin===String(l.b.pin));return a&&b?{i,a:a.at,b:b.at}:null;}).filter(Boolean);
  return <div className={styles.quickFix}>
   <div className={styles.quickTools} role="toolbar" aria-label="Sheet fix tools">
-   {MODES.map(([key,label,shortcut,help])=><button key={key} aria-pressed={mode===key} title={`${help} (${shortcut})`} disabled={busy} onClick={()=>{setMode(key);setPending(null);setPopover(null);}}>{label} <kbd>{shortcut}</kbd></button>)}
+   {MODES.map(([key,label,shortcut,help])=><button key={key} aria-pressed={mode===key} title={`${help} (${shortcut})`} disabled={busy||!canDraw} onClick={()=>selectMode(key)}>{label} <kbd>{shortcut}</kbd></button>)}
+   {mode==='assign'&&<button disabled={busy} onClick={()=>selectMode('edit')}>Finish assigning {assignRef}</button>}
    <span className={styles.quickSep}/>
    <button disabled={busy||!canUndo} onClick={undo} title="Undo (Ctrl+Z)">Undo</button>
    <button disabled={busy||!queue.length} onClick={jump} title="Next flag (N)">Next flag <kbd>N</kbd> <span className={styles.quickCount}>{queue.length}</span></button>
-   {pages.length>1&&<label>Page <select aria-label="Fix sheet page" value={page} onChange={e=>{onPage(+e.target.value);setIssue(null);setPending(null);setPopover(null);}}>{pages.map(p=><option key={p}>{p}</option>)}</select></label>}
+   {pages.length>1&&<label>Page <select aria-label="Fix sheet page" value={page} onChange={e=>{onPage(+e.target.value);setIssue(null);selectMode('connect');}}>{pages.map(p=><option key={p}>{p}</option>)}</select></label>}
    <span className={styles.quickSep}/>
    <button aria-label="Zoom out" onClick={()=>setZoom(z=>Math.max(1,z/1.5))}>−</button><button onClick={()=>{setZoom(1);viewport.current?.scrollTo(0,0);}}>Fit</button><button aria-label="Zoom in" onClick={()=>setZoom(z=>Math.min(16,z*1.5))}>+</button><span className={styles.hint}>{Math.round(zoom*100)}%</span>
   </div>
-  <p className={styles.quickNote} role="status" aria-live="polite">{note||MODES.find(m=>m[0]===mode)[3]}</p>
+  <p className={styles.quickNote} role="status" aria-live="polite">{note||(mode==='assign'?'Click a wire end to assign an IC pin.':MODES.find(m=>m[0]===mode)[3])}</p>
   {focus&&<div className={styles.flagReason} aria-live="polite">
    <span>{focus.text}</span>
    {focus.ref&&<button onClick={()=>onPart(focus.ref)}>Open {focus.ref}</button>}
    {focus.net&&<button onClick={()=>onNet(focus.net)}>Open net</button>}
+   <button disabled={busy} title="Accept flag (Enter)" onClick={accept}>Accept <kbd>Enter</kbd></button>
+   <button disabled={busy||!deletable} onClick={deleteFlag} title="Delete (Del)">{focus.pin?'Delete pin':'Delete part'} <kbd>Del</kbd></button>
   </div>}
-  {!sourceUrl||!size?.[0]?<p className={styles.hint}>Open the source image to fix parts and pins on the sheet.</p>:<div className={styles.quickBody}>
+  {!sourceUrl?<p className={styles.hint}>Open the source image to fix parts and pins on the sheet.</p>:<div className={styles.quickBody}>
    <div ref={viewport} className={styles.quickViewport} onWheel={e=>{if(!e.ctrlKey)return;e.preventDefault();setZoom(z=>Math.min(16,Math.max(1,z*(e.deltaY<0?1.2:1/1.2))));}}>
-    <div className={styles.quickStage} style={width?{width:Math.round(width*zoom)}:undefined} onClick={clickSheet} data-mode={mode}>
-     <img src={sourceUrl} alt="Source schematic for fixing" draggable={false}/>
-     <svg viewBox={`0 0 ${size[0]} ${size[1]}`} preserveAspectRatio="none" aria-label="Recognized pins and wires">
+    <div className={styles.quickStage} style={width?{width:Math.round(width*zoom)}:undefined} onClick={clickSheet} data-mode={mode}
+     onPointerDown={drawStart} onPointerMove={drawMove} onPointerUp={drawEnd}
+     onPointerCancel={()=>{drag.current=null;setDraw(null);}}>
+     <img src={sourceUrl} alt="Source schematic for fixing" draggable={false}
+      onLoad={e=>setImage({url:sourceUrl,size:[e.currentTarget.naturalWidth,e.currentTarget.naturalHeight]})}/>
+     {canDraw&&<svg viewBox={`0 0 ${size[0]} ${size[1]}`} preserveAspectRatio="none" aria-label="Recognized pins and wires">
       {geometry.wires.map(w=>{const [x1,y1]=toXY(w.a),[x2,y2]=toXY(w.b),active=selectedNet>=0&&geometry.pins.some(p=>p.physical===w.physical&&pinNet(p)===selectedNet);
        return <g key={w.id} className={styles.quickWire} onClick={e=>clickWire(w,e)}><line x1={x1} y1={y1} x2={x2} y2={y2} stroke="transparent" strokeWidth={px(10)}/><line x1={x1} y1={y1} x2={x2} y2={y2} stroke={active?'#0a84ff':mode==='wire'?'#7a8794':'#7a879466'} strokeWidth={px(active?3:1.6)}/></g>;})}
       {links.map(l=>{const [x1,y1]=toXY(l.a),[x2,y2]=toXY(l.b);return <line key={`m${l.i}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#16a34a" strokeWidth={px(2.5)} strokeDasharray={`${px(6)} ${px(4)}`} pointerEvents="none"/>;})}
       {geometry.parts.map(part=>{const [x,y]=toXY(part.at),c=circuit.components.find(q=>q.ref===part.ref),low=weak.parts.has(part.ref);
        return <g key={part.ref} className={styles.quickPart} onClick={e=>clickPart(part,e)}><rect x={x-px(4)} y={y-px(15)} width={px(Math.max(40,(part.ref.length+String(c?.value||'').length)*7+14))} height={px(18)} rx={px(3)} fill={low?'#fff4d6':'#ffffffd9'} stroke={low?'#d18a19':'#1f6feb'} strokeWidth={px(1.2)}/><text x={x} y={y} fontSize={px(12)} fill="#0b2545">{part.ref} {c?.value}</text></g>;})}
       {geometry.pins.map(p=>{const [x,y]=toXY(p.at),index=pinNet(p),low=weak.isPin(p.ref,p.pin),chosen=pending&&pending.ref===p.ref&&pending.pin===p.pin,inNet=selectedNet>=0&&index===selectedNet,isFocus=focus&&focus.ref===p.ref&&focus.pin===p.pin;
-       return <g key={`${p.ref}:${p.pin}`} className={styles.quickPin} onClick={e=>clickPin(p,e)} onDoubleClick={e=>{e.stopPropagation();if(!busy)openPin(p);}}>
+       return <g key={`${p.ref}:${p.pin}`} className={styles.quickPin} onClick={e=>clickPin(p,e)} onDoubleClick={e=>{e.stopPropagation();if(!busy&&['connect','disconnect','wire','edit'].includes(mode))openPin(p);}}>
         <circle cx={x} cy={y} r={px(11)} fill="transparent"/>
         {(low||isFocus)&&<circle cx={x} cy={y} r={px(9)} fill="none" stroke={isFocus?'#e11d48':'#f59e0b'} strokeWidth={px(2.5)}/>}
         <circle cx={x} cy={y} r={px(chosen||inNet?6:4.5)} fill={index<0?'#fff':chosen?'#e11d48':inNet?'#0a84ff':hue(index)} stroke={index<0?'#dc2626':'#0b2545'} strokeWidth={px(index<0?2:1)}/>
         <title>{`${p.ref}.${p.pin} · ${index<0?'unconnected':circuit.nets[index].name}${low?' · low confidence':''}`}</title>
        </g>;})}
-     </svg>
-     {popover?.kind==='value'&&<Popover at={popover.at} onClose={()=>setPopover(null)}><form onSubmit={e=>{e.preventDefault();update(setValue(circuit,popover.ref,popover.value.trim()||'UNKNOWN'));say(`${popover.ref} value set to ${popover.value.trim()}.`);setPopover(null);}}>
+      {[...geometry.bodies.map(b=>b.bounds),...(draw?[boxBounds(draw)]:[]),...(popover?.kind==='ic'?[popover.bounds]:[])].map(([left,top,right,bottom],i)=>{
+       const [x,y]=toXY([left,top]),[w,h]=toXY([right-left,bottom-top]);
+       return <rect key={i} x={x} y={y} width={w} height={h} className={styles.drawnBody}/>;
+      })}
+      {focus?.at&&queue.some(f=>f.id===issue)&&<circle cx={toXY(focus.at)[0]} cy={toXY(focus.at)[1]} r={px(14)} fill="none" stroke="#e11d48" strokeWidth={px(2)} pointerEvents="none"/>}
+     </svg>}
+     {popover?.kind==='ic'&&<Popover at={popover.at} onClose={()=>setPopover(null)}><form onSubmit={addIC}>
+      <label>IC reference<input value={popover.ref} placeholder={nextRef(circuit,'U')} onChange={e=>setPopover({...popover,ref:e.target.value})}/></label>
+      <label>Part / value<input value={popover.value} onChange={e=>setPopover({...popover,value:e.target.value})}/></label>
+      <button type="submit">Add IC and assign pins</button>
+     </form></Popover>}
+     {popover?.kind==='assign'&&<Popover at={popover.at} onClose={()=>setPopover(null)}><form onSubmit={saveAssignment}>
+      <label>{assignRef} pin number<input value={popover.pin} onChange={e=>setPopover({...popover,pin:e.target.value})}/></label>
+      <label>Net at wire end<input list="quick-assign-nets" value={popover.name} onChange={e=>setPopover({...popover,name:e.target.value})}/></label>
+      <datalist id="quick-assign-nets">{circuit.nets.map(n=><option key={n.name} value={n.name}/>)}</datalist>
+      <button type="submit">Assign pin</button>
+     </form></Popover>}
+     {popover?.kind==='range'&&<Popover at={popover.at} onClose={()=>setPopover(null)}><form onSubmit={applyRange}>
+      <strong>{popover.ref} · {popover.pins.length} pins</strong>
+      <label>First pin number<input inputMode="numeric" value={popover.first} onChange={e=>setPopover({...popover,first:e.target.value})}/></label>
+      <label>Last pin number<input inputMode="numeric" value={popover.last} onChange={e=>setPopover({...popover,last:e.target.value})}/></label>
+      <button type="submit">Fill pin sequence</button>
+     </form></Popover>}
+     {popover?.kind==='value'&&<Popover at={popover.at} onClose={()=>setPopover(null)}><form onSubmit={e=>{
+      e.preventDefault();const ref=popover.newRef.trim().toUpperCase(),index=circuit.components.findIndex(c=>c.ref===popover.ref);
+      if(!/^[A-Z][A-Z0-9_]*\d+$/.test(ref)||circuit.components.some((c,i)=>i!==index&&c.ref===ref)){
+       say('Enter a valid, unique reference.');return;
+      }
+      const value=popover.value.trim()||'UNKNOWN';
+      if(value.length>200){say('Enter a part value of 1–200 characters.');return;}
+      update(setValue(renameComponent(circuit,index,ref),ref,value));say(`Saved ${ref} (${value}).`);setPopover(null);}}>
+      <label>Reference<input value={popover.newRef} onChange={e=>setPopover({...popover,newRef:e.target.value})}/></label>
       <label>{popover.ref} value<input value={popover.value} onChange={e=>setPopover({...popover,value:e.target.value})}/></label><button type="submit">Save</button></form>
       <form className={styles.quickPinRow} onSubmit={e=>{e.preventDefault();const pin=String(popover.assignPin||'').trim(),net=String(popover.assignNet||'').trim();if(!pin||!net){say('Enter a pin number and a net name.');return;}
        const next=movePin(circuit,popover.ref,pin,net);if(next===circuit)say(`${popover.ref}.${pin} is already on ${net}.`);else{update(next);say(`${popover.ref}.${pin} connected to ${net}.`);}setPopover({...popover,assignPin:'',assignNet:''});}}>
