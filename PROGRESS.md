@@ -571,3 +571,23 @@ FINAL (head with hints on, alias catalog set): gate as above, graphs identical; 
 ### Saved-recognition native export fix (2026-12-01)
 
 Sample 2 returned HTTP 422 at DSN readback because two explicit singleton aliases collided with Capture's generated net names. The exporter now uses `DECAD_` for those aliases and compares pin groups before alias decoding. The regression and targeted backend suite passed 33 tests. The saved-only native rerun passed S1, S4 and S2 with exact net and pin memberships after the OCR workers exited. All three Capture sessions were closed. [Failure and rerun evidence](evidence/overnight-codex/REPORT.md#demo-v05-saved-recognition-export-failure)
+
+## feat/generalise: wiring-max sprint (CLAUDE, 2026-12-01)
+
+Worktree `D:/DeCad-main/wt-gen` from `9738a44`. Tooling (scratch, not in git, dev images stay out of the repo):
+`<scratch>/blind/tools/` = `eval_step.sh` (replay gate + DEV replay + wiring + per-sheet compare), `wiring_all.py`
+(8 fixtures: S1/S3/S4 + 5 unseen), `pair_breakdown.py`, `wiring_debug.py` (per-net colour render), `compare.py`.
+
+Baseline (demo-v0.5 recognition) raw full F1: S1 .3393 | S3 .1908 | S4 .3881 | sun2_p007 .0845 | sgi .0387 | cadr 0 | osborne 0 | sun3_160 0.
+Measured losses: S4 72% of truth pins are read but 111 sit in 1-pin nets; on unseen sheets even perfect netting of
+the read pins caps recall at ~15% (missing refs/pins dominate). Same-label merging already works (0 split pairs).
+
+| Step | Result | Status |
+|---|---|---|
+| fix1 part-number shapes (PART_RE) | DEV same-style IC values 17->47/119, refusals 1->0; sgi wiring .0387->.0372, 1 phantom | PARKED (`fix1c.patch`), rework later |
+| W1 label at wire end + passives may tie to rails | gate 54/63/69/42 held; S4 .3881->.4364; S1 .3393->.3386, S3 .1908->.1901 (2 wrong P2 pins / 4 lost pairs) | REJECTED as-is, tightened version pending |
+| W2 split unlabelled bus trunks (>=3 same-side pins) | S4 .4410, sgi .0395, but S1 .3393->.2669 | REJECTED, code removed |
+
+Pending: tightened W1 (second pass, 0.4 ch row alignment, unlabelled groups only, ambiguity check). The 12:00
+evaluation chain was stopped by Claude Code for low RAM (1.1 GB free); stale shells and an unusable partial run were
+cleaned up. No heavy job running.
