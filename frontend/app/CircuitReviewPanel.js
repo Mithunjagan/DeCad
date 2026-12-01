@@ -13,7 +13,7 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
  const { _recognitionBackup:backup,_reviewRevision:_,...initialCircuit }=initial;
  const [circuit,setCircuit]=useState(()=>structuredClone({...initialCircuit,nets:initialCircuit.nets||[]}));
  const [error,setError]=useState(''),[reviewed,setReviewed]=useState(false),[preview,setPreview]=useState(null),[sourceError,setSourceError]=useState('');
- const [tab,setTab]=useState(()=>source&&(initial.image_metadata?.pin_anchors?.length||initial.image_metadata?.pages?.length)?'sheet':'components'),[query,setQuery]=useState(''),[activeNet,setActiveNet]=useState(0);
+ const [tab,setTab]=useState(()=>source&&(initial.image_metadata?.source_size?.length||initial.image_metadata?.pin_anchors?.length||initial.image_metadata?.pages?.length)?'sheet':'components'),[query,setQuery]=useState(''),[activeNet,setActiveNet]=useState(0);
  const [showSource,setShowSource]=useState(false),[zoom,setZoom]=useState(1),[target,setTarget]=useState(projectId?'faculty-xml':'kicad');
  const [sourceFocused,setSourceFocused]=useState(false),[compareGenerated,setCompareGenerated]=useState(false);
  const [showRegions,setShowRegions]=useState(true),[showICs,setShowICs]=useState(true);
@@ -21,6 +21,16 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
  const [sourceDetail,setSourceDetail]=useState(null),[selectedComponent,setSelectedComponent]=useState(null);
  const [raw,setRaw]=useState(''),[rawDirty,setRawDirty]=useState(false),[history,setHistory]=useState([]);
  const [sourcePage,setSourcePage]=useState(1),[rasterPreview,setRasterPreview]=useState(null),[hotspotLimit,setHotspotLimit]=useState(50);
+ const packageNames=JSON.stringify([...new Set(circuit.components.flatMap(({value,library})=>[value,library]).filter(Boolean))].sort());
+ const [packageLimits,setPackageLimits]=useState({});
+ useEffect(()=>{
+  let mounted=true;
+  const names=JSON.parse(packageNames);
+  const chunks=Array.from({length:Math.ceil(names.length/500)},(_,i)=>names.slice(i*500,i*500+500));
+  Promise.all(chunks.map(names=>request('/review/package-limits',{method:'POST',body:JSON.stringify({names})}).then(r=>r.json())))
+   .then(results=>{if(mounted)setPackageLimits(Object.assign({},...results));}).catch(()=>{if(mounted)setPackageLimits({});});
+  return()=>{mounted=false;};
+ },[packageNames,request]);
  const [saving,setSaving]=useState(false),[savedMessage,setSavedMessage]=useState('');
  const [backupPending,setBackupPending]=useState(!!backup),[backupError,setBackupError]=useState('');
  const revision=useRef(initialRevision||null),saveTimer=useRef(null),saveQueue=useRef(Promise.resolve());
@@ -225,7 +235,7 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
      tooltipId={tooltipId} onPointerEnter={cancelDetailHide} onPointerLeave={hideDetail} onSelectPin={selectConnection}/>}
    </aside>}
    <div ref={panel} className={`${styles.panel} ${tab==='connections'?styles.connectionPanel:''}`} hidden={focusSource||inComparison} id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-${tab}`}>
-    {tab==='sheet'&&<QuickFixSheet circuit={circuit} update={update} undo={undo} canUndo={!!history.length&&!rawDirty} sourceUrl={sourceUrl} busy={busy||rawDirty} request={request} page={sourcePage}/>}
+    {tab==='sheet'&&<QuickFixSheet circuit={circuit} update={update} undo={undo} canUndo={!!history.length&&!rawDirty} sourceUrl={sourceUrl} busy={busy||rawDirty} request={request} page={sourcePage} pages={sourcePages} onPage={setSourcePage} packageLimits={packageLimits} onPart={selectComponent} onNet={name=>{const index=circuit.nets.findIndex(n=>n.name===name);if(index>=0)selectConnection(index);}}/>}
     {(tab==='components'||tab==='connections')&&<div className={styles.tools}><label className={styles.search}><span>{tab==='components'?'Find a component':'Find a net or pin'}</span><input aria-label={tab==='components'?'Filter components':'Filter nets'} value={query} placeholder={tab==='components'?'Reference, value or library…':'Net name, U61 or U61:6…'} onChange={e=>setQuery(e.target.value)}/></label><button disabled={busy||rawDirty} onClick={tab==='components'?addComponent:addNet}>{tab==='components'?'+ Add component':'+ Add net'}</button></div>}
     {tab==='components'&&<>
      <p className={styles.hint}>{components.length} of {circuit.components.length} shown. Changing a reference also updates its connections.</p>

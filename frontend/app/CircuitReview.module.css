@@ -247,3 +247,6 @@
 }
 .dialog .sourcePinMap button:hover{background:none;color:var(--accent)}
 .componentRow[data-selected=true]{background:var(--accent-dim);box-shadow:inset 3px 0 var(--accent);padding-inline:8px}
+
+.flagReason { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; padding:.45rem .65rem; border-inline-start:3px solid #d18a19; }
+.flagReason span { flex:1 1 18rem; }

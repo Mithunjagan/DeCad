@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {connectPins,disconnectPin,deleteWire,renameNet,movePin,setValue,addPart,nextRef,sheetGeometry,netlistText,lowConfidence,reviewQueue} from './quick-fix.mjs';
+import {reviewFlags} from './review-flags.mjs';
 import styles from './CircuitReview.module.css';
 
 const MODES=[['connect','Connect','C','Click a pin, then the pin it should join. Connecting two nets merges them.'],
@@ -17,9 +18,9 @@ function Popover({at,children,onClose}){
  return <div ref={ref} className={styles.quickPopover} style={{left:`${Math.min(at[0],78)}%`,top:`${Math.min(at[1],82)}%`}} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();onClose();}}} onClick={e=>e.stopPropagation()}>{children}</div>;
 }
 
-export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,busy,request,page=1}){
+export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,busy,request,page=1,pages=[],onPage,packageLimits,onPart,onNet}){
  const [mode,setMode]=useState('connect'),[pending,setPending]=useState(null),[popover,setPopover]=useState(null);
- const [zoom,setZoom]=useState(1),[width,setWidth]=useState(null),[issue,setIssue]=useState(-1),[note,setNote]=useState('');
+ const [zoom,setZoom]=useState(1),[width,setWidth]=useState(null),[issue,setIssue]=useState(null),[note,setNote]=useState('');
  const [suggestions,setSuggestions]=useState([]),viewport=useRef(null);
  const meta=circuit.image_metadata||{};
  const geometry=useMemo(()=>{
@@ -27,11 +28,14 @@ export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,bus
   const manual=(meta.manual_anchors||[]).filter(a=>(a.page||1)===page&&circuit.components.some(c=>c.ref===a.ref));
   return {...g,wires:g.wires.filter(w=>!hidden.has(w.id)),pins:[...g.pins,...manual.map(a=>({ref:a.ref,pin:String(a.pin),at:a.at,physical:null,manual:true}))]};
  },[circuit,page]);
- const size=meta.source_size||[meta.width,meta.height];
+ const pageMeta=meta.pages?.find(p=>p.page===page)?.metadata||meta;
+ const size=pageMeta.source_size||[pageMeta.width,pageMeta.height];
  const aspect=size?.[0]&&size?.[1]?size[0]/size[1]:null;
  const netIndex=useMemo(()=>{const m=new Map();circuit.nets.forEach((n,i)=>n.nodes.forEach(p=>m.set(`${p.ref}\u0000${p.pin}`,i)));return m;},[circuit.nets]);
  const weak=useMemo(()=>lowConfidence(circuit),[circuit]);
- const queue=useMemo(()=>reviewQueue(circuit,geometry,weak,netIndex),[circuit,geometry,weak,netIndex]);
+ const flags=useMemo(()=>reviewFlags(circuit,geometry,page,packageLimits),[circuit,geometry,page,packageLimits]);
+ const queue=useMemo(()=>reviewQueue(circuit,geometry,weak,netIndex,undefined,flags),[circuit,geometry,weak,netIndex,flags]);
+ const focus=queue.find(item=>item.id===issue)||queue[0];
  const pinNet=p=>netIndex.get(`${p.ref}\u0000${p.pin}`)??-1;
  const selectedNet=pending?pinNet(pending):popover?.kind==='net'?popover.net:-1;
  // Keep markers a constant on-screen size whatever the zoom.
@@ -49,7 +53,7 @@ export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,bus
    if(hit&&!e.ctrlKey&&!e.metaKey){setMode(hit[0]);setPending(null);setPopover(null);e.preventDefault();}
    else if(e.key==='Escape'){setPending(null);setPopover(null);}
    else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&canUndo){undo();e.preventDefault();}
-   else if(e.key==='n'||e.key==='N'){jump(1);e.preventDefault();}
+   else if(!busy&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.toLowerCase()==='n'){jump();e.preventDefault();}
   };
   window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);
  });
@@ -113,29 +117,36 @@ export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,bus
   update({...next,image_metadata:{...next.image_metadata,manual_anchors:[...(meta.manual_anchors||[]),...anchors]}});
   setPopover(null);setMode('connect');say(`Added ${ref}. Its ${count} pins are under the click; connect them with C.`);
  };
- const jump=step=>{
-  if(!queue.length)return;const next=(issue+step+queue.length)%queue.length,item=queue[next];setIssue(next);
+ const jump=()=>{
+  if(!queue.length)return;
+  const index=(queue.findIndex(item=>item.id===issue)+1)%queue.length,item=queue[index];
+  setIssue(item.id);setPending(null);setPopover(null);
+  if(!item.at)return;
   setZoom(z=>Math.max(z,4));
-  requestAnimationFrame(()=>{const el=viewport.current;if(!el)return;const stage=el.firstElementChild;if(!stage)return;
-   el.scrollTo({left:item.at[0]/100*stage.offsetWidth-el.clientWidth/2,top:item.at[1]/100*stage.offsetHeight-el.clientHeight/2,behavior:'smooth'});});
-  if(item.pin)setPending(null);
-  say(`${next+1}/${queue.length}: ${item.text}`);
+  requestAnimationFrame(()=>{
+   const el=viewport.current,stage=el?.firstElementChild;if(!stage)return;
+   el.scrollTo({left:item.at[0]/100*stage.offsetWidth-el.clientWidth/2,top:item.at[1]/100*stage.offsetHeight-el.clientHeight/2,behavior:'smooth'});
+  });
  };
  const download=()=>{const blob=new Blob([netlistText(circuit)],{type:'text/plain'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='review-netlist.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
- if(!sourceUrl||!size?.[0])return <p className={styles.hint}>Sheet fixing needs the source image and recognized pin positions. Use the Components and Connections tabs instead.</p>;
  const links=(meta.manual_links||[]).filter(l=>(l.page||1)===page).map((l,i)=>{const a=geometry.pins.find(p=>p.ref===l.a.ref&&p.pin===String(l.a.pin)),b=geometry.pins.find(p=>p.ref===l.b.ref&&p.pin===String(l.b.pin));return a&&b?{i,a:a.at,b:b.at}:null;}).filter(Boolean);
- const focus=queue[issue];
  return <div className={styles.quickFix}>
   <div className={styles.quickTools} role="toolbar" aria-label="Sheet fix tools">
    {MODES.map(([key,label,shortcut,help])=><button key={key} aria-pressed={mode===key} title={`${help} (${shortcut})`} disabled={busy} onClick={()=>{setMode(key);setPending(null);setPopover(null);}}>{label} <kbd>{shortcut}</kbd></button>)}
    <span className={styles.quickSep}/>
    <button disabled={busy||!canUndo} onClick={undo} title="Undo (Ctrl+Z)">Undo</button>
-   <button disabled={!queue.length} onClick={()=>jump(1)} title="Jump to the next of the 15 least-confident items (N)">Next check <kbd>N</kbd> <span className={styles.quickCount} title={`${queue.total} flagged items; the ${queue.length} least confident are listed`}>{queue.length}{queue.total>queue.length?`/${queue.total}`:''}</span></button>
+   <button disabled={busy||!queue.length} onClick={jump} title="Next flag (N)">Next flag <kbd>N</kbd> <span className={styles.quickCount}>{queue.length}</span></button>
+   {pages.length>1&&<label>Page <select aria-label="Fix sheet page" value={page} onChange={e=>{onPage(+e.target.value);setIssue(null);setPending(null);setPopover(null);}}>{pages.map(p=><option key={p}>{p}</option>)}</select></label>}
    <span className={styles.quickSep}/>
    <button aria-label="Zoom out" onClick={()=>setZoom(z=>Math.max(1,z/1.5))}>−</button><button onClick={()=>{setZoom(1);viewport.current?.scrollTo(0,0);}}>Fit</button><button aria-label="Zoom in" onClick={()=>setZoom(z=>Math.min(16,z*1.5))}>+</button><span className={styles.hint}>{Math.round(zoom*100)}%</span>
   </div>
   <p className={styles.quickNote} role="status" aria-live="polite">{note||MODES.find(m=>m[0]===mode)[3]}</p>
-  <div className={styles.quickBody}>
+  {focus&&<div className={styles.flagReason} aria-live="polite">
+   <span>{focus.text}</span>
+   {focus.ref&&<button onClick={()=>onPart(focus.ref)}>Open {focus.ref}</button>}
+   {focus.net&&<button onClick={()=>onNet(focus.net)}>Open net</button>}
+  </div>}
+  {!sourceUrl||!size?.[0]?<p className={styles.hint}>Open the source image to fix parts and pins on the sheet.</p>:<div className={styles.quickBody}>
    <div ref={viewport} className={styles.quickViewport} onWheel={e=>{if(!e.ctrlKey)return;e.preventDefault();setZoom(z=>Math.min(16,Math.max(1,z*(e.deltaY<0?1.2:1/1.2))));}}>
     <div className={styles.quickStage} style={width?{width:Math.round(width*zoom)}:undefined} onClick={clickSheet} data-mode={mode}>
      <img src={sourceUrl} alt="Source schematic for fixing" draggable={false}/>
@@ -178,6 +189,6 @@ export default function QuickFixSheet({circuit,update,undo,canUndo,sourceUrl,bus
     <pre>{netlistText(circuit)}</pre>
     <button onClick={download}>Download netlist</button>
    </aside>
-  </div>
+  </div>}
  </div>;
 }

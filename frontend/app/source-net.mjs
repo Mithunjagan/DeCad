@@ -5,7 +5,7 @@ const validPoint = point => point.every(value => Number.isFinite(value) && value
 const boxArray = box => Array.isArray(box) && box.length === 4 && box.every(Number.isFinite) &&
   box[0] < box[2] && box[1] < box[3];
 
-function pageGeometry(circuit, page) {
+export function pageGeometry(circuit, page) {
   const root = circuit.image_metadata || {};
   const entry = metadataList(root.pages).find(item => item.page === page);
   if (root.pages && !entry) return null;

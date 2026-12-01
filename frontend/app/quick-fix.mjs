@@ -160,8 +160,8 @@ export function lowConfidence(circuit,threshold=.6){
 // unreadable values, unconnected recognized pins, unreviewed source regions), lowest first.
 // Ties keep sheet order. Showing every flag (hundreds on a large sheet) hides the real errors.
 export const QUEUE_LIMIT=15;
-export function reviewQueue(circuit,geometry,weak,netIndex,limit=QUEUE_LIMIT){
- const items=[],seen=new Set(),add=(id,item)=>{if(!seen.has(id)){seen.add(id);items.push(item);}};
+export function reviewQueue(circuit,geometry,weak,netIndex,limit=QUEUE_LIMIT,flags=[]){
+ const items=[],seen=new Set(),add=(id,item)=>{if(!seen.has(id)&&!circuit.image_metadata?.accepted_review_flags?.includes(id)){seen.add(id);items.push({id,...item});}};
  const pinScore=new Map();
  for(const n of circuit.nets)for(const p of n.nodes){const c=p.confidence??n.confidence;if(c!=null)pinScore.set(`${p.ref}\u0000${p.pin}`,p.source==='provisional_stub'?Math.min(c,.3):c);}
  for(const p of geometry.pins){
@@ -179,5 +179,5 @@ export function reviewQueue(circuit,geometry,weak,netIndex,limit=QUEUE_LIMIT){
   add(`h${h.id}`,{ref:h.ref,pin:h.pin,at,confidence:h.confidence??.6,text:`${h.reason}${h.ref?` (${h.ref}${h.pin?'.'+h.pin:''})`:''}`});
  }
  const ranked=items.map((item,i)=>({item,i})).sort((a,b)=>a.item.confidence-b.item.confidence||a.item.at[1]-b.item.at[1]||a.item.at[0]-b.item.at[0]||a.i-b.i).map(x=>x.item);
- const top=ranked.slice(0,limit);top.total=items.length;return top;
+ const top=[...flags,...ranked.slice(0,limit)];top.total=flags.length+items.length;return top;
 }

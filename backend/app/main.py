@@ -78,7 +78,8 @@ async def origin_guard(request,call_next):
 
 @app.exception_handler(OperationError)
 async def operation_error(request,error):
-    return Response(json.dumps({'detail':str(error)}),422,media_type='application/json')
+    from .review_diagnostics import review_refusal
+    return Response(json.dumps({'detail':review_refusal(str(error))}),422,media_type='application/json')
 
 def put_session(request,data,replace=False):
     sid=request.session.get('sid')
@@ -1038,6 +1039,16 @@ def catalog_parts(q:str='',u:dict=Depends(user)):
     from .recognition_catalog import search_names
     if len(q)>60:raise HTTPException(400,'Search is limited to 60 characters.')
     return {'items':search_names(q)}
+
+class ReviewPackages(BaseModel):
+    names: list[str] = Field(max_length=500)
+
+
+@app.post('/review/package-limits')
+def review_package_limits(body:ReviewPackages,u:dict=Depends(user)):
+    from .review_diagnostics import package_limits
+    return package_limits([name for name in body.names if len(name) <= 200])
+
 
 class RotateAttachment(BaseModel):
     path:str=Field(min_length=1,max_length=300)
