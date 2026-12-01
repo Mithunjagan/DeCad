@@ -55,9 +55,10 @@ Limits, stated plainly:
 - No sample can get a "fully exact graph" verdict in restricted mode (reported as `null`).
 - The swap-tolerant score rarely differs from raw here, because checkpoints seldom include both terminals of an R/C/L.
 
-## Ground truth needed for full-graph scoring (not invented here)
+## Further full-graph ground truth
 
-For each of Samples 1, 3, 4 and 5, a `nets` block in `tools/eval/ground_truth/S<n>.json`:
+Sample 4 and the five unseen-system fixtures are in the [generalisation gate report](GENERALISATION_GATE.md).
+For Samples 1, 3 and 5, a `nets` block in `tools/eval/ground_truth/S<n>.json`:
 
 ```json
 "nets": {"DD16": ["U73.7", "U9.3"], "GND": ["U73.8", "R1.2", "J1.1"], "N_unlabelled_1": ["U12.4", "U13.9"]}
