@@ -1845,65 +1845,6 @@ def connector_row_labels(conn_tokens, nodes, labels, vocab, ch):
     return found
 
 
-def ground_symbol_wires(binary, hlines, vlines, wires, ch):
-    """Ground symbols at wire ends (a short bar across the end with hatching or shorter bars beyond it, nothing
-    continuing): the wire indices that end in one. A ground symbol names the global GND net. A long perpendicular
-    run is a body edge or a T into another wire; a capacitor plate has its other lead continuing, so neither counts."""
-    h, w = binary.shape
-    bars = []                                  # (horizontal, x0, y0, x1, y1) short straight strokes
-    for plane, horizontal in ((hlines, True), (vlines, False)):
-        if plane is None:
-            continue
-        n, _, stats, _ = cv2.connectedComponentsWithStats((plane > 0).astype(np.uint8), 8)
-        for x, y, bw, bh, _ in stats[1:]:
-            length, thick = (bw, bh) if horizontal else (bh, bw)
-            if 1.2 * ch <= length <= 4.5 * ch and thick <= 0.4 * ch:
-                bars.append((horizontal, x, y, x + bw, y + bh))
-    if not bars:
-        return {}
-
-    def ink(x0, y0, x1, y1):
-        x0, x1 = sorted((int(max(0, min(w, x0))), int(max(0, min(w, x1)))))
-        y0, y1 = sorted((int(max(0, min(h, y0))), int(max(0, min(h, y1)))))
-        area = (x1 - x0) * (y1 - y0)
-        return np.count_nonzero(binary[y0:y1, x0:x1]) / area if area else 0.
-
-    found = {}
-    for i, s in enumerate(wires):
-        if s.bus:
-            continue
-        (ax, ay), (bx, by) = s.ends()
-        for (x, y), (ox, oy) in (((ax, ay), (bx, by)), ((bx, by), (ax, ay))):
-            ux, uy = np.sign(x - ox), np.sign(y - oy)       # wires are axis-aligned
-            for horizontal, x0, y0, x1, y1 in bars:
-                if horizontal == s.horizontal:
-                    continue                                    # the bar runs across the wire
-                if horizontal:
-                    span, mid = x1 - x0, (x0 + x1) / 2
-                    if not (x0 + .25 * span <= x <= x1 - .25 * span):
-                        continue
-                    d = ((y0 + y1) / 2 - y) * uy
-                else:
-                    span, mid = y1 - y0, (y0 + y1) / 2
-                    if not (y0 + .25 * span <= y <= y1 - .25 * span):
-                        continue
-                    d = ((x0 + x1) / 2 - x) * ux
-                if not -0.2 * ch <= d <= 0.6 * ch:
-                    continue
-                bx0, by0 = x + ux * (d + .25 * ch), y + uy * (d + .25 * ch)
-                bx1, by1 = x + ux * (d + 1.5 * ch), y + uy * (d + 1.5 * ch)
-                if horizontal:
-                    beyond = ink(x0, by0, x1, by1)
-                    onward = ink(x - .1 * ch, y + uy * (d + 2 * ch), x + .1 * ch + 1, y + uy * (d + 3.5 * ch))
-                else:
-                    beyond = ink(bx0, y0, bx1, y1)
-                    onward = ink(x + ux * (d + 2 * ch), y - .1 * ch, x + ux * (d + 3.5 * ch), y + .1 * ch + 1)
-                if 0.04 <= beyond <= 0.6 and onward < 0.15:
-                    found[i] = (x + ux * d, y + uy * d, span)
-                    break
-    return found
-
-
 SUPPLY_RE = re.compile(r'[+-]?\d+(?:\.\d+)?V\d*|[+-]?V(?:CC|DD|EE|SS|BB)\d*|A?GND|DGND|VREF')
 
 
@@ -2696,15 +2637,6 @@ def recognize(page, toks):
                 seg_readings.setdefault(i, []).append((name, t))
                 external_labels[k]['wire'] = i
 
-    if os.getenv('S2SDN_GROUND_SYMBOLS', 'on') != 'off':
-        grounds = ground_symbol_wires(page.binary, page.hlines, page.vlines, wires, ch)
-        for i, (gx, gy, span) in grounds.items():
-            mark = Token('GND', 0.9, int(gx - span / 2), int(gy - 0.3 * ch), int(gx + span / 2), int(gy + 0.3 * ch))
-            names.setdefault(dsu.find(i), []).append('GND')
-            seg_names.setdefault(i, []).append('GND')
-            seg_readings.setdefault(i, []).append(('GND', mark))
-        if grounds:
-            warnings.append(f'{len(grounds)} ground symbols at wire ends joined the GND net. Check them.')
     from .symbol_barriers import capacitor_pin_labels
     dc_names,dc_audit=capacitor_pin_labels(page,wires,dsu,node_locations,external_labels,caption_tokens,bxs,dot_points,ch)
     proposal_refs = {r for r, _, _ in proposals}
