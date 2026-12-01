@@ -36,7 +36,7 @@ backend/.venv/Scripts/python.exe tools/eval/wiring_metric.py tools/eval/ground_t
 
 ## Startup
 
-1. Use the [native setup guide](docs/SETUP.md) to configure KiCad, the CUDA OCR Python, and OrCAD Capture if showing native export. Keep `VISION_FALLBACK_API_KEY=` blank in `backend/.env` for the demo.
+1. Use the [native setup guide](docs/SETUP.md) to configure KiCad, the CUDA OCR Python, and OrCAD Capture if showing native export. Keep `VISION_FALLBACK_API_KEY=` blank in `backend/.env` for the demo. Set `S2SDN_COMPONENT_CATALOG=<repo>/backend/.state/recognition-catalog-aliases.sqlite` in `backend/.env`. This catalog adds Capture package aliases such as 74F161, 74F163 and 74BCT2244, and removes false "no exact catalog package" warnings on S3. [Alias catalog](PROGRESS.md#featcapture-aliases--capture-package-aliases-2026-12-01-overnight)
 2. From the repository root, run the setup check and launcher. Restart the local servers if switching from an earlier build. Open the local workspace and create a demo project. [Workbench](http://localhost:3100)
 3. Check Task Manager for other recognition, OCR, uvicorn and Capture jobs before you start your demo services or the native preflight. Run **Demo preflight** once the demo servers are up and the other jobs have finished. It checks both services, NVIDIA visibility, more than 3 GB free RAM, the OrCAD licence by opening and closing a test DSN through Capture's licensed reader, KiCad CLI, and idle OCR. A failed check produces exit code `1`. Keep a reviewed S4 proposal in a separate demo project for the walkthrough.
 

@@ -288,7 +288,7 @@ def test_detector_ic_bodies_only_unnamed_outlines_with_pin_wires(monkeypatch):
     assert dv.detected_ic_bodies(page, [outline, named], [named], pins, 30) == []          # optional; never fails recognition
 
 
-def test_resistor_hints_are_off_by_default_and_never_near_a_recognized_passive(monkeypatch):
+def test_resistor_hints_are_on_by_default_and_never_near_a_recognized_passive(monkeypatch):
     from app import detector_proposals as dp
     blank = np.zeros((2000, 2000), np.uint8)
     page = dv.Page(gray=255 - blank, binary=blank, hlines=blank, vlines=blank, text=blank)
@@ -298,8 +298,9 @@ def test_resistor_hints_are_off_by_default_and_never_near_a_recognized_passive(m
         {'cls': 'resistor', 'score': 0.6, 'bbox': [1500, 100, 1540, 260]},    # below the score threshold
         {'cls': 'ic', 'score': 0.9, 'bbox': [1500, 1500, 1800, 1800]}])
     passives = [(170, 180)]
+    monkeypatch.setenv('S2SDN_RESISTOR_HINTS', 'off')
     assert dv.resistor_hints(page, passives) == []
-    monkeypatch.setenv('S2SDN_RESISTOR_HINTS', 'on')
+    monkeypatch.delenv('S2SDN_RESISTOR_HINTS')
     hints = dv.resistor_hints(page, passives)
     assert [h['bbox'] for h in hints] == [[1000, 1000, 1040, 1160]]
     assert hints[0]['reason'].startswith('Possible missed part — confirm?') and 'ref' not in hints[0]

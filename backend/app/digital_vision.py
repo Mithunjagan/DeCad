@@ -1959,10 +1959,10 @@ def detected_ic_bodies(page, outlines, bxs, segs, ch):
 
 def resistor_hints(page, passives, min_score=0.8):
     """Review markers (never parts) where the symbol detector sees a resistor with score >= 0.8 and no
-    recognized passive lies within one body length of it. Off unless S2SDN_RESISTOR_HINTS=on."""
+    recognized passive lies within one body length of it. On by default; S2SDN_RESISTOR_HINTS=off disables them."""
     import os
     from . import detector_proposals as dp
-    if os.getenv('S2SDN_RESISTOR_HINTS', 'off').lower() not in ('1', 'on', 'true', 'yes') or page.vector is not None:
+    if os.getenv('S2SDN_RESISTOR_HINTS', 'on').lower() in ('0', 'off', 'false', 'no') or page.vector is not None:
         return []
     try:
         found = [d for d in dp.detect(page.gray) if d['cls'] == 'resistor' and d['score'] >= min_score]
