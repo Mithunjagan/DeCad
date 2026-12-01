@@ -1845,6 +1845,56 @@ def connector_row_labels(conn_tokens, nodes, labels, vocab, ch):
     return found
 
 
+def ground_symbol_wires(binary, segments, wires, ch):
+    """Find wire ends capped by the three diagonal strokes of a chassis ground."""
+    height, width = binary.shape
+    bars = {True: [], False: []}
+    for s in segments:
+        length = max(s.x1 - s.x0, s.y1 - s.y0)
+        if 1.15 * ch <= length <= 4 * ch and s.thick <= .35 * ch:
+            bars[s.horizontal].append(s)
+
+    def hatched(bar, direction):
+        x, y = (bar.x0, bar.y0) if bar.horizontal else (bar.y0, bar.x0)
+        end = bar.x1 if bar.horizontal else bar.y1
+        image = binary if bar.horizontal else binary.T
+        u = np.linspace(x, end, 3)
+        depth = np.arange(max(2, round(.22 * ch)), max(3, round(.86 * ch)))
+        rows = y + direction * depth
+        if rows.min() < 0 or rows.max() >= (height if bar.horizontal else width):
+            return False
+        extent = width if bar.horizontal else height
+        tolerance = np.arange(-max(1, round(.09 * ch)), max(1, round(.09 * ch)) + 1)
+        start, stop = max(0, round(x - ch)), min(extent, round(end + ch + 1))
+        if np.count_nonzero(image[min(rows):max(rows) + 1, start:stop]) > .25 * len(rows) * (stop - start):
+            return False
+        for slope in (-.72, -.55, -.40, -.26, .26, .40, .55, .72):
+            columns = np.rint(u[:, None, None] + slope * depth[None, :, None]).astype(int) + tolerance
+            if columns.min() < 0 or columns.max() >= extent:
+                continue
+            support = (image[rows[None, :, None], columns] > 0).any(axis=2)
+            if (support.mean(axis=1) >= .72).all() and support[:, -max(2, len(depth) // 4):].any(axis=1).all():
+                return True
+        return False
+
+    found = {}
+    for i, wire in enumerate(wires):
+        if wire.bus:
+            continue
+        for (x, y), direction in zip(wire.ends(), (-1, 1)):
+            for bar in bars[not wire.horizontal]:
+                dx, dy = (bar.x0 - x, 0) if wire.horizontal else (0, bar.y0 - y)
+                if not -.20 * ch <= (dx + dy) * direction <= .40 * ch:
+                    continue
+                lo, hi, across = (bar.y0, bar.y1, y) if wire.horizontal else (bar.x0, bar.x1, x)
+                span = hi - lo
+                if lo + .31 * span <= across <= hi - .31 * span and hatched(bar, direction):
+                    found[i] = (x + dx, y + dy, span)
+                    break
+    return found
+
+
+SUPPLY_ALIASES = {'GROUND': 'GND'}
 SUPPLY_RE = re.compile(r'[+-]?\d+(?:\.\d+)?V\d*|[+-]?V(?:CC|DD|EE|SS|BB)\d*|A?GND|DGND|VREF')
 
 
@@ -1858,6 +1908,7 @@ def join_supply_symbols(graph, tokens, ch):
     supplies = []
     for t in tokens:
         u = t.text.upper().strip('<>[]()=_.')
+        u = SUPPLY_ALIASES.get(u, u)
         m = re.fullmatch(r'\+(\d{1,2})[VY]?', u)     # "+5", "+5Y": the V lost or misread
         if m and f'+{m.group(1)}V' in printed:
             u = f'+{m.group(1)}V'
@@ -2587,6 +2638,7 @@ def recognize(page, toks):
         if not re.fullmatch(r'[A-Z0-9_+\-./:\[\]]{2,40}', name):
             continue
         name = snap_label(name, vocab)
+        name = SUPPLY_ALIASES.get(name, name)
         best = None
         # Printed labels rest on their wire: the baseline (bottom of horizontal text, right side of
         # text rotated to read upward) touches the line, and the wire runs along the label.
@@ -2636,6 +2688,22 @@ def recognize(page, toks):
                 seg_names.setdefault(i, []).append(name)
                 seg_readings.setdefault(i, []).append((name, t))
                 external_labels[k]['wire'] = i
+
+    if os.getenv('S2SDN_GROUND_SYMBOLS', 'on') != 'off':
+        grounds = ground_symbol_wires(page.binary, segs, wires, ch)
+        grounded = 0
+        for i, (x, y, span) in grounds.items():
+            root = dsu.find(i)
+            if set(names.get(root, ())) - {'GND'} or strip_labels.get(i) not in (None, 'GND'):
+                continue
+            mark = Token('GND', .9, round(x - span / 2), round(y - .3 * ch),
+                         round(x + span / 2), round(y + .3 * ch), not wires[i].horizontal)
+            names.setdefault(root, []).append('GND')
+            seg_names.setdefault(i, []).append('GND')
+            seg_readings.setdefault(i, []).append(('GND', mark))
+            grounded += 1
+        if grounded:
+            warnings.append(f'{grounded} chassis ground symbols at wire ends identify GND. Check them.')
 
     from .symbol_barriers import capacitor_pin_labels
     dc_names,dc_audit=capacitor_pin_labels(page,wires,dsu,node_locations,external_labels,caption_tokens,bxs,dot_points,ch)
@@ -2709,6 +2777,7 @@ def recognize(page, toks):
         elif len(group) == 1:name = next(iter(group))
         elif group:name = f'N{root:05d}_{i}'           # unlabeled stub on a multi-signal bus: its own net
         else:name = f'N{root:05d}'
+        name = SUPPLY_ALIASES.get(name, name)
         if name in ('GND','AGND','DGND') and (ref,pin) in dc_names:name=dc_names[ref,pin]
         if enabled() and re.fullmatch(r'\+\d+(?:\.\d+)?V\d*',name) and pin not in power_pins.get(ref,set()) \
                 and not (re.sub(r'\d.*','',ref) in PASSIVE and pin in ('1','2')):   # a resistor/capacitor may tie to a rail

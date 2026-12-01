@@ -35,6 +35,27 @@ def test_segment_distance_and_bridge():
     assert [(m.x0, m.x1) for m in merged] == [(0, 200), (400, 500)]
 
 
+def test_ground_symbol_requires_three_parallel_hatches_on_wire_end():
+    import cv2
+
+    mask = np.zeros((180, 240), np.uint8)
+    ground = dv.Seg(30, 96, 90, 96, 3, True)
+    elbow = dv.Seg(150, 96, 210, 96, 3, True)
+    leads = [dv.Seg(x, 20, x, 96, 3, False) for x in (60, 180)]
+    for line in (*leads, ground, elbow):
+        cv2.line(mask, *line.ends(), 255, 3)
+    for x in (30, 60, 90):
+        cv2.line(mask, (x, 96), (x - 15, 130), 255, 2)
+    cv2.line(mask, (180, 96), (165, 130), 255, 2)
+
+    assert dv.ground_symbol_wires(mask, [ground, elbow], leads, 36) == {0: (60, 96, 60)}
+    turned = np.ascontiguousarray(mask.T)
+    transpose = lambda s: dv.Seg(s.y0, s.x0, s.y1, s.x1, s.thick, not s.horizontal)
+    assert dv.ground_symbol_wires(turned, list(map(transpose, [ground, elbow])), list(map(transpose, leads)), 36) == {
+        0: (96, 60, 60),
+    }
+
+
 def test_connector_pins_map_din96_rows():
     assert oc.connector_package(['B12', 'C5']) == ('Connector.olb', 'DIN96')
     assert oc.connector_package(['22', '40']) == ('Connector.olb', 'CON40A')

@@ -631,3 +631,11 @@ REPLAY: 54/63/69/42, parts/values/false unchanged
 DEV: 88 -> 88, no new phantoms
 SUITE: 552 passed, 6 skipped (batched: W1-tight + connector rows + supply symbols)   KEPT
 ```
+
+## Codex takeover (2026-12-01 IST)
+
+- Step 1 started from accepted `e2b2f15` plus ungated ground-symbol WIP `8e43e70`. Fresh checkpoint replay is running under `codex-g1-gate`. The prior `g1` attempt is incomplete. See [HANDOFF.md](HANDOFF.md) for the gate paths, comparator, and exact stop thresholds.
+- UI and export work already present on `feat/fast-correction` is preserved for step 3. Held-out recognition remains locked.
+- REVERT `72dd87b` (inherited loose ground pattern). Replay 228/245, parts/values/false unchanged. Wiring F1 S1 .3373→.4028, S3 .1892→.1958, S4 .4936→.4598, Sun 2 .0845, SGI .0387, CADR/Osborne/Sun 3 0 using archived DEV fixtures. Partial wiring sum 1.1433→1.1816. S4 lost 3.38 F1 points. Archived DEV-15 was only 12/15 and was unnecessary for the rejection.
+- Pending ground candidate requires three visible diagonal hatches, accepts literal `GROUND` as `GND`, and refuses a competing named signal. Checkpoint replay held at 228/245 with S1 .4019, S3 .2041, S4 .4936. Full DEV gate running serially. Ground-truth audit confirms hidden IC leads are outside development fixture scope.
+- Ground candidate accuracy gate passed. Replay 228/245, parts 26/30/29/22, values 26/29/28/21, false 0/1/0/0. Raw F1 S1 .3373→.4019, S3 .1892→.2041, S4 .4936, Sun 2 .0845, SGI .0387, CADR/Osborne/Sun 3 0, sum 1.1433→1.2228. DEV-15 64 refs and 24 values correct, 1,218 identical pin observations and 46 existing phantoms. Backend suite 548 passed and 6 skipped. KEEP.
