@@ -65,18 +65,26 @@ Low-resolution whole sheets, phone photos, blurred scans, and 200 dpi scans can 
 
 On the S1/S4 judge-input run, both phone-style images returned a GPU-memory refusal with a straight-on-scan suggestion. Both sideways images returned partial proposals with zero exact pin checkpoints. Close a sideways review and use **Rotate 90° and re-run** on the uploaded sheet. The upright retries recovered 54/56 S1 and 69/72 S4 checkpoints. [Judge-input results](evidence/overnight-codex/REPORT.md#judge-input-robustness)
 
-## Live judging: image to Capture PCB netlist
+## Live judging with an unseen sheet
 
-1. Attach the judge's digital schematic to the assistant. During recognition, show the current stage, elapsed time, and running part, pin, and net counts. DeCad opens **Review circuit** when the proposal is ready.
-2. Use **Compare source → Show ICs** to inspect a part and its observed pins. Correct source-supported errors in **Components** or **Fix on sheet**, then save the review.
-3. Select **OrCAD · exact pins + wires**, confirm the review, and click **Generate & verify OrCAD .DSN**. Show the Capture readback result and any routing or footprint warnings.
-4. Click **Open in OrCAD Capture**. In the Capture project tree, expand the design and **SCHEMATIC1**, then open **PAGE1** to show the schematic.
-5. Save any edits you want included and close the Capture process you opened. Return to the result dialog and click **Generate netlist**. DeCad runs Capture's native `pstswp.exe` on a private copy of the saved .DSN. For the original exact-pin export revision, the app checks the netlist against the review and the saved DSN readback. A new Capture save produces a separate revision and a notice to review the changes.
-6. Filter the generated netlist by net name, reference or `ref.pin`. Show the net and pin counts, then download **pstxnet.dat** or **KiCad XML**. The design ZIP includes all three native PCB netlist files for the current saved revision once generated. Use **Saved OrCAD design** to reopen the result dialog.
+1. Attach the judge’s sheet. Show the live recognition stage and describe the returned parts and nets as a draft. If the drawing is sideways, use **Rotate 90° and re-run** on the attachment. If the reader cannot match references to part numbers, check the sheet’s notation. Try one circuit crop or use a supplied netlist.
+2. Open **Fix on sheet**. The queue starts with unusual passive pins, overfull packages, overlapping parts, labels read once, and single-pin nets. Press **N** to focus the next flag. Check the printed wire, label or junction before pressing **Enter** to accept. Use **Delete** to remove the flagged pin or part when the sheet confirms it is spurious. Use **Ctrl+Z** to undo an edit.
+3. Make the source-supported edits in the same review. In **Components**, select parts with matching values and use **Set selected values**. Commit a reference change with **Enter** so its pins follow. On the sheet, press **R**, select the first and last pin on one IC side, then enter the first and last correct numbers. Press **B** and drag around a missed IC. Enter its reference and value, then click each wire end and confirm its pin number and net.
+4. Save the review. Choose **OrCAD · exact pins + wires** to show the reconstructed wiring. If routing fails, show the result and choose **OrCAD Capture · net labels** for the exact pin assignments on labeled stubs. Confirm the source review and click **Generate & verify OrCAD .DSN**. Show the checked pin count and any routing or footprint notices. Capture readback verifies the saved review. Source accuracy still depends on checking the sheet.
+5. Click **Open in OrCAD Capture**, expand the design and open **SCHEMATIC1 → PAGE1**. Close every Capture window opened for the demo after showing the result. Back in DeCad, **Generate netlist** uses the saved DSN and verifies the native netlist for the original exact-pin export revision.
 
-With a strict five-minute slot, disclose the live recognition time and agree on the format up front. Keep a saved review ready to demonstrate the review and export steps if the judge chooses to skip the wait. Use the refused `tools/eval/stress/web/web02.jpg` only if there is time after showing the native netlist. [Recorded refusal and message](evidence/stress-20261130-fallback/web02.jpg.json)
+For a short slot, focus on a few confirmed corrections and describe the scope of the review. If the chosen sheet refuses or time runs out, use **Load saved recognition** with a separately identified rehearsal sheet to show the review and export steps.
 
-### Saved recognition fallback
+### Blind-sheet correction replay
+
+| Saved recognition | Median graph replay before → after | Graph edits before → after | Native Capture DSN readback |
+| --- | --- | --- | --- |
+| `sun2_50_p007` | 21.26 → 22.15 ms | 391 → 386 | 140/140 nets, 371/371 connected pins |
+| `sgi_iris_ip2_p004` | 6.06 → 6.15 ms | 251 → 248 | 136/136 nets, 220/220 connected pins |
+
+The script used the original per-item edit functions from `9738a44` as the baseline and applied the same sheet transcriptions with the sprint tools. Median replay time covers 20 measured runs and excludes reading, clicking, saving and export. Capture reopened the **net labels** DSNs and matched every connected pin and net against the hand transcriptions. An independent sheet audit would be needed to verify the readings of ambiguous scan details. The blind sheets and replay data remain in scratch. [Replay script](tools/eval/replay_review_corrections.mjs)
+
+## Saved recognition fallback
 
 Create or select a separate demo project. On the schematic toolbar, click **Load saved recognition** and choose the saved `recognized.json` and its matching source image or PDF. Use the prepared source if the recognizer created one. Select **Open review**. The sheet opens locally while the app saves the backup to the project. Quick Fix and Compare source remain available while it saves. Review exports wait for the saved backup. Use **Saved review** to reopen it later.
 

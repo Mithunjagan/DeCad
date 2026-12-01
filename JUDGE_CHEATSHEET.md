@@ -15,11 +15,11 @@
 
 ## Demo order
 
-1. **Attach the judge’s sheet.** Show the recognition stage, elapsed time and provisional counts. Budget about two minutes for a clean sheet. The four fresh CUDA rehearsals took 109–144 s through the review proposal.
-2. **Review circuit → Compare source → Show ICs.** Hover an IC to show the source crop and its observed pins. Make a source-supported correction in **Fix on sheet** or **Components** and save.
-3. Select **OrCAD · exact pins + wires**, confirm the review, and click **Generate & verify OrCAD .DSN**. Show the readback counts and any symbol or footprint notices.
-4. Click **Open in OrCAD Capture**. Expand the design, open **SCHEMATIC1 → PAGE1**, then use **Zoom All**.
-5. Save any Capture edits you want included, close the Capture process you opened, and click **Generate netlist** in DeCad. Show the match to the reviewed circuit if verification passes. Filter by a reference or pin and download `pstxnet.dat` or KiCad XML. Disclose any footprint notices before discussing PCB layout.
+1. **Attach the unseen sheet.** Show recognition progress. Treat returned values, refs and nets as a draft.
+2. **Fix on sheet.** Press **N** for the next flag and read its reason. Check the source. **Enter** accepts a flag, **Delete** removes a confirmed false part or pin, and **Ctrl+Z** undoes an edit.
+3. **Make a quick correction.** In **Components**, select parts and use **Set selected values**, or edit a ref and press **Enter** to carry its pins. On the sheet, **R** fills a pin sequence between two clicked pins on an IC side. **B** lets you drag a box around a missed IC, then click its wire ends and confirm the pin numbers and nets.
+4. **Save and verify.** Choose **OrCAD · exact pins + wires**. If routing fails, show the warning and use **OrCAD Capture · net labels** for a checked pin-to-net export. Show the number of pin assignments Capture read back and identify any review still pending.
+5. **Show Capture and close it.** Open **SCHEMATIC1 → PAGE1** and use **Zoom All**. Close every Capture window opened for the demo. Click **Generate netlist** in DeCad and show the matching counts if verification passes.
 
 ## Numbers to say aloud
 
@@ -29,7 +29,7 @@
 
 ## If a step stalls or fails
 
-- **Recognition is slow or refuses the file.** “This input needs a clearer view or more time. I’ll show the review and export steps from the saved recognition for another sheet.” Use **Load saved recognition**, choose the saved JSON and matching source, then **Open review**. For a sideways sheet, close the review and choose **Rotate 90° and re-run** on the upload. Both tested sideways sheets recovered their clean-sheet checkpoint scores after rotation.
+- **Recognition is slow or refuses the file.** “The reader could not match the sheet’s references and part numbers in the time available. I’ll show the review and export steps on a saved rehearsal sheet.” Use **Load saved recognition**, choose the saved JSON and matching source, then **Open review**. For a sideways sheet, close the review and choose **Rotate 90° and re-run** on the upload. Both tested sideways sheets recovered their clean-sheet checkpoint scores after rotation.
 - **Capture or the PCB check fails.** “The export check flagged this step. Here is the exact warning and the review it used.” Show the warning. Use the preflight-verified fallback if available, and identify it as a separate sheet.
 
 [Demo walkthrough](DEMO.md) · [Overnight validation](evidence/overnight-codex/REPORT.md)
