@@ -552,3 +552,18 @@ REPLAY GATE with S2SDN_COMPONENT_CATALOG=<new snapshot>: pins 54/63/69/42, graph
   review warnings: S3 loses 7 wrong "no exact catalog package for 74F161/74F163" notes; nothing else changes.
 TO ACTIVATE: set S2SDN_COMPONENT_CATALOG to the new snapshot (backend/.env); rebuild with the command above after library changes.
 ```
+
+### Merge of the overnight branches into repair/main-plan, demo-v0.5 (2026-12-01)
+```
+ORDER: exp/missed-parts -> exp/sample2 -> feat/ic-proposals -> feat/resistor-hint -> feat/capture-aliases (normal merges,
+  both sides kept in every conflict), then resistor hints ON by default and S2SDN_COMPONENT_CATALOG -> alias catalog
+  in backend/.env.example and DEMO.md (backend/.env itself not changed).
+GATE AFTER EACH MERGE (replay 24 Oct inputs, S1/S3/S4/S5), all five identical:
+  pins 54/63/69/42; parts 26/30/29/22; values 26/29/28/21; false 0/1/0/0; restricted F1 S3 0.8952, S4 0.9639, S5 0.8966.
+  Replay graphs identical from merge 1 on. Suite: 544, 547, 548, 549, 551 passed (6 skipped each).
+  (Merge 5: the wrapper shell was stopped for low memory; pytest itself ran to the end, 551 passed.)
+FINAL (head with hints on, alias catalog set): gate as above, graphs identical; suite 551 passed, 6 skipped; frontend 35/35.
+  Resistor hints on the replays: S1 1, S3 1, S4 0 (R14/R15/R17 now recognized), S5 1.
+  S4-1600 JPEG: parts 19, false 5, values 17, exact pins 5/72, F1 0.0; 3 hints, all true (R13, R15, R17).
+  Sample 2: 31 components, TC514100 10/16, 74F374 3/8, 74F244 2/4, 25 nets with >= 2 pins, 4 detector proposals.
+```
