@@ -17,7 +17,7 @@
 
 1. **Attach the unseen sheet.** Show recognition progress. Treat returned values, refs and nets as a draft.
 2. **Fix on sheet.** Press **N** for the next flag and read its reason. Check the source. **Enter** accepts a flag, **Delete** removes a confirmed false part or pin, and **Ctrl+Z** undoes an edit.
-3. **Make a quick correction.** In **Components**, select parts and use **Set selected values**, or edit a ref and press **Enter** to carry its pins. On the sheet, **R** fills a pin sequence between two clicked pins on an IC side. **B** lets you drag a box around a missed IC, then click its wire ends and confirm the pin numbers and nets.
+3. **Make a quick correction.** In **Components**, select parts and use **Set selected values**, or edit a ref and press **Enter** to carry its pins. On the sheet, **R** fills a pin sequence between two clicked pins on an IC side. **B** lets you drag a box around a missed IC, then click its wire ends and confirm the pin numbers and nets. Press **V** for **Nets**. Check the ranked wiring flags, then merge two nets by clicking them in sequence or merge pins by the printed label.
 4. **Save and verify.** Choose **OrCAD · exact pins + wires**. If routing fails, show the warning and use **OrCAD Capture · net labels** for a checked pin-to-net export. Show the number of pin assignments Capture read back and identify any review still pending.
 5. **Show Capture and close it.** Open **SCHEMATIC1 → PAGE1** and use **Zoom All**. Close every Capture window opened for the demo. Click **Generate netlist** in DeCad and show the matching counts if verification passes.
 
