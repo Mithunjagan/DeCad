@@ -9,7 +9,7 @@ const base=process.env.UI_BASE_URL || 'http://localhost:3100';
  const context=await browser.newContext({viewport:{width:1440,height:900}});const page=await context.newPage();const errors=[];page.on('pageerror',error=>errors.push(error.message));
  const overflow=async()=>page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,body:document.body.scrollWidth}));
  await page.goto(base,{waitUntil:'domcontentloaded'});
- await page.getByRole('heading',{name:/Great circuits/}).waitFor();
+ await page.getByRole('heading',{name:/Schematic images/}).waitFor();
  for(const width of [1440,1024,768,390,360,320]){
    await page.setViewportSize({width,height:width<600?844:900});
    const size=await overflow();assert(size.scroll<=width,`Welcome overflow at ${width}: ${JSON.stringify(size)}`);
