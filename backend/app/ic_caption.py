@@ -56,7 +56,7 @@ def recover(tokens, boxes, segments, char_height, components, anchors):
     """
     ch = char_height
     references = [token for token in tokens if token.conf >= .9 and not token.vertical
-                  and re.fullmatch(r'(?:U|IC)\d{1,3}[A-H]?', token.text.upper())]
+                  and re.fullmatch(r'(?:U|IC)\d{1,4}[A-H]?', token.text.upper())]
     markings = [token for token in tokens if token.conf >= .9 and not token.vertical and literal_marking(token.text)]
     supported = [box for box in boxes if min(box[2]-box[0], box[3]-box[1]) >= 3*ch
                  and len(visible_pin_ends(box, segments, .55*ch)) >= 2]
@@ -104,7 +104,7 @@ def side_captions(tokens,boxes,segments,ch):
     result=[]
     for box in boxes:
         if len(visible_pin_ends(box,segments,.55*ch))<4:continue
-        refs=[t for t in tokens if t.conf>=.95 and re.fullmatch(r'(?:U|IC)\d{1,3}[A-H]?',t.text.upper())
+        refs=[t for t in tokens if t.conf>=.95 and re.fullmatch(r'(?:U|IC)\d{1,4}[A-H]?',t.text.upper())
               and 0<box[0]-t.x1<2*ch and box[1]+ch<t.cy<box[3]-ch]
         choices=[]
         for ref in refs:
