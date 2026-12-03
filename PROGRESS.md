@@ -684,3 +684,6 @@ Gate: scratch `gate.sh` = replay S1/S3/S4/S5 + DEV-15 (one process per sheet) + 
 | Ground: hatch strokes anywhere on the bar, box-edge guard | 228 = | 1.3033 -> 1.3344 (S3 +56 pairs) | = | KEEP (attempt 3; 1: S4 -3.7 pt false grounds, 2: S1 lost a ground) |
 | 2d prefix-less part numbers, values only | 228 = | 1.3344 -> 1.3325 | 102/50/45 -> 114/81/47 | REVERT attempt 1 (phantoms U0, U90; U_n placeholders lost) |
 | 2e duplicate adjacent pin reads in a catalog run | 228 = | S1 -0.08 pt, S3 = | - | REVERT (no gain) |
+| 2d values only, attempt 2 (no marking for U0 / cut-short refs; keep all-digit part numbers) | 228 = | 1.3344 -> 1.3329 (sgi precision) | 102/50/45 -> 114/81/45 | REVERT (2 attempts; placeholder pins lost on sun3_60_p012 / sun3_160_p010) |
+
+Step 2 closed 18:52. Kept on `feat/final-accuracy`: ground overshoot, 4-digit designators, hatch scan. Final: replay 228/245, wiring sum 1.3344 (v0.6 1.2283), DEV-15 refs 102 / values 50 / phantoms 45.
