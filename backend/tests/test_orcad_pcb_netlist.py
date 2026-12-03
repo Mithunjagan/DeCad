@@ -1,5 +1,8 @@
 import hashlib
 import io
+import json
+import shutil
+import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 import xml.etree.ElementTree as ET
@@ -136,6 +139,87 @@ def test_native_netlister_withholds_mismatched_artifacts(design,monkeypatch):
     with pytest.raises(OperationError,match=r'differs.*R1\.1'):
         orcad_pcb_netlist.generate(dsn,review)
     assert not (dsn.parent/'pcb-netlist').exists()
+
+
+def test_sheet_wiring_edits_reach_saved_dsn_and_native_pstswp(client, monkeypatch):
+    from app import main, orcad_capture
+
+    root = orcad_capture.orcad_root()
+    if root is None or not all((root / name).is_file() for name in (
+        'tools/bin/pstswp.exe', 'tools/capture/allegro.cfg',
+    )):
+        pytest.skip('Native Capture and pstswp are required')
+    frontend = Path(__file__).resolve().parents[2] / 'frontend'
+    node = shutil.which('node')
+    if not node or not (frontend / 'app/wiring-review.mjs').is_file():
+        pytest.skip('Node and the frontend sheet-edit modules are required')
+
+    create(client)
+    url = '/projects/Circuit'
+    refs = ['R1', 'R2', 'R3', 'R4']
+    graph = {
+        'components': [{'ref': ref, 'value': '10k', 'library': 'Device:R', 'footprint': 'res400'} for ref in refs],
+        'nets': [{'name': name, 'nodes': [{'ref': ref, 'pin': pin} for ref in members]}
+                 for name, pin, members in [('CLOCK_TYPO', '1', refs[:2]), ('OTHER', '1', refs[2:]),
+                                             ('RETURN', '2', refs)]],
+        'image_metadata': {
+            'source_size': [100, 100],
+            'pin_anchors': [{'ref': ref, 'pin': '1', 'x': x, 'y': y, 'physical_net': physical}
+                            for ref, x, y, physical in [('R1', 10, 25, 1), ('R2', 70, 25, 1),
+                                                        ('R3', 10, 65, 2), ('R4', 70, 65, 2)]],
+            'wires': [{'id': id_, 'p0': [start, 25], 'p1': [end, 25], 'traced_physical_net': 1}
+                      for id_, start, end in [(1, 10, 30), (2, 30, 50), (3, 50, 70)]],
+        },
+    }
+    original = client.put(f'{url}/review', json={'circuit': graph})
+    assert original.status_code == 200, original.text
+    edited = subprocess.run(
+        [node, '--input-type=module', '-e', '''
+import {readFileSync} from 'node:fs';
+import {netOfPin, sheetGeometry} from './app/quick-fix.mjs';
+import {connectSheetPins, detachSheetPin, renameSheetNet, splitSheetWire} from './app/wiring-review.mjs';
+const graph = JSON.parse(readFileSync(0, 'utf8'));
+const pin = ref => ({ref, pin:'1'});
+const cut = splitSheetWire(graph, sheetGeometry(graph), 1, 2, 0);
+const joined = connectSheetPins(cut, 1, pin('R1'), pin('R3'));
+const detached = detachSheetPin(joined, pin('R4'));
+console.log(JSON.stringify(renameSheetNet(detached, netOfPin(detached, 'R1', '1'), 'CLOCK')));
+'''],
+        cwd=frontend, input=json.dumps(original.json()['circuit']), encoding='utf-8',
+        capture_output=True, check=True, timeout=15,
+    )
+    saved = client.put(f'{url}/review', json={
+        'circuit': json.loads(edited.stdout), 'expected_revision': original.json()['revision'],
+    })
+    assert saved.status_code == 200, saved.text
+    reviewed = client.get(f'{url}/review').json()
+    assert reviewed['revision'] == saved.json()['revision']
+    export = client.post(f'{url}/export/orcad-dsn', json={'circuit': reviewed['circuit']})
+    assert export.status_code == 200, export.text
+    dsn = main.ROOT / 'local' / 'Circuit' / 'orcad' / 'Circuit.DSN'
+    with zipfile.ZipFile(io.BytesIO(export.content)) as archive:
+        assert archive.read(dsn.name) == dsn.read_bytes()
+        pin_rows = [orcad_capture._tcl_list(row) for row in archive.read('readback.txt').decode().splitlines()
+                    if row.startswith('PIN ')]
+        assert ['PIN', 'R4', '1', ''] in pin_rows
+
+    opened = []
+    monkeypatch.setattr(orcad_capture, 'launch', lambda path: opened.append(path) or str(path))
+    response = client.post(f'{url}/orcad/open')
+    assert response.status_code == 200, response.text
+    assert opened == [dsn]
+
+    response = client.post(f'{url}/orcad/netlist/generate')
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result['fidelity']['passed']
+    assert result['revision'] == hashlib.sha256(dsn.read_bytes()).hexdigest()
+    artifact = client.get(f"{url}/orcad/netlist/{result['revision']}/file")
+    assert artifact.status_code == 200, artifact.text
+    nets = {net['name']: {(node['ref'], node['pin']) for node in net['nodes']}
+            for net in read_pstxnet(artifact.text) if net['name'] != 'NC'}
+    assert nets == {'CLOCK': {('R1', '1'), ('R3', '1')}, 'SPLIT_1': {('R2', '1')},
+                    'RETURN': {(ref, '2') for ref in refs}}
 
 
 def test_download_preserves_capture_bytes_and_kicad_xml_assignments(client):

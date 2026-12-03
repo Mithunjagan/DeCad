@@ -3,7 +3,7 @@
 One file at a time through ingestion.extract_image (intake + hybrid profile + GPU OCR
 worker), exactly as an upload. Results are cached per case/variant; --force re-runs.
 Scores: wiring_metric (raw and swap-tolerant pair F1, exact nets) and wiring_diagnose
-error causes. Writes <out>/results.json and <out>/summary.md.
+error causes, plus raw pin-pair categories. Writes <out>/results.json and <out>/summary.md.
 
   backend/.venv/Scripts/python.exe tools/eval/wiring_run.py --cases tools/eval/wiring_gt/cases --group dev --variants raster300 vector --out evidence/wiring-20261130/baseline
 """
@@ -37,7 +37,8 @@ def score_case(truth, recognized):
     diag = diagnose(truth, recognized)
     diag.pop('detail')
     return {**parts, 'raw': scores['raw'], 'swap_tolerant': scores['swap_tolerant'],
-            'fully_exact_graph': scores['fully_exact_graph'], 'diagnosis': diag}
+            'fully_exact_graph': scores['fully_exact_graph'], 'diagnosis': diag,
+            'pair_diagnosis': scores['pair_diagnosis']}
 
 
 def main():
@@ -125,6 +126,16 @@ def write_summary(out, results):
             causes.update(r['diagnosis']['by_cause'])
         lines.append(f"| {group} | {variant} | {len(rows)} | {len(rows) - len(ok)} | {m['precision']} | {m['recall']} | {m['f1']} | "
                      + ', '.join(f'{k} {v}' for k, v in causes.most_common() if v) + ' |')
+    scored = [row for row in results if 'pair_diagnosis' in row]
+    if scored:
+        categories = scored[0]['pair_diagnosis']['pair_counts']['missing']
+        lines.extend(['', 'Raw pair diagnosis (missing / wrong)', '',
+                      '| case | variant | ' + ' | '.join(categories) + ' |',
+                      '|' + '|'.join(['---', '---', *['---:'] * len(categories)]) + '|'])
+        for row in scored:
+            counts = row['pair_diagnosis']['pair_counts']
+            cells = [f"{counts['missing'][category]} / {counts['wrong'][category]}" for category in categories]
+            lines.append(f"| {row['id']} | {row['variant']} | " + ' | '.join(cells) + ' |')
     (out / 'summary.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
 

@@ -75,7 +75,7 @@
 .regionRow>div{min-width:0;flex:1}.regionRow p{font-size:12px;line-height:1.5;margin:5px 0;overflow-wrap:anywhere}.regionRow small{color:var(--muted);font-size:11px}
 .zoom label{align-items:center;font-size:11px}.zoom select{max-width:64px}
 @media(max-width:720px){.regionRow{flex-wrap:wrap}.regionRow>div{flex-basis:100%}.regionRow button{flex:1}}
-.componentRows{min-width:0}.componentRow,.componentLabels{display:grid;grid-template-columns:minmax(80px,.55fr) minmax(130px,1fr) minmax(180px,1.6fr) 70px;gap:10px;align-items:center}
+.componentRows{min-width:0}.componentRow,.componentLabels{display:grid;grid-template-columns:minmax(80px,.55fr) minmax(130px,1fr) minmax(140px,1.6fr) 70px 34px;gap:10px;align-items:center}
 .componentLabels{font-size:12px;color:var(--muted);padding:8px 0 10px;border-bottom:1px solid var(--line)}
 .componentRow{padding:10px 0;border-bottom:1px solid var(--line)}.componentRow .field>span{display:none}.dialog .remove{color:var(--muted);background:transparent;font-size:11px;border:1px solid var(--line)}.dialog .remove:hover:not(:disabled){color:var(--err);border-color:var(--err)}
 .connections{display:grid;grid-template-columns:minmax(96px,.55fr) minmax(0,1.6fr);grid-template-rows:minmax(0,1fr);flex:1;gap:12px;min-height:0}
@@ -130,11 +130,12 @@
 .error{padding:8px 10px;margin:0 0 10px;font-size:12px;color:var(--err);background:var(--panel2);border:1px solid var(--err);border-radius:6px;max-height:85px;overflow:auto;overflow-wrap:anywhere}
 .empty{padding:30px 10px;color:var(--muted);text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
 @container (max-width:580px){
-  .componentRow,.componentLabels{grid-template-columns:75px minmax(0,1fr) 62px;gap:7px}
+  .componentRow,.componentLabels{grid-template-columns:75px minmax(0,1fr) 62px 30px;gap:7px}
   .componentRow>.field:nth-child(3){grid-column:1/3;grid-row:2}
   .componentRow>.field:nth-child(3)>span{display:block}
   .componentLabels>span:nth-child(3){display:none}
   .componentRow>.remove{grid-column:3;grid-row:1/3}
+  .componentRow>.partPick{grid-column:4;grid-row:1/3}
   .pinRow{grid-template-columns:minmax(0,1fr) minmax(48px,.6fr) auto;gap:6px}
 }
 @container (max-width:395px){
@@ -187,7 +188,8 @@
 .quickStage svg{position:absolute;inset:0;width:100%;height:100%}
 .quickPin,.quickWire,.quickPart{cursor:pointer}
 .quickPin:hover circle:last-of-type{stroke:#e11d48}
-.quickWire:hover line:last-child{stroke:#e11d48}
+.quickWire:hover line:nth-child(2){stroke:#e11d48}
+.quickStage [data-net-highlight=dimmed]{opacity:.28}
 .quickPart text{font-family:ui-monospace,monospace;font-weight:600}
 .quickPopover{position:absolute;z-index:5;transform:translate(12px,12px);min-width:220px;padding:10px;background:var(--panel);color:var(--text);border:1px solid var(--line-strong);border-radius:8px;box-shadow:0 8px 24px #0003}
 .quickPopover form{display:flex;flex-direction:column;gap:8px}
@@ -247,3 +249,28 @@
 }
 .dialog .sourcePinMap button:hover{background:none;color:var(--accent)}
 .componentRow[data-selected=true]{background:var(--accent-dim);box-shadow:inset 3px 0 var(--accent);padding-inline:8px}
+
+.flagReason { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; padding:.45rem .65rem; border-inline-start:3px solid #d18a19; }
+.flagReason span { flex:1 1 18rem; }
+
+.bulkValues { display:flex; flex-wrap:wrap; gap:.5rem; align-items:end; }
+.bulkValues label { display:grid; gap:.25rem; }
+.componentRow > .partPick { width:1.1rem; height:1.1rem; min-height:0; justify-self:center; accent-color:var(--accent); }
+.quickStage[data-mode=box], .quickStage[data-mode=assign] { cursor:crosshair; }
+.quickStage[data-mode=box] { touch-action:none; }
+.quickStage[data-mode=box] svg { pointer-events:none; }
+.drawnBody { fill:#2b90e82b; stroke:#1166ac; stroke-width:2; vector-effect:non-scaling-stroke; pointer-events:none; }
+
+.wiringPanel{overflow:auto}
+.netActions,.netActions form,.netActions label{display:grid;gap:4px;min-width:0}
+.netActions{border-bottom:1px solid var(--line);padding-bottom:8px}
+.netActions input,.netActions select{width:100%;min-width:0}
+.labelMerge,.labelMerge label{display:flex;flex-direction:column;gap:5px}
+.labelMerge label{font-size:12px;color:var(--muted)}
+.labelMerge input{padding:5px 7px;color:var(--text);background:var(--panel);border:1px solid var(--line-strong);border-radius:4px}
+.wiringList{list-style:none;padding:0;margin:0 0 6px;overflow:auto;min-height:50px;flex:1}
+.wiringList li+li{margin-top:3px}
+.wiringList button{display:flex;align-items:center;gap:6px;width:100%;min-height:26px;text-align:left;line-height:1.3}
+.wiringList button:is([aria-pressed=true],[aria-current=true]){border-color:var(--accent)}
+.wiringList i{width:9px;height:9px;border-radius:50%;flex:none}
+.wiringList small{margin-left:auto;color:var(--muted);white-space:nowrap}

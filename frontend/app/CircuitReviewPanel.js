@@ -7,23 +7,37 @@ import SourceInspection,{sourceBoxStyle} from './SourceInspection';
 import styles from './CircuitReview.module.css';
 import QuickFixSheet from './QuickFixSheet';
 import {VerificationRibbon,ComparisonImages,useCadProof} from './EngineeringProof';
+import {deleteObservedPin,setPartValues} from './bulk-review.mjs';
 import {circuitSignature} from './engineering-proof.mjs';
 
 export default function CircuitReviewPanel({initial,source,request,onApply,onOrcad,onClose,busy:externalBusy,projectId,initialRevision}){
  const { _recognitionBackup:backup,_reviewRevision:_,...initialCircuit }=initial;
  const [circuit,setCircuit]=useState(()=>structuredClone({...initialCircuit,nets:initialCircuit.nets||[]}));
  const [error,setError]=useState(''),[reviewed,setReviewed]=useState(false),[preview,setPreview]=useState(null),[sourceError,setSourceError]=useState('');
- const [tab,setTab]=useState(()=>source&&(initial.image_metadata?.pin_anchors?.length||initial.image_metadata?.pages?.length)?'sheet':'components'),[query,setQuery]=useState(''),[activeNet,setActiveNet]=useState(0);
+ const [tab,setTab]=useState(()=>source?'sheet':'components'),[query,setQuery]=useState(''),[activeNet,setActiveNet]=useState(0);
+ const [sheetMode,setSheetMode]=useState('connect');
  const [showSource,setShowSource]=useState(false),[zoom,setZoom]=useState(1),[target,setTarget]=useState(projectId?'faculty-xml':'kicad');
+ const [bulkRefs,setBulkRefs]=useState([]),[bulkValue,setBulkValue]=useState('');
  const [sourceFocused,setSourceFocused]=useState(false),[compareGenerated,setCompareGenerated]=useState(false);
  const [showRegions,setShowRegions]=useState(true),[showICs,setShowICs]=useState(true);
  const [imageSize,setImageSize]=useState(null),[viewportSize,setViewportSize]=useState(null);
  const [sourceDetail,setSourceDetail]=useState(null),[selectedComponent,setSelectedComponent]=useState(null);
- const [raw,setRaw]=useState(''),[rawDirty,setRawDirty]=useState(false),[history,setHistory]=useState([]);
+ const [raw,setRaw]=useState(''),[rawDirty,setRawDirty]=useState(false);
+ const [history,setHistory]=useState([]),[future,setFuture]=useState([]);
  const [sourcePage,setSourcePage]=useState(1),[rasterPreview,setRasterPreview]=useState(null),[hotspotLimit,setHotspotLimit]=useState(50);
+ const packageNames=JSON.stringify([...new Set(circuit.components.flatMap(({value,library})=>[value,library]).filter(Boolean))].sort());
+ const [packageLimits,setPackageLimits]=useState({});
+ useEffect(()=>{
+  let mounted=true;
+  const names=JSON.parse(packageNames);
+  const chunks=Array.from({length:Math.ceil(names.length/500)},(_,i)=>names.slice(i*500,i*500+500));
+  Promise.all(chunks.map(names=>request('/review/package-limits',{method:'POST',body:JSON.stringify({names})}).then(r=>r.json())))
+   .then(results=>{if(mounted)setPackageLimits(Object.assign({},...results));}).catch(()=>{if(mounted)setPackageLimits({});});
+  return()=>{mounted=false;};
+ },[packageNames,request]);
  const [saving,setSaving]=useState(false),[savedMessage,setSavedMessage]=useState('');
  const [backupPending,setBackupPending]=useState(!!backup),[backupError,setBackupError]=useState('');
- const revision=useRef(initialRevision||null),saveTimer=useRef(null),saveQueue=useRef(Promise.resolve());
+ const revision=useRef(initialRevision||null),saveTimer=useRef(null),saveQueue=useRef(Promise.resolve()),changedDraft=useRef(false);
  const busy=externalBusy||saving;
  const proof=useCadProof(request,projectId,busy,target==='kicad'||target==='kicad-observed'?'kicad':'orcad');
  const currentProof=proof?.signature===circuitSignature(circuit)?proof:null;
@@ -66,8 +80,49 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
   }).catch(e=>{if(active)setSourceError(e.message);});
   return()=>{active=false;if(url)URL.revokeObjectURL(url);};
  },[source,request,preview?.type,sourcePage,backupPending]);
- const update=next=>{if(next===circuit)return;setHistory(h=>[...h.slice(-99),circuit]);setCircuit(next);setReviewed(false);setError('');setSavedMessage('');};
- const undo=()=>{if(!history.length)return;setCircuit(history.at(-1));setHistory(h=>h.slice(0,-1));setReviewed(false);setError('');};
+ const restore=next=>{changedDraft.current=true;setCircuit(next);setReviewed(false);setError('');setSavedMessage('');};
+ const update=next=>{
+  if(next===circuit)return;
+  setHistory([...history.slice(-99),circuit]);setFuture([]);restore(next);
+ };
+ const undo=()=>{
+  if(!history.length)return;
+  setHistory(history.slice(0,-1));setFuture([...future,circuit]);restore(history.at(-1));
+ };
+ const redo=()=>{
+  if(!future.length)return;
+  setHistory([...history,circuit]);setFuture(future.slice(0,-1));restore(future.at(-1));
+ };
+ useEffect(()=>{
+  const onKey=e=>{
+   if(e.defaultPrevented||busy||rawDirty||e.target.closest?.('input,select,textarea,[contenteditable=true]'))return;
+   const key=e.key.toLowerCase();
+   if((e.ctrlKey||e.metaKey)&&!e.altKey){
+    if((key==='y'||(key==='z'&&e.shiftKey))&&future.length){e.preventDefault();redo();}
+    else if(key==='z'&&!e.shiftKey&&history.length){e.preventDefault();undo();}
+   } else if(source&&tab!=='sheet'&&!e.altKey&&!e.repeat&&(key==='n'||key==='v')){
+    e.preventDefault();selectTab('sheet');
+    if(key==='v')setSheetMode('nets');
+   }
+  };
+  window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);
+ });
+ const chosenRefs=bulkRefs.filter(ref=>circuit.components.some(c=>c.ref===ref));
+ const applyBulk=e=>{
+  e.preventDefault();
+  try{update(setPartValues(circuit,chosenRefs,bulkValue));setBulkRefs([]);setBulkValue('');}
+  catch(err){setError(err.message);}
+ };
+ const changeRef=(i,value)=>{
+  const ref=value.trim().toUpperCase(), previous=circuit.components[i].ref;
+  if(ref===previous)return;
+  if(!/^[A-Z][A-Z0-9_]*\d+$/.test(ref)||circuit.components.some((c,j)=>i!==j&&c.ref===ref)){
+   setError('Enter a valid, unique component reference.');return;
+  }
+  update(renameComponent(circuit,i,ref));
+  setBulkRefs(refs=>refs.map(r=>r===previous?ref:r));
+  if(selectedComponent?.ref===previous)setSelectedComponent({ref});
+ };
  const errors=useMemo(()=>circuitErrors(circuit),[circuit]),warnings=[...(circuit.warnings||[]),...electricalWarnings(circuit)];
  const components=useMemo(()=>circuit.components.map((c,i)=>({c,i})).filter(({c})=>[c.ref,c.value,c.library].some(s=>String(s||'').toLowerCase().includes(query.toLowerCase()))),[circuit.components,query]);
  const nets=useMemo(()=>circuit.nets.map((n,i)=>({n,i})).filter(({n})=>[n.name,...n.nodes.map(p=>`${p.ref}:${p.pin}`)].some(s=>String(s).toLowerCase().includes(query.toLowerCase()))),[circuit.nets,query]);
@@ -96,7 +151,7 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
   return result;
  };
  useEffect(()=>{
-  if(!projectId||!history.length||errors.length||rawDirty)return;
+  if(!projectId||!changedDraft.current||errors.length||rawDirty)return;
   const timer=setTimeout(()=>{saveDraft().then(()=>setSavedMessage('All fixes saved.')).catch(e=>setError(e.message));},900);
   saveTimer.current=timer;
   return()=>clearTimeout(timer);
@@ -225,18 +280,29 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
      tooltipId={tooltipId} onPointerEnter={cancelDetailHide} onPointerLeave={hideDetail} onSelectPin={selectConnection}/>}
    </aside>}
    <div ref={panel} className={`${styles.panel} ${tab==='connections'?styles.connectionPanel:''}`} hidden={focusSource||inComparison} id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-${tab}`}>
-    {tab==='sheet'&&<QuickFixSheet circuit={circuit} update={update} undo={undo} canUndo={!!history.length&&!rawDirty} sourceUrl={sourceUrl} busy={busy||rawDirty} request={request} page={sourcePage}/>}
+    {tab==='sheet'&&<QuickFixSheet circuit={circuit} update={update} undo={undo} redo={redo} canUndo={!!history.length} canRedo={!!future.length} initialMode={sheetMode} sourceUrl={sourceUrl} busy={busy||rawDirty} request={request} page={sourcePage} pages={sourcePages} onPage={setSourcePage} packageLimits={packageLimits} onPart={selectComponent} onNet={name=>{const index=circuit.nets.findIndex(n=>n.name===name);if(index>=0)selectConnection(index);}}/>}
     {(tab==='components'||tab==='connections')&&<div className={styles.tools}><label className={styles.search}><span>{tab==='components'?'Find a component':'Find a net or pin'}</span><input aria-label={tab==='components'?'Filter components':'Filter nets'} value={query} placeholder={tab==='components'?'Reference, value or library…':'Net name, U61 or U61:6…'} onChange={e=>setQuery(e.target.value)}/></label><button disabled={busy||rawDirty} onClick={tab==='components'?addComponent:addNet}>{tab==='components'?'+ Add component':'+ Add net'}</button></div>}
     {tab==='components'&&<>
+     <form className={styles.bulkValues} onSubmit={applyBulk}>
+      <label>Value for {chosenRefs.length} selected parts<input aria-label="Bulk part value" value={bulkValue}
+       disabled={busy||rawDirty} onChange={e=>setBulkValue(e.target.value)}/></label>
+      <button disabled={busy||rawDirty||!chosenRefs.length||!bulkValue.trim()}>Set selected values</button>
+      {chosenRefs.length>0&&<button type="button" onClick={()=>setBulkRefs([])}>Clear selection</button>}
+     </form>
      <p className={styles.hint}>{components.length} of {circuit.components.length} shown. Changing a reference also updates its connections.</p>
      <div className={styles.componentRows}>
-      <div className={styles.componentLabels} aria-hidden="true"><span>Reference</span><span>Part / value</span><span>KiCad library symbol</span><span/></div>
+      <div className={styles.componentLabels} aria-hidden="true"><span>Reference</span><span>Part / value</span><span>KiCad library symbol</span><span/><span>Pick</span></div>
       {components.map(({c,i})=><div className={styles.componentRow} key={i} data-selected={selectedComponent?.ref===c.ref}
        ref={selectedComponent?.ref===c.ref?componentRow:undefined} tabIndex={-1}>
-       <label className={styles.field}><span>Reference</span><input disabled={busy||rawDirty} aria-label={`Component ${i+1} reference`} value={c.ref} onChange={e=>update(renameComponent(circuit,i,e.target.value.toUpperCase()))}/></label>
+       <label className={styles.field}><span>Reference</span><input key={c.ref} disabled={busy||rawDirty} aria-label={`Component ${i+1} reference`} defaultValue={c.ref}
+        onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();e.currentTarget.blur();}}}
+        onBlur={e=>{const value=e.target.value;e.target.value=c.ref;changeRef(i,value);}}/></label>
        <label className={styles.field}><span>Part / value</span><input disabled={busy||rawDirty} aria-label={`${c.ref||'Component '+(i+1)} value`} value={c.value} onChange={e=>editComponent(i,'value',e.target.value)}/></label>
        <label className={styles.field}><span>KiCad library symbol</span><input disabled={busy||rawDirty} aria-label={`${c.ref||'Component '+(i+1)} KiCad symbol`} placeholder="Library:Symbol or resolve by value" value={c.library||''} onChange={e=>editComponent(i,'library',e.target.value||null)}/></label>
        <button className={styles.remove} disabled={busy||rawDirty} aria-label={`Remove ${c.ref||'component '+(i+1)}`} onClick={()=>update(removeComponent(circuit,i))}>Remove</button>
+       <input type="checkbox" className={styles.partPick} aria-label={`Select ${c.ref||'component '+(i+1)} for bulk value`}
+        disabled={busy||rawDirty||!c.ref} checked={chosenRefs.includes(c.ref)}
+        onChange={e=>setBulkRefs(e.target.checked?[...bulkRefs,c.ref]:bulkRefs.filter(ref=>ref!==c.ref))}/>
       </div>)}
      </div>
      {!components.length&&<div className={styles.empty}>No matching components.{query&&<button onClick={()=>setQuery('')}>Clear filter</button>}</div>}
@@ -260,7 +326,7 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
      </section>}
     </div>}
     {tab==='pins'&&<section><h3>Observed pins without an assigned net</h3><p className={styles.hint}>Unused and unresolved pins remain in the graph. A used pin can have no net; no connection is inferred.</p>
-     {unresolved.map((p,i)=><div key={`${p.ref}:${p.pin}`} className={styles.regionRow}><span>{p.ref}:{p.pin} · {p.pin_function||'Unknown function'} · {p.used===false?'Unused':p.used===true?'Used, unassigned':'Use unknown'}</span><button disabled={busy||rawDirty} onClick={()=>{let k=1;while(circuit.nets.some(n=>n.name===`REVIEW_${k}`))k++;update({...circuit,nets:[...circuit.nets,{name:`REVIEW_${k}`,nodes:[{ref:p.ref,pin:p.pin}]}]});selectTab('connections');setActiveNet(circuit.nets.length);}}>Assign new net</button></div>)}
+     {unresolved.map((p,i)=><div key={`${p.ref}:${p.pin}`} className={styles.regionRow}><span>{p.ref}:{p.pin} · {p.pin_function||'Unknown function'} · {p.used===false?'Unused':p.used===true?'Used, unassigned':'Use unknown'}</span><button disabled={busy||rawDirty} onClick={()=>{let k=1;while(circuit.nets.some(n=>n.name===`REVIEW_${k}`))k++;update({...circuit,nets:[...circuit.nets,{name:`REVIEW_${k}`,nodes:[{ref:p.ref,pin:p.pin}]}]});selectTab('connections');setActiveNet(circuit.nets.length);}}>Assign new net</button><button disabled={busy||rawDirty} onClick={()=>update(deleteObservedPin(circuit,p.ref,p.pin))}>Delete pin</button></div>)}
      {!unresolved.length&&<p>No unassigned physical pins in the observed inventory. Unobserved package pins are not inferred.</p>}
     </section>}
     {tab==='checks'&&<div className={styles.notes}>

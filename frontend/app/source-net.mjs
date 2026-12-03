@@ -5,7 +5,7 @@ const validPoint = point => point.every(value => Number.isFinite(value) && value
 const boxArray = box => Array.isArray(box) && box.length === 4 && box.every(Number.isFinite) &&
   box[0] < box[2] && box[1] < box[3];
 
-function pageGeometry(circuit, page) {
+export function pageGeometry(circuit, page) {
   const root = circuit.image_metadata || {};
   const entry = metadataList(root.pages).find(item => item.page === page);
   if (root.pages && !entry) return null;
@@ -22,6 +22,10 @@ function pageGeometry(circuit, page) {
     ((e * (x - c) - b * (y - f)) / det) / size[0] * 100,
     ((-d * (x - c) + a * (y - f)) / det) / size[1] * 100,
   ];
+  const toWorking = ([x,y]) => {
+    const sx=x*size[0]/100, sy=y*size[1]/100;
+    return [a*sx+b*sy+c,d*sx+e*sy+f];
+  };
   const box = bounds => {
     if (!boxArray(bounds)) return null;
     const [left, top, right, bottom] = bounds;
@@ -31,7 +35,7 @@ function pageGeometry(circuit, page) {
                      Math.min(100, Math.max(...xs)), Math.min(100, Math.max(...ys))];
     return boxArray(clipped) ? clipped : null;
   };
-  return {meta, point, box, refOnPage: ref => entry?.references?.[ref] || ref};
+  return {meta, point, toWorking, box, refOnPage: ref => entry?.references?.[ref] || ref};
 }
 
 export function netGeometry(circuit, net, page = 1) {
@@ -91,6 +95,12 @@ export function componentGeometry(circuit, page = 1) {
     if (validPoint(at)) addPin(ref, anchor.pin, {at});
   }
   for (const {ref, body} of metadataList(meta.passive_bodies)) addBody(refOnPage(ref), box(body));
+  for (const {ref,bounds,page:sourcePage} of metadataList(circuit.image_metadata?.manual_bodies)) {
+    if (sourcePage===page && boxArray(bounds)) addBody(ref,bounds);
+  }
+  for (const {ref,pin,at,page:sourcePage} of metadataList(circuit.image_metadata?.manual_anchors)) {
+    if (sourcePage===page && validPoint(at)) addPin(ref,pin,{at});
+  }
 
   // Anonymous boxes are usable only when one positioned, unassigned component
   // lies inside the box. Overlapping matches cannot identify a reference.

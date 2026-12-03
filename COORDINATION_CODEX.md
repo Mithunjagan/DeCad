@@ -16,12 +16,87 @@ pair breakdown, all-fixture table) is in the Claude scratchpad `blind/tools/`; n
 ### Wiring-max handoff (2026-12-01)
 
 Codex finished the wiring-max commits and the saved-score comparison. The full backend suite still needs a dedicated idle recognition slot with at least 1.5 GB free RAM.
+### Wiring-max handoff (2026-12-01)
+
+#### Phase 1 diagnosis on the accepted supply-symbol baseline
+
+Re-scored the saved `e2b2f15` runs (`dev/s2-gate` and `dev/s2`) with `blind/tools/wiring_all.py`.
+All eight fixture results, pair categories, and source-coordinate examples matched `dev/s2.wiring.json`.
+The nine wiring scorer tests passed. The formatting identity probe recovered zero pairs on both target sheets.
+
+| Cause | Sample 4 missing / wrong | Sun 2 missing / wrong |
+|---|---:|---:|
+| Same label not merged | 7 / 0 | 0 / 0 |
+| Bus member mapping | 148 / 22 | 0 / 1 |
+| Off-page, connector or power link | 57 / 0 | 165 / 0 |
+| Wire trace or gap | 18 / 0 | 23 / 0 |
+| Junction or crossing | 1 / 44 | 0 / 50 |
+| Pin number | 0 / 5 | 0 / 10 |
+| Wrong or missing reference | 117 / 0 | 274 / 15 |
+| Scorer identity mismatch | 0 / 0 | 0 / 0 |
+| Unresolved | 104 / 29 | 148 / 116 |
+| **Total** | **452 / 100** | **610 / 192** |
+
+Sample 4 moved from 195 to 269 correct pairs out of 721 truth pairs since demo-v0.5 (raw F1 .3881 to .4936).
+The three current missing bus examples are `P1.A18/U29.6` near (5534, 4502), `P1.A23/U1.10` near
+(3596, 4476), and `P1.A24/U1.14` near (2832, 4478), in source pixels. Sun 2 stayed at 37/647
+correct pairs (raw F1 .0845). The saved report gives up to three examples per category and sheet.
+
+Grouping the missed pairs by truth-net name shows why power and references need consideration together.
+The misses include 253/276 on S1 `GND`, 1,343/1,378 on S3 `GND`, and 208/210 on Sun 2 `VCC`
+plus 88/91 on Sun 2 `GND`. These per-net counts include misses attributed to other categories when
+pin or reference evidence takes precedence. No new recognition was run for this diagnosis.
 
 #### Wiring review controls
 
 On `feat/fast-correction`, open Review, Fix on sheet, Nets. The operator can merge two nets from wires, pins or the legend, or enter the label printed on the current sheet to merge its associated pins. Same-named local labels on other pages stay separate. The ordered wiring flags locate singleton nets, labels observed once and wire ends close to another trace.
 
 Claude's existing scratch `blind/tools/wiring_all.py` now prints missing/wrong counts for all categories on each full development fixture and includes the complete diagnosis in its JSON. Verified on all eight saved development truth fixtures. The full backend suite did not start. Repeated recognition runs took the available slot and the final free-RAM check was below 1.5 GB. The waiting guard was stopped before pytest started.
+
+#### Validation against saved demo-v0.5 runs
+
+For each truth fixture, the pre-sprint scorer at 69e40de and the current scorer were given the same saved recognition JSON. Every legacy score field matched exactly. Sources were the final OrCAD replay cache for S1/S3/S4 and the original demo-v0.5 blind run cache for the five unseen fixtures.
+
+| Full sheet | Raw F1 before / after | Correct / found / truth |
+|---|---:|---:|
+| S1 | 0.3393 / 0.3393 | 172 / 221 / 793 |
+| S3 | 0.1908 / 0.1908 | 245 / 586 / 1982 |
+| S4 | 0.3881 / 0.3881 | 195 / 284 / 721 |
+| mit_cadr_p060 | 0.0000 / 0.0000 | 0 / 18 / 208 |
+| osborne_occ2_p012 | 0.0000 / 0.0000 | 0 / 17 / 348 |
+| sgi_iris_ip2_p004 | 0.0387 / 0.0387 | 6 / 178 / 132 |
+| sun2_50_p007 | 0.0845 / 0.0845 | 37 / 229 / 647 |
+| sun3_160_p010 | 0.0000 / 0.0000 | 0 / 16 / 46 |
+
+Replay checkpoint counts from the saved final gate. The same saved recognition feeds both sides.
+
+| Replay | Exact pins | Parts | Values | False parts |
+|---|---:|---:|---:|---:|
+| S1 | 54/56 | 26/28 | 26/28 | 0 |
+| S3 | 63/69 | 30/34 | 29/34 | 1 |
+| S4 | 69/72 | 29/30 | 28/30 | 0 |
+| S5 | 42/48 | 22/25 | 21/25 | 0 |
+
+Frozen 15-sheet demo-v0.5 human crop scores (refs, values and pin reads) and saved automatic phantom counts. The candidate changes only offline reporting, truth fixtures and review state. The inputs and scores in this table are shared baseline evidence. No new dev or held-out recognition was launched by Codex.
+
+| Dev sheet | IC refs | Crop values | Crop pins | Phantoms |
+|---|---:|---:|---:|---:|
+| sun3_60_p010 | 0/20 | 0/4 | 8/15 | 0 |
+| sun3_60_p003 | 0/12 | 0/6 | 7/15 | 1 |
+| sun3_60_p012 | 0/15 | 0/10 | 7/15 | 1 |
+| sun2_50_p002 | 17/18 | 6/10 | 13/15 | 1 |
+| sun2_50_p007 | 17/19 | 4/10 | 13/15 | 2 |
+| sun3_160_p010 | 2/5 | 2/5 | 7/15 | 1 |
+| sgi_iris_ip2_p004 | 13/16 | 0/10 | 12/15 | 1 |
+| sgi_ip6_p014 | 0/8 | 0/0 | 0/0 | 0 |
+| mit_cadr_p060 | 0/12 | 10/10 | 14/15 | 0 |
+| osborne_occ2_p002 | 0/18 | 5/10 | 6/15 | 15 |
+| osborne_occ2_p012 | 0/11 | 3/6 | 12/15 | 6 |
+| dec_vt220_p009 | 0/15 | 1/5 | 9/15 | 1 |
+| sun3_60_p005 | 1/15 | 0/8 | 7/15 | 0 |
+| sun2_50_p013 | 0/80 | 6/10 | 12/15 | 12 |
+| dec_vt220_p016 | 0/2 | 5/10 | 2/15 | 5 |
+
 
 #### New full-sheet truth
 

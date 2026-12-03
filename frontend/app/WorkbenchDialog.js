@@ -7,6 +7,7 @@ export default function WorkbenchDialog({title,onClose,busy,children,className='
   return ()=>previous?.focus?.();
  },[]);
  const key=e=>{
+  if(e.defaultPrevented)return;
   if(e.key==='Escape'&&!busy){e.preventDefault();close.current();}
   if(e.key==='Tab'){
    const items=[...root.current.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], summary')].filter(x=>x.getClientRects().length);

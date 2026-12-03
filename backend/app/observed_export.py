@@ -119,10 +119,9 @@ def orcad_bundle(name,graph,cache_dir,*,source_image=None,wiring_mode='wires',pr
     _,observed=facts(graph)
     used=defaultdict(set)
     for ref,pin in observed:used[ref].add(pin)
-    unassigned=set()
-    if labels:
-        unassigned={(p['ref'],p['pin']) for p in graph['physical_pins']}-observed.keys()
-        for ref,pin in unassigned:used[ref].add(pin)
+    unassigned={(p['ref'],p['pin']) for p in graph['physical_pins']
+                if labels or p['metadata'].get('manual_disconnect') is True}-observed.keys()
+    for ref,pin in unassigned:used[ref].add(pin)
     resolved={};generate={};mapping={}
     for component in graph['components']:
         ref=component['ref'];package='OBS_'+re.sub(r'[^A-Za-z0-9_]','_',ref)
@@ -174,7 +173,7 @@ def orcad_bundle(name,graph,cache_dir,*,source_image=None,wiring_mode='wires',pr
                 if len(words)>4 and words[4]:placed_footprints[words[1]]=words[4]
             elif words[0]=='PIN' and len(words)>=4:
                 key=(words[1],words[2])
-                if labels and not words[3] and key in unassigned:
+                if not words[3] and key in unassigned:
                     unassigned.remove(key)
                     continue
                 if not words[3] and key in observed:

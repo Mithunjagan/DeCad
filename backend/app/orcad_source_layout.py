@@ -28,6 +28,9 @@ def prepare(graph, scale=None, margin=300,*,recover_incomplete=True):
     for anchor in metadata.get('pin_anchors', []):
         anchors.setdefault((anchor['ref'], str(anchor['pin'])), anchor)
     used = defaultdict(set)
+    for pin in graph.get('physical_pins', []):
+        if pin.get('metadata', {}).get('manual_disconnect') is True:
+            used[pin['ref']].add(str(pin['pin']))
     for net in graph['nets']:
         for pin in net['nodes']:
             used[pin['ref']].add(str(pin['pin']))

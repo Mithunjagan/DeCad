@@ -644,3 +644,16 @@ SUITE: 552 passed, 6 skipped (batched: W1-tight + connector rows + supply symbol
 - Step 2 bus candidate is in replay (`codex-bus`). Parses explicit ranges and entry member labels in the application path. The two focused tests passed. `c172230` and `codex-offpage` are the accepted baseline.
 - Bus candidate full accuracy gate passed. Wiring F1 S1 .4019, S3 .2041, S4 .4950→.4991 (+3 true pairs), Sun 2 .0845, SGI .0387, CADR/Osborne/Sun 3 0. Sum 1.2242→1.2283. Replay 228/245 and DEV-15 64 refs, 24 values, 1,218 identical pin observations and 46 existing phantoms. Backend suite 551 passed and 6 skipped. KEEP.
 - Step 3 UI/export testing started on `feat/fast-correction`. Frontend unit suite 49/49. S4 manual pin connection .4991→.5005 and fixture sum 1.2283→1.2297, with all automatic recognition gates inherited from `1224578`. Browser and native tests in progress.
+### Wiring-max support (2026-12-01)
+
+- Step 1: attributed 615 Sample 4 and 802 Sun 2 raw pair discrepancies from saved runs. No formatting-only pairs recovered. Counts, pixel examples and evidence limits are in `COORDINATION_CODEX.md` and copied to Claude’s worktree.
+- Step 2: added raw pair diagnosis to the wiring scorer and fixture runner. Partition totals reconciled on four cached replay checkpoint fixtures and six cached full-sheet fixtures. Nine focused scorer tests passed.
+- Step 3: committed full hand-wired JSON for Samples 1 and 3 and three locked held-outs (CADR, SGI IP6, Sun 3/160). Existing pin checks agreed 56/56 and 69/69. Only source scans and cached development recognition were used.
+- Step 4: added Nets to Fix on sheet with source colours, two-click net merge, page-scoped label merge, and a ranked wiring flag list. The four focused wiring review tests and JSX transform passed. Compared the old and new scorers on eight saved full-sheet runs with identical legacy fields. Replay and dev crop baseline tables are in `COORDINATION_CODEX.md`. Full backend suite queued behind the shared recognition lane and RAM guard.
+- Validation closeout: frontend suite passed 43 tests before the page-scope adjustment, then all four focused Nets tests and JSX compilation passed on the final code. Nine scorer tests passed. The full backend suite could not acquire the shared idle slot across consecutive recognition jobs. Free RAM was 0.82 GB at the last check before closing the waiting guard. Capture was closed.
+
+### Codex wiring edit sprint (2026-12-01 IST)
+
+- Nets (V) exposes Connect (C), Disconnect/Split (X), rename, hover tracing, orange low-confidence terminals, and undo/redo. Wired Capture export preserves manual cuts, joins, and isolated observed pins from the saved review.
+- Production build and local browser smoke passed. `npm test` passed 49/49. The licensed backend regression passed using the frontend edit functions, real `.DSN` readback and real Capture `pstswp` netlist generation. Browser smoke receipt is under `D:/Temp/decad-wire-ui-codex-20261201-2241`.
+- S4 manual Connect recovered the MAPN pair at the accepted bus baseline. S4 .4991→.5005, one added correct pair, eight-fixture sum 1.2283→1.2297 after the manual edit. Replay 228/245 and DEV-15 64 refs, 24 values, 1,218 identical pin observations and 46 existing phantoms. Live Capture open/edited S4 repeat and full suite are pending.

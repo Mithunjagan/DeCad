@@ -16,7 +16,7 @@ wires, labels, component bodies):
   other_merge       merge of different traced conductors by repair/healing rules
 
 Scores are raw (no R/C/L terminal swaps). Pins outside the truth universe are reported
-separately (wiring_metric drops them in full mode).
+separately. In full mode, wiring_metric includes them when counting false pairs.
 
   backend/.venv/Scripts/python.exe tools/eval/wiring_diagnose.py <truth.json> <recognized.json>
 """
