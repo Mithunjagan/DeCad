@@ -73,6 +73,7 @@ html, body, button, input, select, textarea {
 .activity-footer>span:last-child {margin-left:auto}
 .activity-dot {width:5px;height:5px;background:var(--accent);border-radius:50%;animation:chip-breathe 2.2s ease-in-out infinite}
 .recognition-activity {padding:14px 16px}
+.recognition-activity .activity-circuit {margin:-14px -16px 12px;border-bottom:1px solid var(--line)}
 .recognition-activity-header {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;color:var(--text);font-size:14px}
 .recognition-activity-header>span,.recognition-runtime {color:var(--muted);font-size:11px}
 .recognition-activity time,.recognition-counts dd {font-variant-numeric:tabular-nums}
