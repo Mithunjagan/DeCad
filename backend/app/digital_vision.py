@@ -1932,7 +1932,6 @@ def ground_symbol_wires(binary, segments, wires, ch):
         x, y = (bar.x0, bar.y0) if bar.horizontal else (bar.y0, bar.x0)
         end = bar.x1 if bar.horizontal else bar.y1
         image = binary if bar.horizontal else binary.T
-        u = np.linspace(x, end, 3)
         depth = np.arange(max(2, round(.22 * ch)), max(3, round(.86 * ch)))
         rows = y + direction * depth
         if rows.min() < 0 or rows.max() >= (height if bar.horizontal else width):
@@ -1942,12 +1941,20 @@ def ground_symbol_wires(binary, segments, wires, ch):
         start, stop = max(0, round(x - ch)), min(extent, round(end + ch + 1))
         if np.count_nonzero(image[min(rows):max(rows) + 1, start:stop]) > .25 * len(rows) * (stop - start):
             return False
+        # Hand-drawn and scanned hatches are not evenly spaced: look for strokes anywhere along the bar and
+        # require three distinct ones spread over at least half of it.
+        u = np.arange(round(x - .2 * ch), round(end + .2 * ch) + 1)
+        gap = max(3, round(.25 * ch))
         for slope in (-.72, -.55, -.40, -.26, .26, .40, .55, .72):
             columns = np.rint(u[:, None, None] + slope * depth[None, :, None]).astype(int) + tolerance
             if columns.min() < 0 or columns.max() >= extent:
                 continue
             support = (image[rows[None, :, None], columns] > 0).any(axis=2)
-            if (support.mean(axis=1) >= .72).all() and support[:, -max(2, len(depth) // 4):].any(axis=1).all():
+            stroke = u[(support.mean(axis=1) >= .72) & support[:, -max(2, len(depth) // 4):].any(axis=1)]
+            if not len(stroke):
+                continue
+            starts = stroke[np.r_[True, np.diff(stroke) > gap]]
+            if len(starts) >= 3 and stroke[-1] - stroke[0] >= .5 * (end - x):
                 return True
         return False
 
