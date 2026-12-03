@@ -33,14 +33,56 @@ def undo_redo(project,redo=False):
     return [{'action':'redo' if redo else 'undo'}]
 
 
+PAPER_SIZES=(('A4',297,210),('A3',420,297),('A2',594,420),('A1',841,594),('A0',1189,841))
+
+
+def source_positions(circuit):
+    """Where each part sits on the recognized sheet, in KiCad millimetres, and the paper size that holds them.
+
+    Each part goes to the centre of its observed pins. The sheet is scaled so its measured pin pitch becomes
+    1.5 x KiCad's 2.54 mm, because KiCad symbols are larger than most drawn bodies. Parts without observed
+    pins line up to the right. Circuits without image measurements return no positions."""
+    import statistics
+    metadata=getattr(circuit,'image_metadata',None) or {}
+    points={}
+    for anchor in metadata.get('pin_anchors') or []:
+        if anchor.get('x') is not None and anchor.get('y') is not None:
+            points.setdefault(anchor['ref'],[]).append((float(anchor['x']),float(anchor['y'])))
+    if len(points)<2:return {},None
+    gaps=[]
+    for pts in points.values():
+        for axis in (0,1):
+            rows={}
+            for p in pts:rows.setdefault(round(p[axis]/4),[]).append(p[1-axis])
+            for row in rows.values():
+                row.sort();gaps+=[b-a for a,b in zip(row,row[1:]) if b-a>3]
+    pitch=statistics.median(gaps) if gaps else 1.4*float(metadata.get('character_height') or 30)
+    scale=1.5*2.54/pitch;margin=25.4;snap=lambda v:round(v/1.27)*1.27
+    xs=[x for pts in points.values() for x,_ in pts];ys=[y for pts in points.values() for _,y in pts]
+    x0,y0=min(xs),min(ys)
+    centre={ref:(sum(x for x,_ in pts)/len(pts),sum(y for _,y in pts)/len(pts)) for ref,pts in points.items()}
+    positions={ref:(snap(margin+(cx-x0)*scale),snap(margin+(cy-y0)*scale)) for ref,(cx,cy) in centre.items()}
+    right=max(x for x,_ in positions.values())+50.8
+    for index,component in enumerate(c for c in circuit.components if c.ref not in positions):
+        positions[component.ref]=(snap(right),snap(margin+index*25.4))
+    width=max(x for x,_ in positions.values())+margin+40;height=max(y for _,y in positions.values())+margin+40
+    paper=next((name for name,w,h in PAPER_SIZES if width<=w and height<=h),'A0')
+    return positions,paper
+
+
 def apply_circuit(sch,circuit):
     edits=[]
     pins={}
     for n in circuit.nets:
         for p in n.nodes:pins.setdefault(p.ref,set()).add(str(p.pin))
+    positions,paper=source_positions(circuit)
+    if paper:
+        for element in sch.tree:
+            if isinstance(element,list) and element and element[0]=='paper':element[1:]=[paper]
     for c in circuit.components:
         if sch.get(c.ref):raise OperationError(f'Import conflicts with existing {c.ref}. Use a new project or rename references.')
-        edits.append(sch.add(c.ref,c.value,c.library,c.footprint,pins=pins.get(c.ref)))
+        x,y=positions.get(c.ref,(None,None))
+        edits.append(sch.add(c.ref,c.value,c.library,c.footprint,x=x,y=y,pins=pins.get(c.ref)))
     for n in circuit.nets:edits.extend(sch.connect(n.name,[(p.ref,p.pin) for p in n.nodes]))
     return edits
 
