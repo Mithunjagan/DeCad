@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mergeNets} from '../app/review-model.mjs';
 import {reviewFlags} from '../app/review-flags.mjs';
-import {sheetGeometry} from '../app/quick-fix.mjs';
-import {mergeLabelPins, netByPhysicalRoot, wiringFlagOrder} from '../app/wiring-review.mjs';
+import {netOfPin, sheetGeometry} from '../app/quick-fix.mjs';
+import {connectSheetPins, detachSheetPin, hiddenWireIds, mergeLabelPins, netByPhysicalRoot, renameSheetNet,
+  splitSheetWire, wireNetIndexes, wiringFlagOrder} from '../app/wiring-review.mjs';
 
 const pin = (ref, number = '1') => ({ref, pin:number});
 const component = ref => ({ref, value:'TEST'});
@@ -21,6 +22,68 @@ test('Nets overlay follows current pin assignments and leaves split roots uncolo
   assert.equal(netByPhysicalRoot(merged,pins,labels).get(10),0);
   assert.deepEqual(merged.nets[0].nodes.map(p => p.ref),['U1','U2']);
   assert.equal(circuit.nets.length,2);
+});
+
+test('a cut changes the logical net and overlay on its page only', () => {
+  const pins = [{...pin('U0'), at:[30,20], physical:7}, {...pin('U1'), at:[10,20], physical:7},
+    {...pin('U2'), at:[70,20], physical:7}];
+  const wires = [[10,30],[30,50],[50,70]].map(([a,b],id)=>({id, a:[a,20], b:[b,20], physical:7}));
+  const geometry = {pins,wires};
+  const circuit = {nets:[net('SIGNAL','U1','U2')]};
+  const split = splitSheetWire(circuit,geometry,2,1,0);
+  assert.deepEqual(split.nets.map(n=>[n.name,...n.nodes.map(p=>p.ref)]),[['SIGNAL','U1'],['SPLIT_1','U2']]);
+  assert.deepEqual([...hiddenWireIds(split,2)],[1]);
+  assert.equal(hiddenWireIds(split,1).size,0);
+  assert.equal(split.image_metadata.manual_wiring,true);
+  const roots = netByPhysicalRoot(split,pins);
+  const visible = wires.filter(w=>!hiddenWireIds(split,2).has(w.id));
+  const overlay = wireNetIndexes({pins,wires:visible},roots,p=>netOfPin(split,p.ref,p.pin));
+  assert.deepEqual([...overlay],[[0,0],[2,1]]);
+
+  const bypass = {...circuit,image_metadata:{manual_links:[{page:2,a:pin('U1'),b:pin('U2')}]}};
+  assert.equal(splitSheetWire(bypass,geometry,2,1,0),bypass);
+});
+
+test('sheet pin edits preserve literal IDs, clear stale links and support rename', () => {
+  const a = pin('U1','01'), b = pin('U2','B2'), c = pin('U3');
+  const original = {nets:[{name:'N_1',nodes:[a]},{name:'CLOCK',nodes:[b,c]}]};
+  const connected = connectSheetPins(original,1,a,b);
+  assert.deepEqual(connected.nets[0].nodes.map(p=>p.pin),['B2','1','01']);
+  assert.equal(connectSheetPins(connected,1,a,b),connected);
+  const split = detachSheetPin(connected,a,true);
+  assert.deepEqual(split.image_metadata.manual_links,[]);
+  assert.equal(netOfPin(split,'U1','01'),1);
+  const disconnected = detachSheetPin(split,c);
+  assert.equal(netOfPin(disconnected,'U3','1'),-1);
+  const renamed = renameSheetNet(disconnected,0,' CLOCK_OUT ');
+  assert.equal(renamed.nets[0].name,'CLOCK_OUT');
+  assert.equal(renameSheetNet(renamed,0,'CLOCK_OUT'),renamed);
+  assert.equal(original.nets.length,2);
+});
+
+test('a later cut leaves a previously cut and relabeled island on its current net', () => {
+  const pins = [10,30,90].map((x,i)=>({...pin(`U${i+1}`),at:[x,20],physical:7}));
+  const wires = [[10,30],[30,50],[50,70],[70,90]].map(([a,b],id)=>({id,a:[a,20],b:[b,20],physical:7}));
+  const geometry = {pins,wires};
+  const original = {nets:[net('SIGNAL','U1','U2','U3')]};
+  const cut = splitSheetWire(original,geometry,1,2,0);
+  assert.equal(cut.nets.length,2);
+  const joined = renameSheetNet(cut,1,'SIGNAL');
+  assert.equal(joined.nets.length,1);
+  assert.equal(splitSheetWire(joined,geometry,1,1,0),joined);
+  assert.equal(splitSheetWire(joined,geometry,1,2,0,true),joined);
+});
+
+test('cutting a merged net carries a separately traced branch with its manual link', () => {
+  const pins = [[10,20,7],[30,20,7],[80,20,7],[20,70,8],[80,70,8]]
+    .map(([x,y,physical],i)=>({...pin(`U${i+1}`),at:[x,y],physical}));
+  const wires = [[10,30,20,7],[30,80,20,7],[20,80,70,8]]
+    .map(([a,b,y,physical],id)=>({id,a:[a,y],b:[b,y],physical}));
+  const original = {nets:[net('SIGNAL','U1','U2','U3'),net('REMOTE','U4','U5')]};
+  const joined = connectSheetPins(original,1,pins[2],pins[3]);
+  const cut = splitSheetWire(joined,{pins,wires},1,1,0);
+  assert.deepEqual(cut.nets.map(n=>[n.name,...n.nodes.map(p=>p.ref)]),
+    [['SIGNAL','U1','U2'],['SPLIT_1','U3','U4','U5']]);
 });
 
 test('label merge takes literal aliases and unambiguous traces, preserving other labels and edits', () => {

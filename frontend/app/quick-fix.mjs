@@ -16,6 +16,8 @@ function freshName(circuit,stem){
 }
 
 const manual=node=>({ref:node.ref,pin:String(node.pin),confidence:null,source:null});
+export const generatedNet=net=>net.source!=='net_label'&&!net.metadata?.explicit_name&&
+ /^(?:N\$|N_|N\d{5}(?:_|$)|NET_|SPLIT_|REVIEW_)/.test(net.name);
 
 // Join pin b to pin a's net (two clicks). Different nets merge; the named one survives.
 export function connectPins(circuit,a,b){
@@ -26,9 +28,9 @@ export function connectPins(circuit,a,b){
   return {...circuit,nets:[...circuit.nets,{name:freshName(circuit,'NET'),metadata:{evidence_stale:true,manual:true},confidence:null,source:null,nodes:[manual(a),manual(b)]}]};
  }
  if(ia>=0&&ib>=0){
-  const generated=name=>/^(N\$|N_|NET_|SPLIT_|REVIEW_|N_UNCLAIMED)/.test(name);
-  const [keep,drop]=generated(circuit.nets[ia].name)&&!generated(circuit.nets[ib].name)?[ib,ia]:[ia,ib];
-  const merged=editNetEvidence(circuit,keep,{...circuit.nets[keep],nodes:[...circuit.nets[keep].nodes,...circuit.nets[drop].nodes]});
+  const [keep,drop]=generatedNet(circuit.nets[ia])&&!generatedNet(circuit.nets[ib])?[ib,ia]:[ia,ib];
+  const stale=editNetEvidence(circuit,drop,circuit.nets[drop]);
+  const merged=editNetEvidence(stale,keep,{...circuit.nets[keep],nodes:[...circuit.nets[keep].nodes,...circuit.nets[drop].nodes]});
   return {...merged,nets:merged.nets.filter((_,i)=>i!==drop)};
  }
  const [target,loose]=ia>=0?[ia,b]:[ib,a];
@@ -46,10 +48,11 @@ export function disconnectPin(circuit,ref,pin){
 // (a misread label such as PRAD237 that really is PRAD2).
 export function renameNet(circuit,index,name){
  const clean=String(name).trim();
- if(!validName(clean))return circuit;
+ if(!validName(clean)||!circuit.nets[index]||circuit.nets[index].name===clean)return circuit;
  const other=circuit.nets.findIndex((n,i)=>i!==index&&n.name===clean);
  if(other<0)return editNetEvidence(circuit,index,{...circuit.nets[index],name:clean});
- const merged=editNetEvidence(circuit,other,{...circuit.nets[other],nodes:[...circuit.nets[other].nodes,...circuit.nets[index].nodes]});
+ const stale=editNetEvidence(circuit,index,circuit.nets[index]);
+ const merged=editNetEvidence(stale,other,{...circuit.nets[other],nodes:[...circuit.nets[other].nodes,...circuit.nets[index].nodes]});
  return {...merged,nets:merged.nets.filter((_,i)=>i!==index)};
 }
 
@@ -106,33 +109,79 @@ export function sheetGeometry(circuit,page=1){
  return {pins,wires,parts,bodies};
 }
 
-// Delete one traced wire segment (one click): the net splits wherever the remaining
-// segments no longer connect its pins. Pins that touch no segment stay in the largest part.
-export function deleteWire(circuit,geometry,wireId,tolerance=.35){
- const wire=geometry.wires.find(w=>w.id===wireId);if(!wire||wire.physical==null)return circuit;
- const segments=geometry.wires.filter(w=>w.physical===wire.physical&&w.id!==wireId);
+export function traceGroups(segments,tolerance=.35){
  const near=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])<=tolerance;
  const onSegment=(p,s)=>{const [x0,y0]=s.a,[x1,y1]=s.b,l=Math.hypot(x1-x0,y1-y0);if(!l)return near(p,s.a);
   const t=((p[0]-x0)*(x1-x0)+(p[1]-y0)*(y1-y0))/(l*l);if(t<-.02||t>1.02)return false;
   return Math.abs((p[0]-x0)*(y1-y0)-(p[1]-y0)*(x1-x0))/l<=tolerance;};
- const parent=segments.map((_,i)=>i),find=i=>parent[i]===i?i:(parent[i]=find(parent[i])),join=(i,j)=>{parent[find(i)]=find(j);};
- segments.forEach((s,i)=>segments.forEach((t,j)=>{if(j>i&&(onSegment(s.a,t)||onSegment(s.b,t)||onSegment(t.a,s)||onSegment(t.b,s)))join(i,j);}));
- const pins=geometry.pins.filter(p=>p.physical===wire.physical);
- const index=pins.length?netOfPin(circuit,pins[0].ref,pins[0].pin):-1;if(index<0)return circuit;
- const net=circuit.nets[index],groups=new Map(),loose=[],cut=[];
  const touches=(at,s)=>near(at,s.a)||near(at,s.b)||onSegment(at,s);
+ const parent=segments.map((_,i)=>i);
+ const find=i=>{while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i];}return i;};
+ segments.forEach((s,i)=>{
+  for(let j=i+1;j<segments.length;j++){
+   const t=segments[j];
+   if(touches(s.a,t)||touches(s.b,t)||touches(t.a,s)||touches(t.b,s))parent[find(j)]=find(i);
+  }
+ });
+ return {groupOf:find,groupAt:at=>{
+  const hit=segments.findIndex(s=>touches(at,s));return hit<0?-1:find(hit);
+ },touches};
+}
+
+// A second cut only partitions the island it touches. Pins on other islands
+// and pins without traced geometry follow the surviving net.
+export function deleteWire(circuit,geometry,wireId,tolerance=.35,netIndex){
+ const wire=geometry.wires.find(w=>w.id===wireId);if(!wire||wire.physical==null)return circuit;
+ const rootWires=geometry.wires.filter(w=>w.physical===wire.physical);
+ const before=traceGroups(rootWires,tolerance),island=before.groupOf(rootWires.indexOf(wire));
+ const segments=rootWires.filter((w,i)=>w!==wire&&before.groupOf(i)===island);
+ const {groupAt,touches}=traceGroups(segments,tolerance);
+ const pins=geometry.pins.filter(p=>p.physical===wire.physical&&before.groupAt(p.at)===island);
+ const pinAnchors=new Map(pins.map(p=>[key(p.ref,p.pin),p]));
+ const index=netIndex??circuit.nets.findIndex(net=>net.nodes.some(p=>pinAnchors.has(key(p.ref,p.pin))));
+ if(index<0)return circuit;
+ const net=circuit.nets[index],groups=new Map(),loose=[],cut=[];
  for(const node of net.nodes){
-  const anchor=pins.find(p=>p.ref===node.ref&&p.pin===String(node.pin));
-  const hit=anchor?segments.findIndex(s=>touches(anchor.at,s)):-1;
+  const anchor=pinAnchors.get(key(node.ref,node.pin));
+  const root=anchor?groupAt(anchor.at):-1;
   // A pin fed only by the deleted wire is cut off; one never on a wire (label join) stays.
-  if(hit<0){(anchor&&touches(anchor.at,wire)?cut:loose).push(node);continue;}
-  const root=find(hit);groups.set(root,[...(groups.get(root)||[]),node]);
+  if(root<0){(anchor&&touches(anchor.at,wire)?cut:loose).push(node);continue;}
+  if(!groups.has(root))groups.set(root,[]);
+  groups.get(root).push(node);
  }
  const parts=[...groups.values(),...cut.map(node=>[node])].sort((x,y)=>y.length-x.length);
  if(parts.length<2)return circuit;
- parts[0]=[...parts[0],...loose];
- let next=editNetEvidence(circuit,index,{...net,nodes:parts[0]});
- for(const group of parts.slice(1))next={...next,nets:[...next.nets,{name:freshName(next,'SPLIT'),metadata:{evidence_stale:true,manual:true},confidence:null,source:null,nodes:group.map(manual)}]};
+ const locatedCount=parts.length;
+ // Keep a separately traced branch intact when a manual link joins it to
+ // either side of this cut.
+ const anchors=new Map(geometry.pins.map(p=>[key(p.ref,p.pin),p])),otherTraces=new Map();
+ for(const node of loose){
+  const id=key(node.ref,node.pin),anchor=anchors.get(id);
+  const branch=anchor?.physical==null?id:JSON.stringify([anchor.physical,
+   anchor.physical===wire.physical?before.groupAt(anchor.at):null]);
+  if(!otherTraces.has(branch))otherTraces.set(branch,[]);
+  otherTraces.get(branch).push(node);
+ }
+ parts.push(...otherTraces.values());
+ const byPin=new Map(parts.flatMap((nodes,i)=>nodes.map(p=>[key(p.ref,p.pin),i])));
+ const parents=parts.map((_,i)=>i);
+ const find=i=>parents[i]===i?i:find(parents[i]);
+ for(const {a,b} of circuit.image_metadata?.manual_links||[]){
+  const first=byPin.get(key(a.ref,a.pin)),second=byPin.get(key(b.ref,b.pin));
+  if(first==null||second==null)continue;
+  const left=find(first),right=find(second);
+  parents[Math.max(left,right)]=Math.min(left,right);
+ }
+ const joined=new Map();
+ parts.forEach((nodes,i)=>{
+  const group=find(i),root=group<locatedCount?group:0;
+  if(!joined.has(root))joined.set(root,[]);
+  joined.get(root).push(...nodes);
+ });
+ const [kept,...separated]=joined.values();
+ if(!separated.length)return circuit;
+ let next=editNetEvidence(circuit,index,{...net,nodes:kept});
+ for(const group of separated)next={...next,nets:[...next.nets,{name:freshName(next,'SPLIT'),metadata:{evidence_stale:true,manual:true},confidence:null,source:null,nodes:group.map(manual)}]};
  return next;
 }
 

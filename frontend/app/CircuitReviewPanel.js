@@ -15,13 +15,15 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
  const [circuit,setCircuit]=useState(()=>structuredClone({...initialCircuit,nets:initialCircuit.nets||[]}));
  const [error,setError]=useState(''),[reviewed,setReviewed]=useState(false),[preview,setPreview]=useState(null),[sourceError,setSourceError]=useState('');
  const [tab,setTab]=useState(()=>source?'sheet':'components'),[query,setQuery]=useState(''),[activeNet,setActiveNet]=useState(0);
+ const [sheetMode,setSheetMode]=useState('connect');
  const [showSource,setShowSource]=useState(false),[zoom,setZoom]=useState(1),[target,setTarget]=useState(projectId?'faculty-xml':'kicad');
  const [bulkRefs,setBulkRefs]=useState([]),[bulkValue,setBulkValue]=useState('');
  const [sourceFocused,setSourceFocused]=useState(false),[compareGenerated,setCompareGenerated]=useState(false);
  const [showRegions,setShowRegions]=useState(true),[showICs,setShowICs]=useState(true);
  const [imageSize,setImageSize]=useState(null),[viewportSize,setViewportSize]=useState(null);
  const [sourceDetail,setSourceDetail]=useState(null),[selectedComponent,setSelectedComponent]=useState(null);
- const [raw,setRaw]=useState(''),[rawDirty,setRawDirty]=useState(false),[history,setHistory]=useState([]);
+ const [raw,setRaw]=useState(''),[rawDirty,setRawDirty]=useState(false);
+ const [history,setHistory]=useState([]),[future,setFuture]=useState([]);
  const [sourcePage,setSourcePage]=useState(1),[rasterPreview,setRasterPreview]=useState(null),[hotspotLimit,setHotspotLimit]=useState(50);
  const packageNames=JSON.stringify([...new Set(circuit.components.flatMap(({value,library})=>[value,library]).filter(Boolean))].sort());
  const [packageLimits,setPackageLimits]=useState({});
@@ -78,15 +80,29 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
   }).catch(e=>{if(active)setSourceError(e.message);});
   return()=>{active=false;if(url)URL.revokeObjectURL(url);};
  },[source,request,preview?.type,sourcePage,backupPending]);
- const update=next=>{if(next===circuit)return;changedDraft.current=true;setHistory(h=>[...h.slice(-99),circuit]);setCircuit(next);setReviewed(false);setError('');setSavedMessage('');};
- const undo=()=>{if(!history.length)return;changedDraft.current=true;setCircuit(history.at(-1));setHistory(h=>h.slice(0,-1));setReviewed(false);setError('');setSavedMessage('');};
+ const restore=next=>{changedDraft.current=true;setCircuit(next);setReviewed(false);setError('');setSavedMessage('');};
+ const update=next=>{
+  if(next===circuit)return;
+  setHistory([...history.slice(-99),circuit]);setFuture([]);restore(next);
+ };
+ const undo=()=>{
+  if(!history.length)return;
+  setHistory(history.slice(0,-1));setFuture([...future,circuit]);restore(history.at(-1));
+ };
+ const redo=()=>{
+  if(!future.length)return;
+  setHistory([...history,circuit]);setFuture(future.slice(0,-1));restore(future.at(-1));
+ };
  useEffect(()=>{
   const onKey=e=>{
    if(e.defaultPrevented||busy||rawDirty||e.target.closest?.('input,select,textarea,[contenteditable=true]'))return;
-   if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='z'&&history.length){
-    e.preventDefault();undo();
-   } else if(source&&tab!=='sheet'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&e.key.toLowerCase()==='n'){
+   const key=e.key.toLowerCase();
+   if((e.ctrlKey||e.metaKey)&&!e.altKey){
+    if((key==='y'||(key==='z'&&e.shiftKey))&&future.length){e.preventDefault();redo();}
+    else if(key==='z'&&!e.shiftKey&&history.length){e.preventDefault();undo();}
+   } else if(source&&tab!=='sheet'&&!e.altKey&&!e.repeat&&(key==='n'||key==='v')){
     e.preventDefault();selectTab('sheet');
+    if(key==='v')setSheetMode('nets');
    }
   };
   window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);
@@ -264,7 +280,7 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
      tooltipId={tooltipId} onPointerEnter={cancelDetailHide} onPointerLeave={hideDetail} onSelectPin={selectConnection}/>}
    </aside>}
    <div ref={panel} className={`${styles.panel} ${tab==='connections'?styles.connectionPanel:''}`} hidden={focusSource||inComparison} id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-${tab}`}>
-    {tab==='sheet'&&<QuickFixSheet circuit={circuit} update={update} undo={undo} canUndo={!!history.length&&!rawDirty} sourceUrl={sourceUrl} busy={busy||rawDirty} request={request} page={sourcePage} pages={sourcePages} onPage={setSourcePage} packageLimits={packageLimits} onPart={selectComponent} onNet={name=>{const index=circuit.nets.findIndex(n=>n.name===name);if(index>=0)selectConnection(index);}}/>}
+    {tab==='sheet'&&<QuickFixSheet circuit={circuit} update={update} undo={undo} redo={redo} canUndo={!!history.length} canRedo={!!future.length} initialMode={sheetMode} sourceUrl={sourceUrl} busy={busy||rawDirty} request={request} page={sourcePage} pages={sourcePages} onPage={setSourcePage} packageLimits={packageLimits} onPart={selectComponent} onNet={name=>{const index=circuit.nets.findIndex(n=>n.name===name);if(index>=0)selectConnection(index);}}/>}
     {(tab==='components'||tab==='connections')&&<div className={styles.tools}><label className={styles.search}><span>{tab==='components'?'Find a component':'Find a net or pin'}</span><input aria-label={tab==='components'?'Filter components':'Filter nets'} value={query} placeholder={tab==='components'?'Reference, value or library…':'Net name, U61 or U61:6…'} onChange={e=>setQuery(e.target.value)}/></label><button disabled={busy||rawDirty} onClick={tab==='components'?addComponent:addNet}>{tab==='components'?'+ Add component':'+ Add net'}</button></div>}
     {tab==='components'&&<>
      <form className={styles.bulkValues} onSubmit={applyBulk}>

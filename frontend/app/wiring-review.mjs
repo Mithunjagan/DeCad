@@ -1,5 +1,5 @@
-import {movePin, renameNet, sheetGeometry} from './quick-fix.mjs';
-import {mergeNets} from './review-model.mjs';
+import {connectPins, deleteWire, disconnectPin, generatedNet, movePin, netOfPin, renameNet, sheetGeometry, traceGroups} from './quick-fix.mjs';
+import {mergeNets, splitPin} from './review-model.mjs';
 import {pageGeometry} from './source-net.mjs';
 
 const pinKey = ({ref, pin}) => JSON.stringify([ref, String(pin)]);
@@ -48,6 +48,85 @@ export function netByPhysicalRoot(circuit, pins, meta, page = 1) {
   return roots;
 }
 
+export function wireNetIndexes(geometry, roots, pinNet) {
+  const indexes = new Map();
+  const mixed = new Map();
+  for (const wire of geometry.wires) {
+    const index = roots.get(wire.physical);
+    indexes.set(wire.id, index);
+    if (index !== null && !geometry.cutRoots?.has(wire.physical)) continue;
+    if (!mixed.has(wire.physical)) mixed.set(wire.physical, []);
+    mixed.get(wire.physical).push(wire);
+  }
+  for (const [root, wires] of mixed) {
+    const {groupOf, groupAt} = traceGroups(wires);
+    const owners = new Map();
+    for (const pin of geometry.pins) {
+      if (pin.physical !== root) continue;
+      const index = pinNet(pin), group = groupAt(pin.at);
+      if (index < 0 || group < 0) continue;
+      if (!owners.has(group)) owners.set(group, index);
+      else if (owners.get(group) !== index) owners.set(group, null);
+    }
+    wires.forEach((wire, i) => indexes.set(wire.id, owners.get(groupOf(i))));
+  }
+  return indexes;
+}
+
+export function recordWiringEdit(circuit, next) {
+  if (next === circuit || next.image_metadata?.manual_wiring) return next;
+  return {...next, image_metadata:{...next.image_metadata, manual_wiring:true}};
+}
+
+export function connectSheetPins(circuit, page, a, b) {
+  const next = connectPins(circuit, a, b);
+  if (next === circuit) return circuit;
+  const endpoint = pin => ({ref:pin.ref, pin:String(pin.pin)});
+  const meta = circuit.image_metadata || {};
+  return recordWiringEdit(circuit, {...next, image_metadata:{...meta, manual_links:[...(meta.manual_links || []),
+    {page, a:endpoint(a), b:endpoint(b)}]}});
+}
+
+export function detachSheetPin(circuit, pin, split = false) {
+  const index = netOfPin(circuit, pin.ref, pin.pin);
+  if (index < 0) return circuit;
+  const pinIndex = circuit.nets[index].nodes.findIndex(node => pinKey(node) === pinKey(pin));
+  const next = split ? splitPin(circuit, index, pinIndex) : disconnectPin(circuit, pin.ref, pin.pin);
+  if (next === circuit) return circuit;
+  const meta = next.image_metadata || {};
+  const links = (meta.manual_links || []).filter(link => ![link.a, link.b].some(p => pinKey(p) === pinKey(pin)));
+  let physicalPins = next.physical_pins || [];
+  if (!split) {
+    const open = terminal => ({...terminal, metadata:{...terminal.metadata, manual_disconnect:true}});
+    if (physicalPins.some(p => pinKey(p) === pinKey(pin))) {
+      physicalPins = physicalPins.map(p => pinKey(p) === pinKey(pin) ? open(p) : p);
+    } else {
+      physicalPins = [...physicalPins, open({ref:pin.ref, pin:String(pin.pin)})];
+    }
+  }
+  return recordWiringEdit(circuit, {...next, physical_pins:physicalPins, image_metadata:{...meta, manual_links:links}});
+}
+
+export function hiddenWireIds(circuit, page) {
+  const meta = circuit.image_metadata || {};
+  return new Set([...(meta.deleted_wires || []), ...(meta.deleted_wires_by_page?.[page] || [])]);
+}
+
+export function splitSheetWire(circuit, geometry, page, wireId, index, hideUnsplit = false) {
+  const hidden = hiddenWireIds(circuit, page);
+  if (hidden.has(wireId) || !geometry.wires.some(wire => wire.id === wireId)) return circuit;
+  const visible = geometry.wires.filter(wire => !hidden.has(wire.id));
+  const next = deleteWire(circuit, {...geometry, wires:visible}, wireId, undefined, index);
+  if (next === circuit && !hideUnsplit) return circuit;
+  const meta = next.image_metadata || {}, deleted = meta.deleted_wires_by_page || {};
+  return recordWiringEdit(circuit, {...next, image_metadata:{...meta, deleted_wires_by_page:{...deleted,
+    [page]:[...(deleted[page] || []), wireId]}}});
+}
+
+export function renameSheetNet(circuit, index, name) {
+  return recordWiringEdit(circuit, renameNet(circuit, index, name));
+}
+
 export function mergeLabelPins(circuit, requestedLabel, page = 1) {
   const prefix = pagePrefix(circuit, page);
   const entered = requestedLabel.trim();
@@ -69,7 +148,7 @@ export function mergeLabelPins(circuit, requestedLabel, page = 1) {
     const owner = circuit.nets[index ?? netByRoot.get(pin.physical)];
     const local = owner && sheetNetLabel(circuit, owner.name, page);
     // A trace must not override an explicitly edited net or a different literal name.
-    const inferred = local && !owner.metadata?.evidence_stale && /^(?:N\$|N_|NET_|SPLIT_|REVIEW_)/.test(local);
+    const inferred = local && !owner.metadata?.evidence_stale && generatedNet({...owner, name:local});
     if (owner && !candidates.has(owner) && !inferred) continue;
     if (index === undefined) loose.set(pinKey(pin), pin);
     else candidates.add(owner);
@@ -89,7 +168,7 @@ export function mergeLabelPins(circuit, requestedLabel, page = 1) {
   }
   const destination = preferred && netLabelKey(preferred.name) === label ? preferred.name : name;
   for (const pin of loose.values()) next = movePin(next, pin.ref, pin.pin, destination);
-  return next;
+  return recordWiringEdit(circuit, next);
 }
 
 function segmentDistance([x,y], {a:[ax,ay], b:[bx,by]}) {

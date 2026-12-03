@@ -7,6 +7,35 @@ to work together. Project: this repository's root (`Jrk_DeCad/Schematic2SDN` in 
 
 ### Wiring-max handoff (2026-12-01)
 
+#### Phase 1 diagnosis on the accepted supply-symbol baseline
+
+Re-scored the saved `e2b2f15` runs (`dev/s2-gate` and `dev/s2`) with `blind/tools/wiring_all.py`.
+All eight fixture results, pair categories, and source-coordinate examples matched `dev/s2.wiring.json`.
+The nine wiring scorer tests passed. The formatting identity probe recovered zero pairs on both target sheets.
+
+| Cause | Sample 4 missing / wrong | Sun 2 missing / wrong |
+|---|---:|---:|
+| Same label not merged | 7 / 0 | 0 / 0 |
+| Bus member mapping | 148 / 22 | 0 / 1 |
+| Off-page, connector or power link | 57 / 0 | 165 / 0 |
+| Wire trace or gap | 18 / 0 | 23 / 0 |
+| Junction or crossing | 1 / 44 | 0 / 50 |
+| Pin number | 0 / 5 | 0 / 10 |
+| Wrong or missing reference | 117 / 0 | 274 / 15 |
+| Scorer identity mismatch | 0 / 0 | 0 / 0 |
+| Unresolved | 104 / 29 | 148 / 116 |
+| **Total** | **452 / 100** | **610 / 192** |
+
+Sample 4 moved from 195 to 269 correct pairs out of 721 truth pairs since demo-v0.5 (raw F1 .3881 to .4936).
+The three current missing bus examples are `P1.A18/U29.6` near (5534, 4502), `P1.A23/U1.10` near
+(3596, 4476), and `P1.A24/U1.14` near (2832, 4478), in source pixels. Sun 2 stayed at 37/647
+correct pairs (raw F1 .0845). The saved report gives up to three examples per category and sheet.
+
+Grouping the missed pairs by truth-net name shows why power and references need consideration together.
+The misses include 253/276 on S1 `GND`, 1,343/1,378 on S3 `GND`, and 208/210 on Sun 2 `VCC`
+plus 88/91 on Sun 2 `GND`. These per-net counts include misses attributed to other categories when
+pin or reference evidence takes precedence. No new recognition was run for this diagnosis.
+
 #### Wiring review controls
 
 On `feat/fast-correction`, open Review, Fix on sheet, Nets. The operator can merge two nets from wires, pins or the legend, or enter the label printed on the current sheet to merge its associated pins. Same-named local labels on other pages stay separate. The ordered wiring flags locate singleton nets, labels observed once and wire ends close to another trace.

@@ -11,6 +11,12 @@ test('connect merges two nets and keeps the printed name',()=>{
  assert.equal(out.nets.length,1);assert.equal(out.nets[0].name,'A');assert.equal(out.nets[0].nodes.length,3);
  assert.equal(out.nets[0].confidence,null);assert.deepEqual(circuitErrors(out),[]);assert.equal(base.nets.length,2);
 });
+test('connect keeps a source label when an anonymous traced net was selected first',()=>{
+ const traced={...base,nets:[base.nets[0],{...base.nets[1],name:'N00007_3'}]};
+ assert.equal(connectPins(traced,{ref:'R2',pin:'1'},{ref:'U1',pin:'1'}).nets[0].name,'A');
+ const printed={...traced,nets:[base.nets[0],{...traced.nets[1],name:'N00007',source:'net_label'}]};
+ assert.equal(connectPins(printed,{ref:'R2',pin:'1'},{ref:'U1',pin:'1'}).nets[0].name,'N00007');
+});
 test('connect adds a loose pin or creates a new net for two loose pins',()=>{
  const one=connectPins(base,{ref:'U1',pin:'1'},{ref:'R2',pin:'2'});assert.equal(netOfPin(one,'R2','2'),0);
  const two=connectPins(base,{ref:'U1',pin:'2'},{ref:'R1',pin:'2'});assert.equal(two.nets.length,3);assert.equal(two.nets[2].nodes.length,2);

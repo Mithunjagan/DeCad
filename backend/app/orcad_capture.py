@@ -961,6 +961,8 @@ def launch(dsn):
 def save_to_project(project_dir, name, graph, cache_dir, source=None,*,preserve_connections=False,wiring_mode='wires'):
     """Export, verify and keep the design, rendered preview and status record in the project."""
     from .wire_graph import recover_unlabelled_trees
+    # Source evidence still describes the original sheet after a manual cut or splice.
+    preserve_connections = preserve_connections or graph.get('image_metadata', {}).get('manual_wiring') is True
     if wiring_mode == 'wires' and not preserve_connections:
         graph=recover_unlabelled_trees(graph)
     source_name=graph.get('image_metadata',{}).get('review_source',{}).get('name')
