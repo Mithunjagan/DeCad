@@ -1528,3 +1528,19 @@ textarea, pre, .mono { user-select: text; }
 /* Next.js development overlay (its upgrade "Insight" bubble and panel). The desktop window docks KiCad above the
    page and only knows DeCad dialogs, so the overlay would sit under KiCad. Production builds have no overlay. */
 nextjs-portal {display:none !important}
+
+/* Drag handles: resizable side panels and message box (ResizeHandle.js). */
+@media (min-width:1051px) {
+  .workbench-grid.resizable-grid {grid-template-columns:var(--left-w,240px) minmax(0,1fr) var(--right-w,360px) !important}
+}
+.workbench-grid.resizable-grid {position:relative}
+.resize-handle {position:absolute;z-index:30;touch-action:none;background:transparent;transition:background .15s}
+.resize-handle:hover,.resize-handle:focus-visible,body.is-resizing .resize-handle:active {background:var(--accent-border,#c0703a66);outline:none}
+.resize-x {top:0;bottom:0;width:7px;cursor:col-resize}
+.resize-x.edge-left-panel {left:calc(var(--left-w,240px) - 4px)}
+.resize-x.edge-right-panel {right:calc(var(--right-w,360px) - 4px)}
+.composer-split {position:relative;flex-shrink:0;height:7px;margin:-3px 0;cursor:row-resize}
+.composer-split::after {content:'';position:absolute;left:50%;top:2px;width:36px;height:3px;margin-left:-18px;border-radius:2px;background:var(--line-strong,#ffffff2e)}
+body.is-resizing,body.is-resizing * {user-select:none!important;cursor:inherit}
+.composer-textarea {resize:none}
+@media (max-width:1050px) {.resize-x {display:none}}

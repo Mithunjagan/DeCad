@@ -15,6 +15,7 @@ import useAppearance from './useAppearance';
 import AssistantActivity from './AssistantActivity';
 import SystemMonitor from './SystemMonitor';
 import NetsView from './NetsView';
+import ResizeHandle, {useStoredSize} from './ResizeHandle';
 import {resolveChatRequest,requestErrorSummary} from './chat-request.mjs';
 import {ocrRuntimeLabel} from './ocr-runtime.mjs';
 
@@ -256,6 +257,10 @@ export default function Page() {
   const pendingMessage=useRef(null);
   const chatEnd = useRef(null);
   const assistantInputRef = useRef(null);
+  // Panel sizes the user drags: left and right column widths and the composer height.
+  const [leftWidth, resizeLeft, resetLeft] = useStoredSize('decad.leftWidth', 240, 170, 480);
+  const [rightWidth, resizeRight, resetRight] = useStoredSize('decad.rightWidth', 360, 280, 760);
+  const [composerHeight, resizeComposer, resetComposer] = useStoredSize('decad.composerHeight', 64, 44, 520);
   const fileInputRef = useRef(null);
   const [showTokenModal, setShowTokenModal] = useState(false);
   const [githubTokenInput, setGithubTokenInput] = useState('');
@@ -893,7 +898,9 @@ export default function Page() {
 
       <nav className="mobile-workspace-nav" aria-label="Workspace panels">{[['projects','folder','Projects'],['canvas','circuit','Workspace'],['assistant','spark','Assistant']].map(([view,icon,label])=><button key={view} aria-pressed={mobileView===view} onClick={()=>{setMobileView(view);setFocusMode(false);}}><Icon name={icon} size={16}/>{label}</button>)}</nav>
       {/* 2. WORKBENCH 3-COLUMN BODY */}
-      <div className="workbench-grid">
+      <div className="workbench-grid resizable-grid" style={{'--left-w': `${leftWidth}px`, '--right-w': `${rightWidth}px`}}>
+        <ResizeHandle axis="x" className="edge-left-panel" label="Resize the projects panel" onDrag={resizeLeft} onReset={resetLeft}/>
+        <ResizeHandle axis="x" className="edge-right-panel" label="Resize the assistant panel" onDrag={delta => resizeRight(-delta)} onReset={resetRight}/>
         {/* LEFT COLUMN: PROJECTS, REVISION FILES, LIBRARIES */}
         <aside className="left-nav-sidebar">
           <div className="sidebar-header-row">
@@ -1592,6 +1599,7 @@ export default function Page() {
 
 
           {/* Composer */}
+          <ResizeHandle axis="y" className="composer-split" label="Resize the message box" onDrag={delta => resizeComposer(-delta)} onReset={resetComposer}/>
           <div className="assistant-composer-box">
             <button className="composer-quick-preset-chip" onClick={() => focusAssistant('R1 should be 4.7k')}>
               R1 should be 4.7k
@@ -1614,7 +1622,7 @@ export default function Page() {
             <div className="composer-input-area">
               <textarea
                 ref={assistantInputRef}
-                className="composer-textarea" aria-label="Circuit command"
+                className="composer-textarea" aria-label="Circuit command" style={{height: composerHeight}}
                 placeholder="Describe your next circuit or change…"
                 value={input}
                 onChange={e => setInput(e.target.value)}
