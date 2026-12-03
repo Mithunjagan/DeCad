@@ -1941,13 +1941,22 @@ def ground_symbol_wires(binary, segments, wires, ch):
         start, stop = max(0, round(x - ch)), min(extent, round(end + ch + 1))
         if np.count_nonzero(image[min(rows):max(rows) + 1, start:stop]) > .25 * len(rows) * (stop - start):
             return False
-        # A box edge (IC body, label frame) has straight sides leaving its ends; a ground bar does not.
+        # Three strokes at the bar's ends and middle.
+        u = np.linspace(x, end, 3)
+        for slope in (-.72, -.55, -.40, -.26, .26, .40, .55, .72):
+            columns = np.rint(u[:, None, None] + slope * depth[None, :, None]).astype(int) + tolerance
+            if columns.min() < 0 or columns.max() >= extent:
+                continue
+            support = (image[rows[None, :, None], columns] > 0).any(axis=2)
+            if (support.mean(axis=1) >= .72).all() and support[:, -max(2, len(depth) // 4):].any(axis=1).all():
+                return True
+        # Scanned and hand-drawn hatches are not evenly spaced: strokes anywhere along the bar, three distinct
+        # ones over at least half of it. Text under a box edge (IC body, label frame) looks alike, so the bar
+        # must not have straight sides leaving its ends.
         for side in (x, end):
             columns = np.clip(round(side) + tolerance, 0, extent - 1)
             if (image[rows[:, None], columns[None, :]] > 0).any(axis=1).mean() >= .8:
                 return False
-        # Hand-drawn and scanned hatches are not evenly spaced: look for strokes anywhere along the bar and
-        # require three distinct ones spread over at least half of it.
         u = np.arange(round(x - .2 * ch), round(end + .2 * ch) + 1)
         gap = max(3, round(.25 * ch))
         for slope in (-.72, -.55, -.40, -.26, .26, .40, .55, .72):
