@@ -1958,7 +1958,7 @@ def ground_symbol_wires(binary, segments, wires, ch):
         for (x, y), direction in zip(wire.ends(), (-1, 1)):
             for bar in bars[not wire.horizontal]:
                 dx, dy = (bar.x0 - x, 0) if wire.horizontal else (0, bar.y0 - y)
-                if not -.20 * ch <= (dx + dy) * direction <= .40 * ch:
+                if not -.40 * ch <= (dx + dy) * direction <= .40 * ch:   # traced wire may run into the hatches
                     continue
                 lo, hi, across = (bar.y0, bar.y1, y) if wire.horizontal else (bar.x0, bar.x1, x)
                 span = hi - lo
