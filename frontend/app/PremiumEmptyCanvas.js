@@ -1,5 +1,4 @@
 'use client';
-import {useEffect,useRef} from 'react';
 import DeCadMark from './DeCadMark';
 import './premium-empty.css';
 
@@ -33,16 +32,7 @@ function CircuitStudy(){
 }
 
 export default function PremiumEmptyCanvas({hasProject,onCreate,onImport,onPrompt}){
- const surface=useRef(null),frame=useRef(0),motion=useRef(false);
- useEffect(()=>{const query=matchMedia('(prefers-reduced-motion: reduce)');const update=()=>{motion.current=!query.matches;if(query.matches){cancelAnimationFrame(frame.current);surface.current?.style.setProperty('--drift-x','0px');surface.current?.style.setProperty('--drift-y','0px');}};update();query.addEventListener('change',update);
-  return()=>{query.removeEventListener('change',update);cancelAnimationFrame(frame.current);};},[]);
- const move=e=>{
-  if(!motion.current||e.pointerType!=='mouse')return;
-  const bounds=e.currentTarget.getBoundingClientRect(),x=(e.clientX-bounds.left)/bounds.width-.5,y=(e.clientY-bounds.top)/bounds.height-.5;
-  cancelAnimationFrame(frame.current);frame.current=requestAnimationFrame(()=>{const el=surface.current;if(!el||!motion.current)return;el.style.setProperty('--drift-x',`${x*7}px`);el.style.setProperty('--drift-y',`${y*5}px`);});
- };
- const reset=()=>{cancelAnimationFrame(frame.current);const el=surface.current;if(el){el.style.setProperty('--drift-x','0px');el.style.setProperty('--drift-y','0px');}};
- return <div ref={surface} className="studio-empty premium-empty" onPointerMove={move} onPointerLeave={reset}>
+ return <div className="studio-empty premium-empty">
   <div className="empty-atmosphere" aria-hidden="true"/>
   <div className="empty-composition">
    <div className="empty-signature hero-reveal" style={{'--reveal-delay':'0ms'}}><DeCadMark size={42}/><span>DeCad<span className="brand-period">.</span><small>THE CIRCUIT DESIGN WORKBENCH</small></span></div>

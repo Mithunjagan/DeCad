@@ -74,6 +74,21 @@ if (-not (Test-Port 3100)) {
  }
  if (-not $ready) { throw 'The web app stopped after starting. Inspect backend/.state/frontend.log, then run start-native.ps1 again.' }
 }
+# Open the DeCad desktop window: the workbench with the real, editable KiCad editor docked in the centre.
+# DECAD_BROWSER=1 (or a missing desktop runtime) opens the browser app window instead.
+$desktopHost = Join-Path $PSScriptRoot 'desktop\native_host.py'
+$pythonw = Join-Path $PSScriptRoot 'backend\.venv\Scripts\pythonw.exe'
+$eeschema = "$kicad\bin\eeschema.exe"
+if ($env:DECAD_BROWSER -ne '1' -and (Test-Path $desktopHost) -and (Test-Path $pythonw) -and (Test-Path $eeschema)) {
+ $running = @(Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" | Where-Object { $_.CommandLine -match 'native_host\.py' })
+ if ($running.Count) { Write-Host 'The DeCad desktop window is already open.'; exit }
+ $workspace = Join-Path $PSScriptRoot 'backend\workspaces\local'
+ New-Item -ItemType Directory -Force $workspace | Out-Null
+ Start-Process -FilePath $pythonw -WorkingDirectory $PSScriptRoot -ArgumentList @(
+  "`"$desktopHost`"", '--root', "`"$workspace`"", '--state', "`"$(Join-Path $PSScriptRoot 'backend\.state')`"",
+  '--eeschema', "`"$eeschema`"", '--local-login')
+ exit
+}
 # Open DeCad in its own app window (no tabs or address bar), like an installed web app.
 $browser = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 if ($browser) { Start-Process -FilePath $browser -ArgumentList "--app=$url", '--window-size=1500,950' } else { Start-Process $url }
