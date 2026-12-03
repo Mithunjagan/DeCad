@@ -1941,6 +1941,11 @@ def ground_symbol_wires(binary, segments, wires, ch):
         start, stop = max(0, round(x - ch)), min(extent, round(end + ch + 1))
         if np.count_nonzero(image[min(rows):max(rows) + 1, start:stop]) > .25 * len(rows) * (stop - start):
             return False
+        # A box edge (IC body, label frame) has straight sides leaving its ends; a ground bar does not.
+        for side in (x, end):
+            columns = np.clip(round(side) + tolerance, 0, extent - 1)
+            if (image[rows[:, None], columns[None, :]] > 0).any(axis=1).mean() >= .8:
+                return False
         # Hand-drawn and scanned hatches are not evenly spaced: look for strokes anywhere along the bar and
         # require three distinct ones spread over at least half of it.
         u = np.arange(round(x - .2 * ch), round(end + .2 * ch) + 1)
