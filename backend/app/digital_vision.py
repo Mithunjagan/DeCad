@@ -6,11 +6,12 @@ pin number) -> nets (wire connectivity, net labels, connector pins) -> pinout ch
 installed OrCAD part libraries. Every uncertain decision is reported as a warning for review.
 """
 from __future__ import annotations
-import math, re
-from collections import Counter
+import math, os, re
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 import cv2
 import numpy as np
+from .bus_members import apply_declared_bus_names, expand_bus_range, explicit_bus_member
 from .ocr_progress import emit as report_progress
 
 _OCR = None
@@ -1366,6 +1367,10 @@ def label_vocabulary(toks, strip_readings=()):
         m = BUS_RE.match(text)
         if m and int(m.group(3)) <= 64 and int(m.group(2)) <= int(m.group(3)):
             vocab.update(f'{m.group(1)}{k}' for k in range(int(m.group(2)), int(m.group(3)) + 1)); continue
+        members = expand_bus_range(text)
+        if members:
+            vocab.update(members)
+            continue
         m = re.match(r'^([A-Z0-9]{0,8}[A-Z])(\d{1,2})$', canonical_label(text))
         if m and len(m.group(1)) >= 2:
             fam.setdefault(m.group(1), set()).add(int(m.group(2)))
@@ -1411,6 +1416,8 @@ def canonical_label(text):
 
 
 def normalize_pin_label(text):
+    if (member := explicit_bus_member(text)) is not None:
+        return member
     text = text.upper().strip('<>[]()=_. ')
     # Preserve a leading glyph that belongs to the signal prefix, rather than dropping it.
     if re.match(r'^1[A-Z]{2}', text):text = 'I' + text[1:]
@@ -1479,6 +1486,9 @@ def snap_label(text, vocab):
 
 
 def strip_label_options(readings, vocab):
+    explicit = list(dict.fromkeys(member for text in readings if (member := explicit_bus_member(text))))
+    if len(explicit) == 1:
+        return explicit
     raw = [normalize_pin_label(s) for s in readings]
     indexed = lambda s: bool(re.fullmatch(r'[A-Z]{2,12}\d{1,2}', s))
     literal = list(dict.fromkeys(s for s in raw if s in vocab and indexed(s)))
@@ -1790,6 +1800,273 @@ def part_prefix(text):
     return 'IDT' + m.group(1) if m else text
 
 
+CONN_TAIL_RE = re.compile(r'(.*?)[^A-Z0-9]*(?:P[1I!L|:]?|[1I!L|:])?[-_.:=]*([A-D8B])([0-9OSIL]{1,2})')
+
+
+def split_connector_rows(toks, ch):
+    """The pins of one connector are printed in one aligned column ("P1-A24" above "P1-B24" ...). A token whose
+    right edge sits on that column and ends in a pin code is that connector's pin; its leading text is the signal
+    label printed on the same row ("INST20 > P1-A24" read as one token, the P or the 1 lost)."""
+    columns = {}
+    for t in toks:
+        m = CONN_RE.fullmatch(t.text.upper().strip('=<>-_. '))
+        if m and not t.vertical:
+            columns.setdefault(m.group(1), []).append(t)
+    columns = {c: m for c, m in columns.items() if len(m) >= 3}
+    if not columns:
+        return toks
+    out = []
+    for t in toks:
+        u = t.text.upper()
+        m = None if t.vertical or CONN_RE.search(u) else CONN_TAIL_RE.fullmatch(u)
+        conn = next((c for c, members in columns.items() if m
+                     and abs(t.x1 - float(np.median([s.x1 for s in members]))) <= 1.5 * ch
+                     and min(s.y0 for s in members) - 2 * ch <= t.cy <= max(s.y1 for s in members) + 2 * ch), None)
+        if not conn:
+            out.append(t)
+            continue
+        pin = m.group(2).replace('8', 'B') + m.group(3).translate(str.maketrans('OSIL', '0511'))
+        label = re.sub(r'[^A-Z0-9]+$', '', m.group(1))
+        cut = int(t.x0 + len(m.group(1)) / max(1, len(u)) * (t.x1 - t.x0))
+        if len(label) >= 3 and re.search(r'[A-Z]', label):
+            out.append(Token(label, t.conf, t.x0, t.y0, cut, t.y1))
+        else:
+            cut = t.x0
+        out.append(Token(f'{conn}-{pin}', t.conf, cut, t.y0, t.x1, t.y1))
+    return out
+
+
+def connector_row_labels(conn_tokens, nodes, labels, vocab, ch):
+    """A connector pin printed inline with its signal ("ADDA15 > P2-B20"): the net label on the same text row,
+    right beside the pin text (an arrow's width at most), names that pin's net."""
+    found = {}
+    for key, t in conn_tokens.items():
+        if key not in nodes:
+            continue
+        near = []
+        for tl, name in labels:
+            if tl is t or tl.vertical or abs(tl.cy - t.cy) > 0.5 * ch:
+                continue
+            gap = max(tl.x0 - t.x1, t.x0 - tl.x1, 0)
+            if gap <= 4 * ch and re.fullmatch(r'[A-Z0-9_+\-./:\[\]]{2,40}', name):
+                near.append((gap, name))
+        if near:
+            found[key] = snap_label(min(near)[1], vocab)
+    return found
+
+
+def join_connector_end_labels(graph):
+    """Reuse a connector's inline label on an unambiguous facing signal stub."""
+    meta = graph.get('image_metadata', {})
+    ch = meta.get('character_height', 40)
+    nets = {n['name']: n for n in graph['nets']}
+    by_pin = {(p['ref'], str(p['pin'])): n for n, net in nets.items() for p in net['nodes']}
+    connector_refs = {c['ref'] for c in graph['components'] if c['value'] == 'CONNECTOR'}
+    anchors = defaultdict(list)
+    for p in meta.get('pin_anchors', ()):
+        key = (p['ref'], str(p['pin']))
+        if key in by_pin and p.get('wire') is not None:
+            anchors[p['wire']].append((p, by_pin[key]))
+    labels = meta.get('external_labels', ())
+    labelled = {label['wire'] for label in labels if label.get('wire') is not None}
+    stubs = []
+    for wire in meta.get('wires', ()):
+        wire_id = wire['id']
+        if wire.get('bus') or wire_id in labelled or len(anchors[wire_id]) != 1:
+            continue
+        anchor, name = anchors[wire_id][0]
+        if len(nets[name]['nodes']) != 1 or not re.fullmatch(r'N\d{5}(?:_\d+)?', name):
+            continue
+        a,b = wire['p0'], wire['p1']
+        horizontal = a[1] == b[1]
+        if not horizontal and a[0] != b[0]:
+            continue
+        axis = 0 if horizontal else 1
+        pin = anchor['x' if horizontal else 'y']
+        near, end = (a,b) if abs(a[axis]-pin) <= abs(b[axis]-pin) else (b,a)
+        if abs(near[axis]-pin) <= .45 * ch and abs(end[axis]-near[axis]) >= ch:
+            stubs.append((name, horizontal, near[axis], end[axis], end[1-axis]))
+    claims = defaultdict(set)
+    for label in labels:
+        name = label['text']
+        if label.get('confidence', 0) < .75 or name not in nets or re.fullmatch(r'N\d{5}(?:_\d+)?', name):
+            continue
+        candidates = [p for p, owner in anchors.get(label.get('wire'), ())
+                      if name == owner and p['ref'] in connector_refs]
+        if len(candidates) != 1:
+            continue
+        port = candidates[0]
+        x0,y0,x1,y1 = label['bbox']
+        horizontal = not label.get('vertical', False)
+        lo, hi, row, port_axis, port_row = (x0, x1, (y0+y1)/2, port['x'], port['y']) if horizontal else (y0, y1, (x0+x1)/2, port['y'], port['x'])
+        if abs(row-port_row) > .4 * ch or not lo - ch <= port_axis <= hi + ch:
+            continue
+        hits = set()
+        for old, at_horizontal, inside, end, across in stubs:
+            if at_horizontal != horizontal or abs(across-port_row) > .3 * ch:
+                continue
+            if ((0 <= lo-end <= .65*ch and inside < end and port_axis >= lo + ch) or
+                    (0 <= end-hi <= .65*ch and inside > end and port_axis <= hi - ch)):
+                hits.add(old)
+        if len(hits) == 1:
+            claims[hits.pop()].add(name)
+    actions = {old: next(iter(names)) for old, names in claims.items() if len(names) == 1}
+    if not actions:
+        return graph
+    for old, name in actions.items():
+        nets[name] = {**nets[name], 'nodes': nets[name]['nodes'] + nets[old]['nodes']}
+    warnings = [*graph.get('warnings', ()), f'{len(actions)} facing wire stubs share their connector labels. Check them.']
+    return {**graph, 'nets': [net for name, net in nets.items() if name not in actions], 'warnings': warnings}
+
+
+def ground_symbol_wires(binary, segments, wires, ch):
+    """Find wire ends capped by the three diagonal strokes of a chassis ground."""
+    height, width = binary.shape
+    bars = {True: [], False: []}
+    for s in segments:
+        length = max(s.x1 - s.x0, s.y1 - s.y0)
+        if 1.15 * ch <= length <= 4 * ch and s.thick <= .35 * ch:
+            bars[s.horizontal].append(s)
+
+    def hatched(bar, direction):
+        x, y = (bar.x0, bar.y0) if bar.horizontal else (bar.y0, bar.x0)
+        end = bar.x1 if bar.horizontal else bar.y1
+        image = binary if bar.horizontal else binary.T
+        u = np.linspace(x, end, 3)
+        depth = np.arange(max(2, round(.22 * ch)), max(3, round(.86 * ch)))
+        rows = y + direction * depth
+        if rows.min() < 0 or rows.max() >= (height if bar.horizontal else width):
+            return False
+        extent = width if bar.horizontal else height
+        tolerance = np.arange(-max(1, round(.09 * ch)), max(1, round(.09 * ch)) + 1)
+        start, stop = max(0, round(x - ch)), min(extent, round(end + ch + 1))
+        if np.count_nonzero(image[min(rows):max(rows) + 1, start:stop]) > .25 * len(rows) * (stop - start):
+            return False
+        for slope in (-.72, -.55, -.40, -.26, .26, .40, .55, .72):
+            columns = np.rint(u[:, None, None] + slope * depth[None, :, None]).astype(int) + tolerance
+            if columns.min() < 0 or columns.max() >= extent:
+                continue
+            support = (image[rows[None, :, None], columns] > 0).any(axis=2)
+            if (support.mean(axis=1) >= .72).all() and support[:, -max(2, len(depth) // 4):].any(axis=1).all():
+                return True
+        return False
+
+    found = {}
+    for i, wire in enumerate(wires):
+        if wire.bus:
+            continue
+        for (x, y), direction in zip(wire.ends(), (-1, 1)):
+            for bar in bars[not wire.horizontal]:
+                dx, dy = (bar.x0 - x, 0) if wire.horizontal else (0, bar.y0 - y)
+                if not -.20 * ch <= (dx + dy) * direction <= .40 * ch:
+                    continue
+                lo, hi, across = (bar.y0, bar.y1, y) if wire.horizontal else (bar.x0, bar.x1, x)
+                span = hi - lo
+                if lo + .31 * span <= across <= hi - .31 * span and hatched(bar, direction):
+                    found[i] = (x + dx, y + dy, span)
+                    break
+    return found
+
+
+SUPPLY_ALIASES = {'GROUND': 'GND'}
+SUPPLY_RE = re.compile(r'[+-]?\d+(?:\.\d+)?V\d*|[+-]?V(?:CC|DD|EE|SS|BB)\d*|A?GND|DGND|VREF')
+
+
+def join_supply_symbols(graph, tokens, ch):
+    """Supply symbols are global nets. An unnamed net joins +5V / GND / VCC ... when one of its terminals
+    points straight at that supply's label (the symbol's arrow, bar or circle lies between them): along the
+    lead, beyond its end, within four character heights. Two-terminal passives qualify; an IC pin only when
+    its package's catalog facts mark it a power pin. "+5" read without its V counts only when the sheet
+    prints "+5V" elsewhere."""
+    printed = {t.text.upper() for t in tokens if SUPPLY_RE.fullmatch(t.text.upper())}
+    supplies = []
+    for t in tokens:
+        u = t.text.upper().strip('<>[]()=_.')
+        u = SUPPLY_ALIASES.get(u, u)
+        m = re.fullmatch(r'\+(\d{1,2})[VY]?', u)     # "+5", "+5Y": the V lost or misread
+        if m and f'+{m.group(1)}V' in printed:
+            u = f'+{m.group(1)}V'
+        if SUPPLY_RE.fullmatch(u):
+            supplies.append((u, t))
+    if not supplies:
+        return graph
+    from .wire_graph import power_pin_numbers
+    power = power_pin_numbers({c['ref']: c['value'] for c in graph['components']})
+    meta = graph.get('image_metadata', {})
+    anchors = {(a['ref'], str(a['pin'])): a for a in meta.get('pin_anchors') or []}
+    wires = {w['id']: w for w in meta.get('wires') or []}
+    labelled_ends = []                    # (x, y, supply) at both ends of each wire carrying a supply label
+    for lab in meta.get('external_labels') or []:
+        name = lab['text'].upper()
+        w = wires.get(lab.get('wire'))
+        if w is not None and SUPPLY_RE.fullmatch(name):
+            labelled_ends += [(w['p0'][0], w['p0'][1], name), (w['p1'][0], w['p1'][1], name)]
+    renames = {}
+    for net in graph['nets']:
+        if not re.match(r'N(\d|_)', net['name']):
+            continue
+        targets = set()
+        for node in net['nodes']:
+            ref, pin = node['ref'], str(node['pin'])
+            a = anchors.get((ref, pin))
+            if not a:
+                continue
+            if not (re.sub(r'\d.*', '', ref) in PASSIVE and pin in ('1', '2') or pin in power.get(ref, set())):
+                continue
+            best = None
+            for x, y, name in labelled_ends:      # the terminal ends the wire the supply label sits on
+                if math.hypot(x - a['x'], y - a['y']) <= 0.6 * ch:
+                    best = (0, name)
+            # Leads without a recorded direction (provisional stubs) look along both axes.
+            directions = [a['direction'][:2]] if a.get('direction') else [(1, 0), (-1, 0), (0, 1), (0, -1)]
+            for name, t in supplies:
+                for dx, dy in directions:
+                    vx, vy = t.cx - a['x'], t.cy - a['y']
+                    along, across = vx * dx + vy * dy, abs(vx * dy - vy * dx)
+                    half = (abs(dx) * (t.x1 - t.x0) + abs(dy) * (t.y1 - t.y0)) / 2
+                    if along > 0 and along - half <= 4 * ch and across <= ch and (best is None or along < best[0]):
+                        best = (along, name)
+            if best:
+                targets.add(best[1])
+        if len(targets) == 1:
+            renames[id(net)] = next(iter(targets))
+    if not renames:
+        return graph
+    merged, order = {}, []
+    for net in graph['nets']:
+        name = renames.get(id(net), net['name'])
+        if name not in merged:
+            merged[name] = {**net, 'name': name, 'nodes': []}
+            order.append(name)
+        merged[name]['nodes'] += net['nodes']
+    graph['nets'] = [merged[n] for n in order]
+    graph.setdefault('warnings', []).append(f'{len(renames)} unnamed terminals joined the supply nets their symbols name '
+                                            f'({", ".join(sorted(set(renames.values())))}). Check them.')
+    return graph
+
+
+def label_at_wire_end(t, name, wires, ch):
+    """A net label (flag) printed at the END of a wire names that wire: the wire runs in the label's
+    reading direction, on its centre line, and stops at the label's short side. Supply names (+5V, GND)
+    sit a symbol's width beyond the wire end (arrow, bar or circle). Returns (gap, wire index) or None."""
+    reach = 2.5 * ch if SUPPLY_RE.fullmatch(name) else 1.0 * ch
+    best = None
+    for i, s in enumerate(wires):
+        if s.bus:
+            continue
+        if not t.vertical and s.horizontal and abs(s.y0 - t.cy) <= 0.4 * ch:
+            gap = min(abs(s.x0 - t.x1) if s.x0 >= t.x1 - 0.3 * ch else math.inf,
+                      abs(t.x0 - s.x1) if s.x1 <= t.x0 + 0.3 * ch else math.inf)
+        elif t.vertical and not s.horizontal and abs(s.x0 - t.cx) <= 0.4 * ch:
+            gap = min(abs(s.y0 - t.y1) if s.y0 >= t.y1 - 0.3 * ch else math.inf,
+                      abs(t.y0 - s.y1) if s.y1 <= t.y0 + 0.3 * ch else math.inf)
+        else:
+            continue
+        if gap <= reach and (best is None or gap < best[0]):
+            best = (gap, i)
+    return best
+
+
 def choose_wire_label(readings, wire):
     """Most-supported label, with reproducible geometry-based tie breaking.
 
@@ -2037,6 +2314,8 @@ def recognize(page, toks):
     caption_tokens = [Token(t.text, t.conf, t.x0, t.y0, t.x1, t.y1, t.vertical) for t in toks]
     refs, parts, numbers, conns, labels = [], [], [], [], []
     printed = {t.text.upper() for t in toks if PART_RE.match(t.text.upper()) and t.text.upper().startswith('74')}
+    if os.getenv('S2SDN_CONNECTOR_ROWS', 'on') != 'off':
+        toks = split_connector_rows(toks, ch)
     for t in toks:
         t.text = same_family(part_prefix(t.text), printed)
         r = normalize_ref(t.text)
@@ -2051,6 +2330,10 @@ def recognize(page, toks):
                 t.text, t.conf, r = r2, again[1], r2
         # MCU functions or adjacent grid coordinates can share the OCR token.
         # A literal dotted port followed by that annotation is still a label.
+        member = explicit_bus_member(t.text)
+        if member is not None and not any(_inside(b, t.cx, t.cy) for b in bxs):
+            labels.append((t, member))
+            continue
         if GPIO_PORT_RE.fullmatch(t.text.upper()):
             labels.append((t,t.text.upper()))
             continue
@@ -2405,7 +2688,9 @@ def recognize(page, toks):
         used_ends.add(k)
 
     # Connector pins ("P2-B12"): the closest unused free wire end.
+    conn_tokens = {}
     for t, conn, pin in conns:
+        conn_tokens.setdefault((conn, pin), t)
         best = None
         for k, (i, x, y, _) in enumerate(free):
             if k in used_ends:
@@ -2426,10 +2711,12 @@ def recognize(page, toks):
     # Net labels: text lying on/along a wire names that wire's net.
     names, seg_names, seg_readings = {}, {}, {}
     external_labels=[]
+    end_labels = []                       # (token, name, index) of labels touching no wire along their length
     for t, name in labels:
         if not re.fullmatch(r'[A-Z0-9_+\-./:\[\]]{2,40}', name):
             continue
-        name = snap_label(name, vocab)
+        name = explicit_bus_member(t.text) or snap_label(name, vocab)
+        name = SUPPLY_ALIASES.get(name, name)
         best = None
         # Printed labels rest on their wire: the baseline (bottom of horizontal text, right side of
         # text rotated to read upward) touches the line, and the wire runs along the label.
@@ -2454,6 +2741,8 @@ def recognize(page, toks):
                 d = s.dist(t.cx, t.cy) - (t.y1 - t.y0) / 2 if s.horizontal else s.dist(t.cx, t.cy) - (t.x1 - t.x0) / 2
                 if d <= ch * 0.8 and (best is None or d < best[0]):
                     best = (d, i)
+        if best is None:
+            end_labels.append((t, name, len(external_labels)))
         if best:
             names.setdefault(dsu.find(best[1]), []).append(name)
             seg_names.setdefault(best[1], []).append(name)
@@ -2461,6 +2750,38 @@ def recognize(page, toks):
         external_labels.append({'text':name,'bbox':[t.x0,t.y0,t.x1,t.y1],
                                 'vertical':t.vertical,'confidence':t.conf,'role':'external_net_label',
                                 'wire':best[1] if best else None})
+    # Second pass: a label printed at the END of a wire (flag) names a wire group that carries no label yet.
+    # Two different flags on one group are ambiguous and both stay unattached.
+    if os.getenv('S2SDN_WIRE_END_LABELS', 'on') != 'off':
+        claims = {}
+        for t, name, k in end_labels:
+            hit = label_at_wire_end(t, name, wires, ch)
+            if hit and not names.get(dsu.find(hit[1])):
+                claims.setdefault(dsu.find(hit[1]), []).append((hit[1], name, t, k))
+        for root, found in claims.items():
+            if len({name for _, name, _, _ in found}) != 1:
+                continue
+            for i, name, t, k in found:
+                names.setdefault(root, []).append(name)
+                seg_names.setdefault(i, []).append(name)
+                seg_readings.setdefault(i, []).append((name, t))
+                external_labels[k]['wire'] = i
+
+    if os.getenv('S2SDN_GROUND_SYMBOLS', 'on') != 'off':
+        grounds = ground_symbol_wires(page.binary, segs, wires, ch)
+        grounded = 0
+        for i, (x, y, span) in grounds.items():
+            root = dsu.find(i)
+            if set(names.get(root, ())) - {'GND'} or strip_labels.get(i) not in (None, 'GND'):
+                continue
+            mark = Token('GND', .9, round(x - span / 2), round(y - .3 * ch),
+                         round(x + span / 2), round(y + .3 * ch), not wires[i].horizontal)
+            names.setdefault(root, []).append('GND')
+            seg_names.setdefault(i, []).append('GND')
+            seg_readings.setdefault(i, []).append(('GND', mark))
+            grounded += 1
+        if grounded:
+            warnings.append(f'{grounded} chassis ground symbols at wire ends identify GND. Check them.')
 
     from .symbol_barriers import capacitor_pin_labels
     dc_names,dc_audit=capacitor_pin_labels(page,wires,dsu,node_locations,external_labels,caption_tokens,bxs,dot_points,ch)
@@ -2521,6 +2842,7 @@ def recognize(page, toks):
     # a known package. An UNKNOWN IC's text/guessed number is not a power port.
     from .wire_graph import power_pin_numbers
     power_pins=power_pin_numbers(components) if enabled() else {}
+    row_labels = connector_row_labels(conn_tokens, nodes, labels, vocab, ch)         if os.getenv('S2SDN_CONNECTOR_ROWS', 'on') != 'off' else {}
     nets = {}
     for (ref, pin), i in nodes.items():
         root = pin_roots.get((ref,pin),dsu.find(i))
@@ -2529,11 +2851,14 @@ def recognize(page, toks):
         own = [direct] if direct else [name for name,_ in readings]
         group = set(names.get(root, []))
         if own:name = direct if direct else choose_wire_label(readings, wires[i])
+        elif (ref, pin) in row_labels:name = row_labels[(ref, pin)]
         elif len(group) == 1:name = next(iter(group))
         elif group:name = f'N{root:05d}_{i}'           # unlabeled stub on a multi-signal bus: its own net
         else:name = f'N{root:05d}'
+        name = SUPPLY_ALIASES.get(name, name)
         if name in ('GND','AGND','DGND') and (ref,pin) in dc_names:name=dc_names[ref,pin]
-        if enabled() and re.fullmatch(r'\+\d+(?:\.\d+)?V\d*',name) and pin not in power_pins.get(ref,set()):
+        if enabled() and re.fullmatch(r'\+\d+(?:\.\d+)?V\d*',name) and pin not in power_pins.get(ref,set()) \
+                and not (re.sub(r'\d.*','',ref) in PASSIVE and pin in ('1','2')):   # a resistor/capacitor may tie to a rail
             name=f'N{root:05d}_{ref}_{pin}'
         if name.upper() in ('NC','N/C','UNKNOWN','UNCONNECTED'):
             name=f'N{root:05d}_{ref}_{pin}'  # no-connect markers never define a shared net
@@ -2677,6 +3002,8 @@ def extract(path, cache_dir=None):
         from .provisional_terminals import complete_zero_pin_components
         complete_zero_pin_components(graph,getattr(page,'recovery_tokens',analog_tokens),
             lambda box:page.gray[box[1]:box[3],box[0]:box[2]],graph['image_metadata'].get('character_height',40.))
+        if os.getenv('S2SDN_SUPPLY_SYMBOLS', 'on') != 'off':
+            graph = join_supply_symbols(graph, analog_tokens, graph['image_metadata'].get('character_height', 40.))
         warnings.extend(graph.pop('warnings',[]))
     if enabled() and (not graph['components'] or all(re.fullmatch(r'[RCV]\d+',component['ref']) for component in graph['components'])):
         # Keep simple-device recognition available in the common pipeline.
@@ -2715,4 +3042,10 @@ def extract(path, cache_dir=None):
         raise ValueError('no part references with part numbers were readable. ' + ' '.join(page.notes))
     warnings.insert(0, f"Recognized {len(graph['components'])} parts and {sum(len(n['nodes']) for n in nets)} pin connections "
                        f"in {len(nets)} nets. Check them against the source before generating the design.")
-    return Circuit.from_image_graph({**graph, 'nets': nets, 'warnings': warnings})
+    circuit = Circuit.from_image_graph({**graph, 'nets': nets, 'warnings': warnings})
+    if not enabled():
+        return circuit
+    observed = circuit.model_dump()
+    with_connectors = join_connector_end_labels(observed)
+    mapped = apply_declared_bus_names(with_connectors, analog_tokens)
+    return circuit if mapped is observed else Circuit.model_validate(mapped)

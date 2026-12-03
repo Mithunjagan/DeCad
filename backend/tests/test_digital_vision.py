@@ -35,6 +35,53 @@ def test_segment_distance_and_bridge():
     assert [(m.x0, m.x1) for m in merged] == [(0, 200), (400, 500)]
 
 
+def test_inline_connector_label_joins_one_facing_unlabelled_stub():
+    port = {'ref': 'J1', 'pin': '3'}
+    signal = {'ref': 'U1', 'pin': '7'}
+    nearby = {'ref': 'U2', 'pin': '2'}
+    graph = {
+        'components': [{'ref': 'J1', 'value': 'CONNECTOR'}],
+        'nets': [{'name': name, 'nodes': [pin]} for name, pin in
+                 [('SYNC', port), ('N00010', signal), ('N00011', nearby)]],
+        'image_metadata': {
+            'character_height': 20,
+            'pin_anchors': [{**pin, 'wire': i, 'x': x, 'y': y} for i, (pin, x, y) in
+                            enumerate([(port, 210, 100), (signal, 20, 100), (nearby, 20, 115)])],
+            'wires': [{'id': i, 'p0': [x, y], 'p1': [right, y]} for i, (x, y, right) in
+                      enumerate([(210, 100, 264), (20, 100, 122), (20, 115, 122)])],
+            'external_labels': [{'text': 'SYNC', 'bbox': [130, 90, 230, 110], 'confidence': .95, 'wire': 0}],
+        },
+    }
+    joined = dv.join_connector_end_labels(graph)
+    assert [(n['name'], n['nodes']) for n in joined['nets']] == [('SYNC', [port, signal]), ('N00011', [nearby])]
+
+    graph['image_metadata']['wires'][2]['p0'][1] = 104
+    graph['image_metadata']['wires'][2]['p1'][1] = 104
+    graph['image_metadata']['pin_anchors'][2]['y'] = 104
+    assert dv.join_connector_end_labels(graph) is graph
+
+
+def test_ground_symbol_requires_three_parallel_hatches_on_wire_end():
+    import cv2
+
+    mask = np.zeros((180, 240), np.uint8)
+    ground = dv.Seg(30, 96, 90, 96, 3, True)
+    elbow = dv.Seg(150, 96, 210, 96, 3, True)
+    leads = [dv.Seg(x, 20, x, 96, 3, False) for x in (60, 180)]
+    for line in (*leads, ground, elbow):
+        cv2.line(mask, *line.ends(), 255, 3)
+    for x in (30, 60, 90):
+        cv2.line(mask, (x, 96), (x - 15, 130), 255, 2)
+    cv2.line(mask, (180, 96), (165, 130), 255, 2)
+
+    assert dv.ground_symbol_wires(mask, [ground, elbow], leads, 36) == {0: (60, 96, 60)}
+    turned = np.ascontiguousarray(mask.T)
+    transpose = lambda s: dv.Seg(s.y0, s.x0, s.y1, s.x1, s.thick, not s.horizontal)
+    assert dv.ground_symbol_wires(turned, list(map(transpose, [ground, elbow])), list(map(transpose, leads)), 36) == {
+        0: (96, 60, 60),
+    }
+
+
 def test_connector_pins_map_din96_rows():
     assert oc.connector_package(['B12', 'C5']) == ('Connector.olb', 'DIN96')
     assert oc.connector_package(['22', '40']) == ('Connector.olb', 'CON40A')
@@ -66,6 +113,35 @@ def test_tied_vertical_wire_labels_use_the_right_edge():
     left = ('BUS7', dv.Token('BUS7', .85, 80, 120, 102, 160, True))
     right = ('BUS6', dv.Token('BUS6', .99, 100, 120, 120, 160, True))
     assert dv.choose_wire_label([right, left], wire) == 'BUS7'
+
+
+def test_literal_bus_ranges_and_entry_labels_keep_the_index_and_scope():
+    from app.bus_members import expand_bus_range
+
+    assert expand_bus_range('D[0..7]') == tuple(f'D{i}' for i in range(8))
+    assert expand_bus_range('A0-A15') == tuple(f'A{i}' for i in range(16))
+    assert expand_bus_range('D0..D7') == expand_bus_range('D[0..7]')
+    assert expand_bus_range('DATA<3:0>') == ('DATA3', 'DATA2', 'DATA1', 'DATA0')
+    assert expand_bus_range('D0-A7') == ()
+    tokens = [dv.Token('P2.D[0..7]', .95, 0, 0, 80, 20)]
+    assert {'P2.D0', 'P2.D7'} <= dv.label_vocabulary(tokens)
+    assert dv.strip_label_options(['P2.D[04]:7'], dv.label_vocabulary(tokens)) == ['P2.D4']
+    assert dv.normalize_pin_label('A[08]') == 'A8'
+
+
+def test_bus_spelling_correction_requires_one_declared_family_and_a_lone_alias():
+    from app.bus_members import apply_declared_bus_names
+
+    def declaration(text):
+        return dv.Token(text, .95, 0, 0, 100, 20)
+
+    graph = {'nets': [{'name': 'IN3', 'nodes': [{'ref': 'U1', 'pin': '5'}]},
+                      {'name': 'LN3', 'nodes': [{'ref': 'U2', 'pin': '1'}]}]}
+    updated = apply_declared_bus_names(graph, [declaration('IN[0..7]')])
+    assert updated['nets'] == [{'name': 'IN3', 'nodes': [{'ref': 'U1', 'pin': '5'}, {'ref': 'U2', 'pin': '1'}]}]
+    assert apply_declared_bus_names(graph, [declaration('IN[0..7]'), declaration('LN[0..7]')]) is graph
+    graph['nets'].append({'name': 'LN4', 'nodes': [{'ref': 'U3', 'pin': '1'}]})
+    assert apply_declared_bus_names(graph, [declaration('IN[0..7]')]) is graph
 
 
 def test_pin_evidence_repairs_a_clipped_bus_header_without_extending_outliers():

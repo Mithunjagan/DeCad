@@ -571,3 +571,76 @@ FINAL (head with hints on, alias catalog set): gate as above, graphs identical; 
 ### Saved-recognition native export fix (2026-12-01)
 
 Sample 2 returned HTTP 422 at DSN readback because two explicit singleton aliases collided with Capture's generated net names. The exporter now uses `DECAD_` for those aliases and compares pin groups before alias decoding. The regression and targeted backend suite passed 33 tests. The saved-only native rerun passed S1, S4 and S2 with exact net and pin memberships after the OCR workers exited. All three Capture sessions were closed. [Failure and rerun evidence](evidence/overnight-codex/REPORT.md#demo-v05-saved-recognition-export-failure)
+
+## feat/generalise: wiring-max sprint (CLAUDE, 2026-12-01)
+
+Worktree `D:/DeCad-main/wt-gen` from `9738a44`. Tooling (scratch, not in git, dev images stay out of the repo):
+`<scratch>/blind/tools/` = `eval_step.sh` (replay gate + DEV replay + wiring + per-sheet compare), `wiring_all.py`
+(8 fixtures: S1/S3/S4 + 5 unseen), `pair_breakdown.py`, `wiring_debug.py` (per-net colour render), `compare.py`.
+
+Baseline (demo-v0.5 recognition) raw full F1: S1 .3393 | S3 .1908 | S4 .3881 | sun2_p007 .0845 | sgi .0387 | cadr 0 | osborne 0 | sun3_160 0.
+Measured losses: S4 72% of truth pins are read but 111 sit in 1-pin nets; on unseen sheets even perfect netting of
+the read pins caps recall at ~15% (missing refs/pins dominate). Same-label merging already works (0 split pairs).
+
+| Step | Result | Status |
+|---|---|---|
+| fix1 part-number shapes (PART_RE) | DEV same-style IC values 17->47/119, refusals 1->0; sgi wiring .0387->.0372, 1 phantom | PARKED (`fix1c.patch`), rework later |
+| W1 label at wire end + passives may tie to rails | gate 54/63/69/42 held; S4 .3881->.4364; S1 .3393->.3386, S3 .1908->.1901 (2 wrong P2 pins / 4 lost pairs) | REJECTED as-is, tightened version pending |
+| W2 split unlabelled bus trunks (>=3 same-side pins) | S4 .4410, sgi .0395, but S1 .3393->.2669 | REJECTED, code removed |
+
+Pending: tightened W1 (second pass, 0.4 ch row alignment, unlabelled groups only, ambiguity check). The 12:00
+evaluation chain was stopped by Claude Code for low RAM (1.1 GB free); stale shells and an unusable partial run were
+cleaned up. No heavy job running.
+
+```
+CHANGE: W1 net label at the END of a wire (flag) names an unlabelled wire group; R/C/L/D pins may tie to supply rails
+BRANCH/COMMIT: feat/generalise (this commit)
+WIRING F1 (full): S1 .3393->.3386 | S3 .1908->.1901 | S4 .3881->.4334 | sun2_p007 .0845->.0845 | sgi .0387->.0387 | cadr 0->0 | osborne 0->0 | sun3_160 0->0
+  sum 1.0414->1.0853; small drops: S1 -0.07 pt (0 correct pairs lost, 2 new wrong), S3 -0.07 pt (-4 correct pairs)
+REPLAY: S1/S3/S4/S5 pins 54/63/69/42 -> 54/63/69/42; parts 26/30/29/22, values 26/29/28/21, false 0/1/0/0 unchanged
+DEV: refs+values+passives 88 -> 88, no sheet dropped, no new phantoms (pins: crop scoring at milestones)
+SUITE: 552 passed, 6 skipped   KEPT (adjusted gate, 12:20)
+```
+
+```
+CHANGE: fix1 part-number shapes (FAMILY/PAL/DEVICE/PACK markings, catalog canonical names, ref-like digits rejected)
+WIRING F1 (full) vs W1: attempt 1 sum 1.0853->1.0478 (S1 -8, S3 -10, S4 -12 correct pairs); attempt 2 sum ->0.7669 (S4 .433->.168)
+REPLAY: attempt 1 pins 54/60/67/41 (FAIL); attempt 2 50/63/58/42, S4 parts 29->26 (FAIL)
+DEV: refs+values+passives 88 -> 129 / 128 (the gain is real: same-style IC values, sgi_ip6 no longer refused)
+Causes: (1) shape-only markings let wire rectangles count as named IC bodies, masking wires; (2) the truncated-ref
+guard (75% same digit count) dropped real 1-digit refs on S4/S1.   REVERTED after 2 attempts (fix1d.patch in scratch).
+Next try: markings for values only (never for box naming), truncation = shorter ref that is a strict prefix of
+>=2 read refs AND the sheet has no ref of that length elsewhere.
+```
+
+```
+CHANGE: connector rows: pins of one connector share an aligned column (fused "INST20>P1-A24" tokens split, P/1 recovered
+        from the column); a connector pin printed inline with its signal takes the same-row label beside it
+WIRING F1 (full) vs W1: S1 .3386->.3373 | S3 .1901->.1892 | S4 .4334->.4796 | sun2 .0845 | sgi .0387 | cadr/osborne/sun3_160 0
+  sum 1.0853->1.1293; small drops: S1 -0.13 pt (0 correct pairs lost, 2 new wrong), S3 -0.09 pt (-1 correct pair)
+REPLAY: 54/63/69/42, parts/values/false unchanged
+DEV: 88 -> 88, no new phantoms
+SUITE: batched with the next kept step   KEPT
+```
+
+```
+CHANGE: supply symbols are global nets: an unnamed net joins +5V/GND/VCC when a passive terminal (or catalog power pin)
+        points at the supply label within 4 ch, or ends the wire that label sits on; "+5"/"+5Y" = +5V when +5V is printed
+WIRING F1 (full) vs connector rows: S1 .3373 | S3 .1892 | S4 .4796->.4936 (+10 pairs) | others unchanged; sum 1.1293->1.1433; no drops
+REPLAY: 54/63/69/42, parts/values/false unchanged
+DEV: 88 -> 88, no new phantoms
+SUITE: 552 passed, 6 skipped (batched: W1-tight + connector rows + supply symbols)   KEPT
+```
+
+## Codex takeover (2026-12-01 IST)
+
+- Step 1 started from accepted `e2b2f15` plus ungated ground-symbol WIP `8e43e70`. Fresh checkpoint replay is running under `codex-g1-gate`. The prior `g1` attempt is incomplete. See [HANDOFF.md](HANDOFF.md) for the gate paths, comparator, and exact stop thresholds.
+- UI and export work already present on `feat/fast-correction` is preserved for step 3. Held-out recognition remains locked.
+- REVERT `72dd87b` (inherited loose ground pattern). Replay 228/245, parts/values/false unchanged. Wiring F1 S1 .3373→.4028, S3 .1892→.1958, S4 .4936→.4598, Sun 2 .0845, SGI .0387, CADR/Osborne/Sun 3 0 using archived DEV fixtures. Partial wiring sum 1.1433→1.1816. S4 lost 3.38 F1 points. Archived DEV-15 was only 12/15 and was unnecessary for the rejection.
+- Pending ground candidate requires three visible diagonal hatches, accepts literal `GROUND` as `GND`, and refuses a competing named signal. Checkpoint replay held at 228/245 with S1 .4019, S3 .2041, S4 .4936. Full DEV gate running serially. Ground-truth audit confirms hidden IC leads are outside development fixture scope.
+- Ground candidate accuracy gate passed. Replay 228/245, parts 26/30/29/22, values 26/29/28/21, false 0/1/0/0. Raw F1 S1 .3373→.4019, S3 .1892→.2041, S4 .4936, Sun 2 .0845, SGI .0387, CADR/Osborne/Sun 3 0, sum 1.1433→1.2228. DEV-15 64 refs and 24 values correct, 1,218 identical pin observations and 46 existing phantoms. Backend suite 548 passed and 6 skipped. KEEP.
+- Off-page connector candidate passed the graph replay gate at 228/245. S4 .4936→.4950 (+1 correct pair), wiring sum 1.2228→1.2242. Other fixture scores and all DEV-15 recognition counts and pin observations matched. Normal S4 replay, native S1/S4 comparison and full backend suite remain pending.
+- Off-page production replay matched its scored S4 graph. Capture DSN and PCB netlist fidelity passed S1 180/180 nets and 298/298 pins, S4 155/155 nets and 312/312 pins. Open launched both project processes. Both were closed. The old window-evidence helper is missing, so distinct visual-open verification will run in step 3. Full backend suite 549 passed and 6 skipped. KEEP.
+- Step 2 bus candidate is in replay (`codex-bus`). Parses explicit ranges and entry member labels in the application path. The two focused tests passed. `c172230` and `codex-offpage` are the accepted baseline.
+- Bus candidate full accuracy gate passed. Wiring F1 S1 .4019, S3 .2041, S4 .4950→.4991 (+3 true pairs), Sun 2 .0845, SGI .0387, CADR/Osborne/Sun 3 0. Sum 1.2242→1.2283. Replay 228/245 and DEV-15 64 refs, 24 values, 1,218 identical pin observations and 46 existing phantoms. Backend suite 551 passed and 6 skipped. KEEP.
+- Step 3 UI/export testing started on `feat/fast-correction`. Frontend unit suite 49/49. S4 manual pin connection .4991→.5005 and fixture sum 1.2283→1.2297, with all automatic recognition gates inherited from `1224578`. Browser and native tests in progress.
