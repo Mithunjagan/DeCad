@@ -1,6 +1,6 @@
 # Demo day — 4 Dec 2026
 
-Final tag: **`demo-v0.7.5`** (= `demo-v0.7` + recognition animation, automatic upright for sideways sheets, static welcome canvas, OrCAD welcome page, DeCad icon opens the desktop window with editable KiCad) (`repair/main-plan`). Safe fallback: **`demo-v0.6`**, then `demo-v0.5`.
+Final tag: **`demo-v0.7.6`** (= `demo-v0.7` + recognition animation, automatic upright for sideways sheets, static welcome canvas, OrCAD welcome page, DeCad icon opens the desktop window with editable KiCad) (`repair/main-plan`). Safe fallback: **`demo-v0.6`**, then `demo-v0.5`.
 
 ## 1. Before the judges arrive (10 min)
 
