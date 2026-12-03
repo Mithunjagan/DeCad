@@ -253,10 +253,14 @@ def _write_wired_design(root,temporary,dsn,library,graph,resolved,generate,expec
     from .orcad_source_layout import prepare
     from .orcad_source_symbols import resolve as resolve_source_symbols
     attempts=[]
-    for strategy in ('library and recovered source geometry','measured source geometry','conservative measured source geometry'):
+    # The last strategy keeps the recovered layout and draws every net the router can wire; a net it cannot route
+    # without touching another gets net labels on its pins instead of failing the whole export. Connectivity is
+    # still verified by DSN readback and the Capture netlist audit.
+    fallback='wires with labelled unroutable nets'
+    for strategy in ('library and recovered source geometry','measured source geometry','conservative measured source geometry',fallback):
         drawing,source_symbols,source_layout=prepare(graph,margin=oc.SOURCE_MARGIN,
                                                    recover_incomplete=strategy!='conservative measured source geometry')
-        if strategy=='library and recovered source geometry':
+        if strategy in ('library and recovered source geometry',fallback):
             source_layout['library_symbols']=resolve_source_symbols(graph,source_symbols,cache_dir)
         else:
             source_layout['library_symbols']={c['ref']:{'status':'unresolved','reason':'library geometry rejected after native routing failure; reviewed pin IDs retained'} for c in graph['components']}
@@ -264,13 +268,15 @@ def _write_wired_design(root,temporary,dsn,library,graph,resolved,generate,expec
             oc.compress_source_spacing(drawing,source_symbols,source_layout['source_scale'])
             source_layout['spacing_policy']='rigid source-order placement with empty bands compressed to 600 mil'
             oc._write(root,temporary,dsn,library,drawing,resolved,generate,expected,footprints=footprints,literal_pins=True,wiring=True,source_symbols=source_symbols,source_scale=source_layout['source_scale'])
-            routing=oc._wire(root,temporary,dsn,expected,require_wires=True,source_graph=routing_graph,source_scale=source_layout['source_scale'],source_image=source_image,named_aliases=named_aliases)
+            routing=oc._wire(root,temporary,dsn,expected,require_wires=strategy!=fallback,source_graph=routing_graph,source_scale=source_layout['source_scale'],source_image=source_image,named_aliases=named_aliases)
+            if strategy==fallback:
+                routing['label_fallback_nets']=sorted(routing.get('unrouted_nets',{}))
             attempts.append({'strategy':strategy,'passed':True})
             source_layout['native_build_attempts']=attempts
             return routing,source_layout,source_symbols
         except OperationError as error:
             if not str(error).startswith(('Visible wire routing incomplete','Saved OrCAD wires failed physical continuity')):raise
             attempts.append({'strategy':strategy,'passed':False,'error':str(error)})
-            if strategy=='conservative measured source geometry':raise
+            if strategy==fallback:raise
             for path in Path(temporary).iterdir():
                 if path.is_file():path.unlink()

@@ -10,6 +10,7 @@ private stretch in front of it, so a fallback label always fits. The saved desig
 pin by pin afterwards, so a routing mistake cannot pass unnoticed.
 """
 import heapq
+import re
 
 G = 10            # Capture grid (1/10 inch, in 1/100 inch units)
 STUB = 3          # cells of private stretch / label stub in front of each pin
@@ -345,7 +346,11 @@ def route(page, pin_net, place, max_pins=MAX_PINS, *, require_wires=False, sourc
                 from .engine import OperationError
                 raise OperationError('Visible wire routing incomplete: named singleton stub blocked for '+net)
             ex, ey = hx + d[0] * length * r.grid, hy + d[1] * length * r.grid
-            out.append((hx, hy, ex, ey, net if named_aliases is None or net in named_aliases else '', ex, ey))
+            alias = net if named_aliases is None or net in named_aliases else ''
+            if not alias and not require_wires and len(r.pins[net]) > 1:
+                # An unroutable multi-pin net is joined by its labels; auto-named nets keep Capture's own N names free.
+                alias = 'DECAD_' + net if re.fullmatch(r'N\d+(?:_\d+)?', net) else net
+            out.append((hx, hy, ex, ey, alias, ex, ey))
             segment_nets.append(net)
             stubs += 1
     crossings = sum(1 for o in r.occ.values() if o[1] == 'C')
