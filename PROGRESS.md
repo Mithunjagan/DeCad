@@ -657,3 +657,17 @@ SUITE: 552 passed, 6 skipped (batched: W1-tight + connector rows + supply symbol
 - Nets (V) exposes Connect (C), Disconnect/Split (X), rename, hover tracing, orange low-confidence terminals, and undo/redo. Wired Capture export preserves manual cuts, joins, and isolated observed pins from the saved review.
 - Production build and local browser smoke passed. `npm test` passed 49/49. The licensed backend regression passed using the frontend edit functions, real `.DSN` readback and real Capture `pstswp` netlist generation. Browser smoke receipt is under `D:/Temp/decad-wire-ui-codex-20261201-2241`.
 - S4 manual Connect recovered the MAPN pair at the accepted bus baseline. S4 .4991→.5005, one added correct pair, eight-fixture sum 1.2283→1.2297 after the manual edit. Replay 228/245 and DEV-15 64 refs, 24 values, 1,218 identical pin observations and 46 existing phantoms. Live Capture open/edited S4 repeat and full suite are pending.
+
+
+## Final day, 3 Dec 2026 (Claude Code owns repair/main-plan; Codex stopped)
+
+### Step 1: merge + v0.6 verification (done 17:05 IST)
+
+- Restored `samples/orcad/Sample 1-3.jpg.jpeg` from git (the untracked `Sample N.jpeg` copies were byte-identical and were moved out of the repo).
+- Merged `feat/generalise` (ground symbols, off-page stubs, `bus_members.py`) at `146758e`. The merged tree equals the gated `codex-bus` candidate.
+- Committed Codex's uncommitted final state on `feat/fast-correction` (`e3446d0`, Connect / Disconnect / Split / rename / undo) and merged it at `4fa1d0b`. Only doc conflicts, both sides kept. It changes export/UI code only, no recognition file.
+- GATE: replay S1/S3/S4/S5 pins 54/63/69/42 = 228/245; parts 26/30/29/22, values 26/29/28/21, false 0/1/0/0. Merged-main replay graphs are byte-identical to `codex-bus`. Wiring F1 S1 .4019, S3 .2041, S4 .4991, sun2 .0845, sgi .0387, cadr/osborne/sun3_160 0; sum 1.2283 (demo-v0.5: 1.0414). DEV-15: 64 refs, 24 values, 1,218 pin observations, 46 phantoms (unchanged).
+- Suites: backend 554 passed, 6 skipped (29 first-run failures were only "KiCad CLI unavailable"; all pass with `D:\KICADin` on PATH, as the app's start script sets). Frontend 49/49. Production build passes (Next.js's online advisory check fails intermittently; passes on retry).
+- Export audit (licensed DSN readback + Capture PCB netlist): S1 180/298, S3 295/523, S4 154/312, S5 156/264 nets/pins, 100% matched.
+- Saved recognition, real app endpoints: S1-S5 load review -> DSN -> Open in Capture (window + design lock verified, closed gracefully, no force-kill) -> Create Netlist: 5/5, all memberships exact. Capture needs the user's Cadence login once per boot; before login the window never opens the design. S1 netlisting failed once right after Capture closed and passed on immediate retry (1 of 11 netlist runs today).
+- Live browser smoke (`frontend/tests/studio-ui.cjs`, production build, backend on 8100): passed, including Nets view, Connect (C), Split (X), undo/redo, rename, saved-review reopen. One earlier run logged a third-party `setTransform` page error not present in our bundle.
