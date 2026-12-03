@@ -1,6 +1,6 @@
 # Demo day — 4 Dec 2026
 
-Final tag: **`demo-v0.7.1`** (= `demo-v0.7` + recognition animation) (`repair/main-plan`). Safe fallback: **`demo-v0.6`**, then `demo-v0.5`.
+Final tag: **`demo-v0.7.2`** (= `demo-v0.7` + recognition animation + automatic upright for sideways sheets) (`repair/main-plan`). Safe fallback: **`demo-v0.6`**, then `demo-v0.5`.
 
 ## 1. Before the judges arrive (10 min)
 
@@ -24,7 +24,7 @@ Upload a schematic image or PDF → review (parts, values, pins; **V** Nets, **C
 **Open in Capture** (close Capture afterwards) → **Create Netlist** (verified against the reviewed graph).
 Details and talking points: [JUDGE_CHEATSHEET.md](JUDGE_CHEATSHEET.md), [DEMO.md](DEMO.md).
 
-Inputs that work: clean scans, 300 dpi PDFs, rotated pages (use **Rotate 90° and re-run**), slight skew.
+Inputs that work: clean scans, 300 dpi PDFs, rotated pages (turned upright automatically; portrait uploads take about twice as long), slight skew.
 Known limitation: **phone photos are refused** on this laptop ("ran out of GPU memory"): use a scan or PDF.
 
 ## 3. Backup plan
