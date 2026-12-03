@@ -271,13 +271,45 @@ Unexpected recognizer exceptions become an actionable message instead of HTTP 50
         circuit.warnings[:0]=prepared.notes
         circuit.image_metadata.setdefault('intake',prepared.metadata)
         if prepared.path!=path:circuit.image_metadata['prepared_source']=prepared.path.name
-        return circuit
+        return await _upright_if_sideways(path,prepared,circuit,mode)
     except OperationError as exc:
         clear=intake.clarify(str(exc))
         if clear==str(exc):raise
         raise OperationError(clear) from exc
     except Exception as exc:
         raise OperationError(intake.friendly(exc)) from exc
+
+
+def _named_parts(circuit):
+    return sum(1 for part in circuit.components if (part.value or '').upper() not in ('','UNKNOWN'))
+
+
+async def _upright_if_sideways(path,prepared,circuit,mode):
+    """A portrait upload may be a landscape sheet scanned sideways. Recognize it turned a quarter clockwise (then
+    anticlockwise when the first reading is weak) and keep the orientation that names more parts; the review then
+    shows the turned copy, so its overlay lines up. Landscape uploads are returned unchanged."""
+    from PIL import Image
+    from . import intake
+    if os.getenv('S2SDN_AUTO_UPRIGHT','on')=='off':return circuit
+    with Image.open(prepared.path) as image:width,height=image.size
+    if height<=width:return circuit
+    best,score=circuit,_named_parts(circuit)
+    for turns in (1,3):
+        if turns==3 and (best is not circuit or score>=10):break
+        try:
+            turned=await asyncio.to_thread(intake.rotate_upload,path,turns)
+            upright=await asyncio.to_thread(intake.prepare_image,turned)
+            other=await extract_image(upright.path,mode)
+        except Exception:
+            continue
+        if _named_parts(other)>score:
+            direction='clockwise' if turns==1 else 'anticlockwise'
+            other.warnings[:0]=[f'The sheet was sideways: it was turned 90° {direction} and recognized upright '
+                                f'({_named_parts(other)} named parts instead of {score}).']+upright.notes
+            other.image_metadata.setdefault('intake',upright.metadata)
+            other.image_metadata['prepared_source']=upright.path.name
+            best,score=other,_named_parts(other)
+    return best
 
 
 async def _extract_document(path,mode):
