@@ -1,6 +1,6 @@
 # Demo day — 4 Dec 2026
 
-Final tag: **`demo-v0.7.6`** (= `demo-v0.7` + recognition animation, automatic upright for sideways sheets, static welcome canvas, OrCAD welcome page, DeCad icon opens the desktop window with editable KiCad) (`repair/main-plan`). Safe fallback: **`demo-v0.6`**, then `demo-v0.5`.
+Final tag: **`demo-v0.7.7`** (= `demo-v0.7` + recognition animation, automatic upright for sideways sheets, static welcome canvas, OrCAD welcome page, DeCad icon opens the desktop window with editable KiCad) (`repair/main-plan`). Safe fallback: **`demo-v0.6`**, then `demo-v0.5`.
 
 ## 1. Before the judges arrive (10 min)
 
@@ -20,7 +20,7 @@ Final tag: **`demo-v0.7.6`** (= `demo-v0.7` + recognition animation, automatic u
 
 ## 2. Demo flow
 
-Upload a schematic image or PDF → review (parts, values, pins; **V** Nets, **C** Connect, **X** Split) → pick the target at the bottom of the review: **OrCAD · exact pins + wires** reproduces the paper layout (parts at their measured positions, wires drawn); **KiCad project** (the default) writes the parts and nets into the docked KiCad editor with automatic placement →
+Upload a schematic image or PDF → review (parts, values, pins; **V** Nets, **C** Connect, **X** Split) → pick the target at the bottom of the review: **OrCAD · exact pins + wires** reproduces the paper layout (parts at their measured positions, wires drawn); **KiCad project** (the default) writes the parts and nets into the docked KiCad editor at their positions on the paper (net labels plus wires where a clear route exists) →
 **Open in Capture** (close Capture afterwards) → **Create Netlist** (verified against the reviewed graph).
 Details and talking points: [JUDGE_CHEATSHEET.md](JUDGE_CHEATSHEET.md), [DEMO.md](DEMO.md).
 
