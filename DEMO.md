@@ -4,6 +4,19 @@ Show how a clean OrCAD schematic image becomes a circuit proposal that a reviewe
 
 ## Measured recognition
 
+**Final build `demo-v0.7` (3 Dec).** Replay of S1/S3/S4/S5: **228/245 exact pin checkpoints** (54/63/69/42), parts 26/30/29/22, values 26/29/28/21, false parts 0/1/0/0 (unchanged from `demo-v0.5`). Full-sheet wiring F1 against hand-transcribed netlists:
+
+| Sheet | demo-v0.5 | demo-v0.6 | demo-v0.7 |
+|---|---:|---:|---:|
+| Sample 1 | .3393 | .4019 | .4374 |
+| Sample 3 | .1908 | .2041 | .2783 |
+| Sample 4 | .3881 | .4991 | .4955 |
+| sun2_50_p007 / sgi_iris_ip2_p004 | .0845 / .0387 | .0845 / .0387 | .0845 / .0387 |
+| mit_cadr_p060 / osborne_occ2_p012 / sun3_160_p010 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| **Sum (8 sheets)** | **1.0414** | **1.2283** | **1.3344** |
+
+Unseen development sheets (15, crop-scored): references 64 → 102, values 24 → 50, phantom parts 46 → 45. Export fidelity: 785/785 nets and 1,397/1,397 pins (S1/S3/S4/S5). Held-out (15 unseen Bitsavers sheets, run once cold on the final build): 15/15 completed without crash or hang, mean 73 s / max 115 s; 12 proposals, 3 clear refusals ("no part references with part numbers were readable"). On the 3 transcribed held-out sheets: wiring F1 0, refs 4/32 matched (sun3_160_p019 4/9 via 4-digit designators; CADR and SGI IP6 location designators become U_n placeholders), values 0/32. Gate commands and per-change decisions: PROGRESS.md "Final day".
+
 The `demo-v0.4` merge replay used saved OCR reads. It scored **228/245 exact pin checkpoints**, **102/117 annotated parts**, and **99/102 exact values among matched parts** across S1, S3, S4 and S5. The table below records the earlier fresh run and its wiring breakdown. [Merge replay receipt](evidence/merge-20261130/merge-gate.log)
 
 The 1 December live soak reproduced those three scores with fresh CUDA OCR on all four clear sheets. Recognition through the app returned review proposals in **109–144 s**. Each design opened in Capture, the process was closed, and the native PCB netlist matched the saved review. [Fresh soak receipts](evidence/overnight-codex/REPORT.md#fresh-ocr-soak)

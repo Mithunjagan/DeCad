@@ -1,5 +1,7 @@
 # Handoff — 3 Dec 2026 (final day, Claude Code)
 
+**FROZEN: `demo-v0.7` is the demo build; `demo-v0.6` the safe fallback. Start with DEMO_DAY.md.**
+
 Codex has stopped. Claude Code owns `repair/main-plan` in `D:/DeCad-main/Jrk_DeCad/Schematic2SDN`.
 - Step 1 done: `feat/generalise` + `feat/fast-correction` merged and verified (see PROGRESS.md "Final day"). Tag `demo-v0.6` = safe demo version.
 - Step 2 work happens on `feat/final-accuracy` (`D:/DeCad-main/wt-final`); candidates `feat/ref4` (wt-ref4) and `feat/values-only` (wt-vals). Gate tooling: scratch `gate.sh` (replay + DEV-15 + 8 wiring fixtures + codex_decide.py). The DEV harness must get the MAIN checkout's `backend/.env` (its model folder is resolved from that path).
