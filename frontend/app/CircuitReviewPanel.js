@@ -16,7 +16,7 @@ export default function CircuitReviewPanel({initial,source,request,onApply,onOrc
  const [error,setError]=useState(''),[reviewed,setReviewed]=useState(false),[preview,setPreview]=useState(null),[sourceError,setSourceError]=useState('');
  const [tab,setTab]=useState(()=>source?'sheet':'components'),[query,setQuery]=useState(''),[activeNet,setActiveNet]=useState(0);
  const [sheetMode,setSheetMode]=useState('connect');
- const [showSource,setShowSource]=useState(false),[zoom,setZoom]=useState(1),[target,setTarget]=useState(projectId?'faculty-xml':'kicad');
+ const [showSource,setShowSource]=useState(false),[zoom,setZoom]=useState(1),[target,setTarget]=useState('kicad');
  const [bulkRefs,setBulkRefs]=useState([]),[bulkValue,setBulkValue]=useState('');
  const [sourceFocused,setSourceFocused]=useState(false),[compareGenerated,setCompareGenerated]=useState(false);
  const [showRegions,setShowRegions]=useState(true),[showICs,setShowICs]=useState(true);
