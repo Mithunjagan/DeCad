@@ -62,6 +62,18 @@ while ((Get-Date) -lt $deadline) {
  } catch { Start-Sleep -Seconds 2 }
 }
 if (-not $ready) { throw 'Workbench startup timed out. Inspect backend/.state/backend.log and frontend.log, fix the reported error, then run start-native.ps1 again.' }
+# Next.js may stop once after its first page to show an upgrade notice; the second start continues past it.
+Start-Sleep -Seconds 15
+if (-not (Test-Port 3100)) {
+ Start-Background 'frontend' "npx next dev -p 3100 > `"$PSScriptRoot\backend\.state\frontend-restart.log`" 2>&1"
+ $deadline = (Get-Date).AddMinutes(2)
+ $ready = $false
+ while ((Get-Date) -lt $deadline) {
+  try { if ((Invoke-WebRequest "$url/manifest.webmanifest" -UseBasicParsing -TimeoutSec 60).StatusCode -eq 200) { $ready = $true; break } }
+  catch { Start-Sleep -Seconds 2 }
+ }
+ if (-not $ready) { throw 'The web app stopped after starting. Inspect backend/.state/frontend.log, then run start-native.ps1 again.' }
+}
 # Open DeCad in its own app window (no tabs or address bar), like an installed web app.
 $browser = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 if ($browser) { Start-Process -FilePath $browser -ArgumentList "--app=$url", '--window-size=1500,950' } else { Start-Process $url }

@@ -671,3 +671,19 @@ SUITE: 552 passed, 6 skipped (batched: W1-tight + connector rows + supply symbol
 - Export audit (licensed DSN readback + Capture PCB netlist): S1 180/298, S3 295/523, S4 154/312, S5 156/264 nets/pins, 100% matched.
 - Saved recognition, real app endpoints: S1-S5 load review -> DSN -> Open in Capture (window + design lock verified, closed gracefully, no force-kill) -> Create Netlist: 5/5, all memberships exact. Capture needs the user's Cadence login once per boot; before login the window never opens the design. S1 netlisting failed once right after Capture closed and passed on immediate retry (1 of 11 netlist runs today).
 - Live browser smoke (`frontend/tests/studio-ui.cjs`, production build, backend on 8100): passed, including Nets view, Connect (C), Split (X), undo/redo, rename, saved-review reopen. One earlier run logged a third-party `setTransform` page error not present in our bundle.
+
+### Step 2: accuracy (3 Dec, gated per change; base = demo-v0.6)
+
+Gate: scratch `gate.sh` = replay S1/S3/S4/S5 + DEV-15 (one process per sheet) + 8 full-wiring fixtures + `codex_decide.py`.
+
+| Change | Replay | Wiring F1 sum | DEV-15 refs/values/phantoms | Decision |
+|---|---|---|---|---|
+| 2a hidden IC supply pins | - | - | - | SKIPPED: truth fixtures hold 0/150 standard 74xx supply pins |
+| Ground: wire may run into the hatches (0.4 ch overshoot) | 228 = | 1.2283 -> 1.3033 (S1 +25, S3 +63 pairs; S4 -0.36 pt, 0 pairs lost) | 64/24/46 = | KEEP |
+| 2c 4-digit designators (U1329) | 228 = | 1.3033 = (no fixture has 4-digit refs) | 64/24/46 -> 102/50/45 (sun2_50_p013 refs 0->38) | KEEP (wiring equal, not risen: reading-only change; 10 removed pin reads adjudicated as misreads) |
+| Ground: hatch strokes anywhere on the bar, box-edge guard | 228 = | 1.3033 -> 1.3344 (S3 +56 pairs) | = | KEEP (attempt 3; 1: S4 -3.7 pt false grounds, 2: S1 lost a ground) |
+| 2d prefix-less part numbers, values only | 228 = | 1.3344 -> 1.3325 | 102/50/45 -> 114/81/47 | REVERT attempt 1 (phantoms U0, U90; U_n placeholders lost) |
+| 2e duplicate adjacent pin reads in a catalog run | 228 = | S1 -0.08 pt, S3 = | - | REVERT (no gain) |
+| 2d values only, attempt 2 (no marking for U0 / cut-short refs; keep all-digit part numbers) | 228 = | 1.3344 -> 1.3329 (sgi precision) | 102/50/45 -> 114/81/45 | REVERT (2 attempts; placeholder pins lost on sun3_60_p012 / sun3_160_p010) |
+
+Step 2 closed 18:52. Kept on `feat/final-accuracy`: ground overshoot, 4-digit designators, hatch scan. Final: replay 228/245, wiring sum 1.3344 (v0.6 1.2283), DEV-15 refs 102 / values 50 / phantoms 45.

@@ -702,7 +702,7 @@ def as_number(text):
 
 # ---------------------------------------------------------------- wires, dots, boxes
 
-REF_RE = re.compile(r'^(U|IC|R|C|L|D|Q|J|P|S|SW|Y|X|RN|TP)\d{1,3}[A-H]?$')
+REF_RE = re.compile(r'^(U|IC|R|C|L|D|Q|J|P|S|SW|Y|X|RN|TP)\d{1,4}[A-H]?$')   # U1329: 4-digit sheet numbering
 PART_RE = re.compile(r'^(74[A-Z]{0,4}\d{2,4}[A-Z]?|IDT\w+|AM\d{3,5}\w*|TC\d{4,}\w*|HM\d{4,}\w*|MC\d{3,}\w*|\d+[KMR]\d+|\d+(?:\.\d+)?[KMR]?)$')
 PASSIVE = {'R': 'Device:R', 'C': 'Device:C', 'L': 'Device:L', 'D': 'Device:D'}
 # Net labels on printed schematics: letters, an optional index, an optional suffix letter or bus range.
@@ -898,7 +898,7 @@ def _split_stacked(bxs, segs, toks, ch, candidates=()):
     _merge_boxes keeps the large outline over the real ones. Use the real body rectangles inside it,
     else cut it at the full-width lines between the references; only when every piece then holds at
     most one reference and none is lost."""
-    ics = [(r, t.cx, t.cy) for t in toks for r in [normalize_ref(t.text)] if r and re.fullmatch(r'(U|IC)\d{1,3}[A-H]?', r)]
+    ics = [(r, t.cx, t.cy) for t in toks for r in [normalize_ref(t.text)] if r and re.fullmatch(r'(U|IC)\d{1,4}[A-H]?', r)]
     area = lambda b: (b[2] - b[0]) * (b[3] - b[1])
     out = []
     for b in bxs:
@@ -1675,7 +1675,7 @@ def read_ref_beside(page, toks, p, ch):
             box = (t.x0 - q, t.y0 - r, t.x1 + q, t.y1 + q) if t.vertical else (t.x0 - q, t.y0 - q, t.x1 + r, t.y1 + q)
             got = read_text_model(page, *box, t.vertical)
             reads.append(normalize_ref(got[0]) if got and got[1] >= 0.95 else None)
-        if reads[0] and re.fullmatch(r'U\d{1,3}', reads[0]) and reads.count(reads[0]) == 3:
+        if reads[0] and re.fullmatch(r'U\d{1,4}', reads[0]) and reads.count(reads[0]) == 3:
             return reads[0], t
     return None
 
@@ -1932,7 +1932,6 @@ def ground_symbol_wires(binary, segments, wires, ch):
         x, y = (bar.x0, bar.y0) if bar.horizontal else (bar.y0, bar.x0)
         end = bar.x1 if bar.horizontal else bar.y1
         image = binary if bar.horizontal else binary.T
-        u = np.linspace(x, end, 3)
         depth = np.arange(max(2, round(.22 * ch)), max(3, round(.86 * ch)))
         rows = y + direction * depth
         if rows.min() < 0 or rows.max() >= (height if bar.horizontal else width):
@@ -1942,12 +1941,34 @@ def ground_symbol_wires(binary, segments, wires, ch):
         start, stop = max(0, round(x - ch)), min(extent, round(end + ch + 1))
         if np.count_nonzero(image[min(rows):max(rows) + 1, start:stop]) > .25 * len(rows) * (stop - start):
             return False
+        # Three strokes at the bar's ends and middle.
+        u = np.linspace(x, end, 3)
         for slope in (-.72, -.55, -.40, -.26, .26, .40, .55, .72):
             columns = np.rint(u[:, None, None] + slope * depth[None, :, None]).astype(int) + tolerance
             if columns.min() < 0 or columns.max() >= extent:
                 continue
             support = (image[rows[None, :, None], columns] > 0).any(axis=2)
             if (support.mean(axis=1) >= .72).all() and support[:, -max(2, len(depth) // 4):].any(axis=1).all():
+                return True
+        # Scanned and hand-drawn hatches are not evenly spaced: strokes anywhere along the bar, three distinct
+        # ones over at least half of it. Text under a box edge (IC body, label frame) looks alike, so the bar
+        # must not have straight sides leaving its ends.
+        for side in (x, end):
+            columns = np.clip(round(side) + tolerance, 0, extent - 1)
+            if (image[rows[:, None], columns[None, :]] > 0).any(axis=1).mean() >= .8:
+                return False
+        u = np.arange(round(x - .2 * ch), round(end + .2 * ch) + 1)
+        gap = max(3, round(.25 * ch))
+        for slope in (-.72, -.55, -.40, -.26, .26, .40, .55, .72):
+            columns = np.rint(u[:, None, None] + slope * depth[None, :, None]).astype(int) + tolerance
+            if columns.min() < 0 or columns.max() >= extent:
+                continue
+            support = (image[rows[None, :, None], columns] > 0).any(axis=2)
+            stroke = u[(support.mean(axis=1) >= .72) & support[:, -max(2, len(depth) // 4):].any(axis=1)]
+            if not len(stroke):
+                continue
+            starts = stroke[np.r_[True, np.diff(stroke) > gap]]
+            if len(starts) >= 3 and stroke[-1] - stroke[0] >= .5 * (end - x):
                 return True
         return False
 
@@ -1958,7 +1979,7 @@ def ground_symbol_wires(binary, segments, wires, ch):
         for (x, y), direction in zip(wire.ends(), (-1, 1)):
             for bar in bars[not wire.horizontal]:
                 dx, dy = (bar.x0 - x, 0) if wire.horizontal else (0, bar.y0 - y)
-                if not -.20 * ch <= (dx + dy) * direction <= .40 * ch:
+                if not -.40 * ch <= (dx + dy) * direction <= .40 * ch:   # traced wire may run into the hatches
                     continue
                 lo, hi, across = (bar.y0, bar.y1, y) if wire.horizontal else (bar.x0, bar.x1, x)
                 span = hi - lo
@@ -2322,10 +2343,10 @@ def recognize(page, toks):
         switch = SWITCH_REF_RE.fullmatch(t.text.upper())
         if switch and (r or t.text[:1].isdigit()) and switch_terminals(page, t, ch):
             r = t.text = switch.group(1)          # a switch reference, its pin number fused in front ("2S3")
-        if r and re.fullmatch(r'U\d{1,3}', r) and t.conf < 0.75 and page.soft is None and any(_inside(b, t.cx, t.cy) for b in bxs):
+        if r and re.fullmatch(r'U\d{1,4}', r) and t.conf < 0.75 and page.soft is None and any(_inside(b, t.cx, t.cy) for b in bxs):
             again = reread_token(page, t, ch)   # a doubtful IC reference: read its own pixels again, enlarged
             r2 = normalize_ref(again[0]) if again and again[1] >= max(0.85, t.conf + 0.1) else None
-            if r2 and re.fullmatch(r'U\d{1,3}', r2) and r2 != r:
+            if r2 and re.fullmatch(r'U\d{1,4}', r2) and r2 != r:
                 warnings.append(f'Reference {t.text} (confidence {t.conf:.2f}) read again as {r2}. Check it.')
                 t.text, t.conf, r = r2, again[1], r2
         # MCU functions or adjacent grid coordinates can share the OCR token.
@@ -2378,7 +2399,7 @@ def recognize(page, toks):
         components[ref]=value;anchors.append((ref,(box[0]+box[2])/2,(box[1]+box[3])/2,box))
     for t, r in refs:
         box = body_at(t.cx, t.cy)
-        ic_ref = re.fullmatch(r'(U|IC)\d{1,3}[A-H]?', r) is not None
+        ic_ref = re.fullmatch(r'(U|IC)\d{1,4}[A-H]?', r) is not None
         # IC part numbers belong to U/IC references only; Y0, S1, D7... inside a body are pin names
         fits = [p for p in parts if ic_ref or not _ic_value(p.text)]
         # A part number is printed in its reference's direction; rotated pin text inside a body
@@ -2392,7 +2413,7 @@ def recognize(page, toks):
         if re.fullmatch(r'SW?\d{1,2}', r) and switch_terminals(page, t, ch):
             value = 'SWITCH'              # a switch carries no part number; its open terminal circles identify it
             switch_rings[r] = switch_terminals(page, t, ch)
-        if not value and box is not None and re.fullmatch(r'U\d{1,3}', r) and                 not any(_inside(box, a[1], a[2]) for a in anchors):
+        if not value and box is not None and re.fullmatch(r'U\d{1,4}', r) and                 not any(_inside(box, a[1], a[2]) for a in anchors):
             value = 'UNKNOWN'             # an IC body with its reference but no printed part number (PROMs)
         if not value:
             continue                      # pin names (D1, Y0, P16...) look like references but carry no part number
