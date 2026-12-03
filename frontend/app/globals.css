@@ -1524,3 +1524,7 @@ textarea, pre, .mono { user-select: text; }
 .schematic-preview-scroll{width:100%;height:100%;overflow:auto;background:#fff;box-sizing:border-box;padding:12px}
 .schematic-preview-scroll img{display:block;max-width:none;height:auto;margin:0 auto}
 .chat-message-bubble[role=alert]{border-color:#a6544a;color:#ffb4ab}
+
+/* Next.js development overlay (its upgrade "Insight" bubble and panel). The desktop window docks KiCad above the
+   page and only knows DeCad dialogs, so the overlay would sit under KiCad. Production builds have no overlay. */
+nextjs-portal {display:none !important}

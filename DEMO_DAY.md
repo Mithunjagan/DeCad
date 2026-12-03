@@ -1,6 +1,6 @@
 # Demo day — 4 Dec 2026
 
-Final tag: **`demo-v0.7.4`** (= `demo-v0.7` + recognition animation, automatic upright for sideways sheets, static welcome canvas, OrCAD welcome page, DeCad icon opens the desktop window with editable KiCad) (`repair/main-plan`). Safe fallback: **`demo-v0.6`**, then `demo-v0.5`.
+Final tag: **`demo-v0.7.5`** (= `demo-v0.7` + recognition animation, automatic upright for sideways sheets, static welcome canvas, OrCAD welcome page, DeCad icon opens the desktop window with editable KiCad) (`repair/main-plan`). Safe fallback: **`demo-v0.6`**, then `demo-v0.5`.
 
 ## 1. Before the judges arrive (10 min)
 
@@ -40,4 +40,4 @@ Known limitation: **phone photos are refused** on this laptop ("ran out of GPU m
 
 Replay 228/245 pins; wiring F1 sum 1.3344 (1 Dec: 1.0414); export 100% (5/5 samples in Capture); held-out 15/15 no crash, 12 proposals, 3 clear refusals, unseen-sheet wiring F1 0. See the final table in [JUDGE_CHEATSHEET.md](JUDGE_CHEATSHEET.md#numbers-to-say-aloud) and PROGRESS.md "Final day".
 
-The orange "1 Insight" bubble in the corner is Next.js's upgrade notice (development mode only); dismiss it with ×. Upgrade Next.js after the demo, not before.
+The Next.js development overlay (its "1 Insight" upgrade bubble) is hidden; upgrade Next.js after the demo, not before.
