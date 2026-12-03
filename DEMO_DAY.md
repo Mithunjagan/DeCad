@@ -1,6 +1,6 @@
 # Demo day — 4 Dec 2026
 
-Final tag: **`demo-v0.7`** (`repair/main-plan`). Safe fallback: **`demo-v0.6`**, then `demo-v0.5`.
+Final tag: **`demo-v0.7.1`** (= `demo-v0.7` + recognition animation) (`repair/main-plan`). Safe fallback: **`demo-v0.6`**, then `demo-v0.5`.
 
 ## 1. Before the judges arrive (10 min)
 
