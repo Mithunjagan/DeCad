@@ -41,25 +41,51 @@ export function CircuitArtwork({compact = false}) {
   </svg>;
 }
 
+// A decorative recognized-sheet drawing: one buffer IC with the boxes recognition draws. It is labelled as an
+// illustration and is never used in place of a project's native schematic preview.
+export function RecognitionArtwork() {
+  const left = [2, 4, 6, 8, 11, 13, 15, 17], right = [18, 16, 14, 12, 9, 7, 5, 3];
+  return <svg className="circuit-artwork" viewBox="0 0 620 360" fill="none" role="img" aria-label="Illustration of a recognized 74F244 buffer with its pins, wires and net labels">
+    <defs><pattern id="grid-recognized" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.8" fill="currentColor" opacity=".18"/></pattern></defs>
+    <rect width="620" height="360" fill="url(#grid-recognized)"/>
+    <g className="art-wires" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+      <rect x="250" y="62" width="120" height="236" rx="4"/>
+      {left.map((_, i) => <path key={`l${i}`} d={`M170 ${92 + i * 26}h80`}/>)}
+      {right.map((_, i) => <path key={`r${i}`} d={`M370 ${92 + i * 26}h80`}/>)}
+      <path d="M90 92h80M90 144h80M450 92h70v52h-70M450 248h90"/>
+      <circle cx="170" cy="92" r="3" fill="currentColor"/><circle cx="520" cy="92" r="3" fill="currentColor"/>
+    </g>
+    <g fill="currentColor" fontFamily="ui-monospace, monospace" fontSize="11" opacity=".62">
+      {left.map((pin, i) => <text key={`lp${i}`} x="238" y={88 + i * 26} textAnchor="end">{pin}</text>)}
+      {right.map((pin, i) => <text key={`rp${i}`} x="382" y={88 + i * 26}>{pin}</text>)}
+      <text x="310" y="170" textAnchor="middle" fontSize="13">U12</text><text x="310" y="188" textAnchor="middle" fontSize="13">74F244</text>
+      <text x="92" y="84">DATA0</text><text x="92" y="136">DATA1</text><text x="470" y="240">BUS_EN</text>
+    </g>
+    <g className="art-signal" stroke="currentColor" strokeWidth="1.4" strokeDasharray="5 4">
+      <rect x="282" y="152" width="56" height="44" rx="3"/><rect x="226" y="76" width="18" height="18" rx="2"/><rect x="378" y="128" width="18" height="18" rx="2"/><rect x="86" y="72" width="50" height="17" rx="2"/>
+    </g>
+  </svg>;
+}
+
 export function WelcomeScreen({localAvailable, onLocal, onGithub, busy, status}) {
   return <main className="studio-welcome">
-    <nav className="welcome-nav" aria-label="Welcome"><Brand/><span className="welcome-nav-label">THE CIRCUIT DESIGN STUDIO</span><span className="local-badge"><span/>Built for your machine</span></nav>
+    <nav className="welcome-nav" aria-label="Welcome"><Brand/><span className="welcome-nav-label">SCHEMATIC IMAGE TO ORCAD</span><span className="local-badge"><span/>Runs offline on this machine</span></nav>
     <div className="welcome-layout">
-      <section className="welcome-copy"><div className="eyebrow"><span className="eyebrow-line"/> LESS FRICTION. MORE INVENTION.</div>
-        <h1>Great circuits.<br/>Start with<br/><em>an idea.</em></h1>
-        <p>A focused space to turn circuit ideas into working designs. Create, inspect, simulate, and export—all in one local workspace.</p>
+      <section className="welcome-copy"><div className="eyebrow"><span className="eyebrow-line"/> FROM PAPER TO A VERIFIED NETLIST.</div>
+        <h1>Schematic images.<br/>Native<br/><em>OrCAD designs.</em></h1>
+        <p>Upload a scan, PDF or image of a schematic. DeCad reads the parts, pins and wires, lets you check every connection against the source, then writes a native OrCAD Capture design and verifies its netlist.</p>
         <div className="welcome-actions"><button className="studio-primary" disabled={!localAvailable || busy} onClick={onLocal}>{busy ? 'Opening workspace…' : 'Open local workspace'}<Icon name="arrow"/></button><button className="welcome-github" onClick={onGithub}>Continue with GitHub <span>↗</span></button></div>
-        <div className="welcome-assurance"><Icon name="shield" size={15}/> Local files. Native tools. Your workflow.</div>
+        <div className="welcome-assurance"><Icon name="shield" size={15}/> Nothing leaves this laptop. Native OrCAD Capture and KiCad.</div>
         {status !== 'Ready' && <p className="welcome-connection" role="status">{status}</p>}
         {!localAvailable && <p className="welcome-connection">Waiting for the local service. Start the DeCad launcher to open your workspace.</p>}
       </section>
-      <section className="welcome-visual" aria-label="Design workflow preview"><div className="visual-kicker"><span>IDEA → SCHEMATIC → SIMULATION</span><span>01 / STUDIO</span></div>
-        <div className="circuit-specimen"><div className="specimen-heading"><span><span className="specimen-dot"/> RC low-pass filter</span><span>CIRCUIT STUDY 001</span></div><CircuitArtwork/><div className="specimen-bottom"><span>ILLUSTRATIVE SCHEMATIC</span><span>R · C · V</span></div></div>
-        <div className="wave-specimen"><div><Icon name="wave"/><span>See the signal.<small>Transient analysis, in your workspace.</small></span></div><svg viewBox="0 0 240 60" aria-hidden="true"><path d="M0 48H30V12H90V48H150V12H210V48H240" fill="none" stroke="currentColor" opacity=".22"/><path d="M0 48H30C42 48 48 12 90 12c12 0 18 36 60 36 12 0 18-36 60-36 12 0 18 36 30 36" fill="none" stroke="currentColor" strokeWidth="2"/></svg></div>
-        <div className="visual-note"><span className="note-line"/> From the first connection to the final detail.</div>
+      <section className="welcome-visual" aria-label="Recognition workflow preview"><div className="visual-kicker"><span>IMAGE → REVIEW → ORCAD → NETLIST</span><span>01 / PIPELINE</span></div>
+        <div className="circuit-specimen"><div className="specimen-heading"><span><span className="specimen-dot"/> Recognized sheet</span><span>U12 · 74F244</span></div><RecognitionArtwork/><div className="specimen-bottom"><span>ILLUSTRATIVE SCHEMATIC</span><span>PARTS · PINS · NETS</span></div></div>
+        <div className="wave-specimen"><div><Icon name="check"/><span>Netlist verified.<small>Capture readback matched 785/785 nets and 1,397/1,397 pins.</small></span></div><svg viewBox="0 0 240 60" aria-hidden="true"><path d="M0 30H240" fill="none" stroke="currentColor" opacity=".22"/>{[20, 70, 120, 170, 220].map(x => <path key={x} d={`M${x - 9} 30l6 6 12-14`} fill="none" stroke="currentColor" strokeWidth="2"/>)}</svg></div>
+        <div className="visual-note"><span className="note-line"/> Measured on the demo samples: 228/245 exact pins.</div>
       </section>
     </div>
-    <footer className="welcome-bottom"><span>ENGINEERED FOR YOUR NEXT IDEA.</span><div><span>01 <b>Design with intent</b></span><span>02 <b>Validate every connection</b></span><span>03 <b>Export to your tools</b></span></div><span>DeCad © {new Date().getFullYear()}</span></footer>
+    <footer className="welcome-bottom"><span>BUILT FOR THE ORCAD WORKFLOW.</span><div><span>01 <b>Upload the sheet</b></span><span>02 <b>Review on the source</b></span><span>03 <b>Open in OrCAD Capture</b></span><span>04 <b>Verified netlist</b></span></div><span>DeCad © {new Date().getFullYear()}</span></footer>
   </main>;
 }
 
